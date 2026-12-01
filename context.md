@@ -33,6 +33,29 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-01 · Correção · Ajustes de celular e tablet
+**Arquivos:** `css/lab.css`, `css/game.css`, `css/rooms.css`, `js/game.js`
+
+**Diagnóstico:** auditoria do site publicado com tela simulada de celular (375 px) e tablet (768 px), medindo rolagem lateral, alvos de toque com menos de 40 px e texto com menos de 12 px, além de inspeção visual de cada ambiente.
+
+**Problemas corrigidos:**
+1. **Laboratório no celular rolava para os lados** (página com 413 px numa tela de 375). Os botões do topo tinham `flex: 0 0 auto` e `white-space: nowrap`, então "Simular exposição" vazava. Em ≤630 px, os dois botões agora dividem a largura (`flex: 1 1 0`) e podem quebrar linha.
+2. **Expedição no tablet: nomes das etapas sobrepostos.** Entre 761 e 1030 px, o caderno ficava com ~256 px e "Identifique/Investigue/Experimente…" se encavalavam. O layout agora **empilha em ≤900 px** (antes só em ≤760). Num tablet em pé, o mapa vai de 433 para 688 px de largura (casas de 21 → 33 px) e as etapas ficam legíveis. Em `js/game.js`, a constante `STACKED` usa o mesmo limite para a rolagem automática até a missão. O CSS e o JS precisam ficar em sincronia.
+3. **Observatório: marcadores da foto com 26×26 px.** Um `::before` invisível amplia a área de toque para 44×44 px sem mudar o visual: `inset: min(0px, calc((100% - 44px) / 2))`.
+
+**Ajustes menores:**
+4. **Dica de controles da Expedição:** em telas de toque (`pointer: coarse`), mostra "Toque num ponto do mapa ou use as setas abaixo…" em vez de "setas, WASD e tecla E". Computadores continuam com a dica de teclado.
+5. **Números das etapas da animação do Laboratório:** de ~8 px para ~11 px, numa linha própria acima do nome.
+6. **Ordem do Laboratório no celular:** montagem (materiais) → posicionamento → animação. A montagem subiu de ~1.390 para ~1.050 px de rolagem. Só muda o `grid-template-areas` em ≤630 px. A ordem no HTML (leitores de tela) e no desktop continua a mesma.
+
+**Verificação (local):**
+- Celular (375 px): nenhum ambiente rola para os lados, e os botões do topo do Laboratório ficam lado a lado dentro da tela. Na ordem do Laboratório, materiais estão em 1.051, montagem em 1.618, animação em 2.061 e resultados em 2.417. A dica de toque aparece. No Observatório, um toque a 20 px do centro do marcador, fora do círculo visível, acerta o marcador.
+- Tablet (768 px): a Expedição empilha com o mapa de 688 px, as etapas não se sobrepõem, nenhum ambiente rola para os lados, e ao abrir uma estação a página rola até a missão.
+- Desktop (1280 px): sem mudanças. A Expedição continua lado a lado, o Laboratório em duas colunas, com os botões numa linha só.
+- Nenhum erro novo. Só o 404 conhecido do `favicon.ico`.
+
+**Observação:** a simulação de tablet do navegador do app não emula toque, então lá aparece a dica de teclado. Num tablet de verdade (`pointer: coarse`), aparece a de toque.
+
 ### 2026-12-01 · Estrutura · Deploy no GitHub Pages
 **Endereço:** https://nkgabriiel.github.io/ciencia-que-circula/
 

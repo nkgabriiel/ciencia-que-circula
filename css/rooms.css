@@ -612,6 +612,13 @@
   font: 800 .9rem/1 var(--mono,monospace);
   cursor: pointer;
 }
+/* Área de toque invisível de pelo menos 44px ao redor do marcador, sem mudar o visual. */
+.field-marker::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
+  border-radius: 50%;
+}
 
 .field-marker[aria-pressed=true] {
   color: #fff;

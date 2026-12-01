@@ -628,7 +628,11 @@
   .lab-trial { grid-template-columns: 1fr; grid-template-areas: "copy" "instrument" "context"; gap: .75rem; padding: .95rem; margin-bottom: .85rem; }
   .lab-trial-copy h2 { max-width: none; margin: .35rem 0 .4rem; }
   .lab-trial-actions { margin-top: .65rem; }
-  .lab-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "demo" "controls" "editor"; gap: .78rem; }
+  /* No celular, a montagem do ensaio vem antes da animação demonstrativa. */
+  .lab-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "controls" "editor" "demo"; gap: .78rem; }
+  /* Botões do topo dividem a largura e podem quebrar linha, sem vazar da tela. */
+  .lab-top-actions { flex: 1 1 100%; flex-wrap: nowrap; }
+  .lab-top-actions .button { flex: 1 1 0; min-width: 0; padding-inline: .7em; white-space: normal; text-align: center; }
   .lab-results, .lab-science { margin-top: .78rem; }
   .lab-science { grid-template-columns: 1fr; gap: .7rem; }
   .lab-room .lab-simulate-in-panel { display: none; }
@@ -637,11 +641,12 @@
   .lab-scene { height: clamp(9rem, 42vw, 13rem); }
   .lab-panel { padding: .8rem; }
   .lab-steps button { font-size: .72rem; }
-  .lab-steps button span { display: inline; }
+  /* Número da etapa em linha própria e legível (antes ~8px). */
+  .lab-steps button span { display: block; font-size: .68rem; margin-bottom: .1rem; }
   .lab-scene-caption { min-height: 2.8rem; font-size: .85rem; }
 }
 @media (max-width: 365px) {
-  .lab-steps button span { display: none; }
+  .lab-steps button span { display: block; }
   .lab-prints, .lab-print-controls { gap: .45rem; }
 }
 @media (prefers-reduced-motion: reduce) {

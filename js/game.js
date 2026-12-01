@@ -70,6 +70,8 @@
   const SCORED = ['contrast', ...QUIZ.map(item => item.id)];
   const quizSolved = quiz => QUIZ.every(item => quiz[item.id] === item.answer);
   const LEAF_IDS = ['guava','monstera'];
+  // Largura em que mapa e caderno ficam empilhados (igual à media query em css/game.css).
+  const STACKED = '(max-width: 900px)';
   // Mesmas condições do ensaio guiado do laboratório (luz relativa; tempo fixo).
   const PRINT_LIGHT = {before:0, sun:86, shade:14};
   const PRINT_FALLBACK = {before:'assets/leaf-pothos-cut.webp', sun:RESULTS.sun.asset, shade:RESULTS.shade.asset};
@@ -137,7 +139,7 @@
             </div>
             <div class="field-trail-state"><span data-carried></span><span data-score></span><span data-crossing></span></div>
             <div class="field-controls">
-              <div class="field-control-keys"><p id="field-controls-hint">Toque num ponto do mapa para andar. Use setas ou WASD e pressione E para abrir uma estação.</p><p class="field-message" role="status" aria-live="polite" data-message></p></div>
+              <div class="field-control-keys"><p id="field-controls-hint"><span class="field-hint-keys">Clique num ponto do mapa para andar. Use as setas ou WASD e pressione E para abrir uma estação.</span><span class="field-hint-touch">Toque num ponto do mapa ou use as setas abaixo para andar. Toque no marcador numerado ou em E para abrir uma estação.</span></p><p class="field-message" role="status" aria-live="polite" data-message></p></div>
               <div class="field-pad" role="group" aria-label="Controles de movimento">
                 <button type="button" data-move="left" aria-label="Mover a oeste">←</button><button type="button" data-move="up" aria-label="Mover ao norte">↑</button><button type="button" data-move="down" aria-label="Mover ao sul">↓</button><button type="button" data-move="right" aria-label="Mover a leste">→</button><button type="button" data-act title="Interagir" aria-label="Interagir">E</button>
               </div>
@@ -439,7 +441,7 @@
       open = true;
       say(`${item.label} ao alcance. Abra a descoberta no caderno.`);
       renderMission('h2');
-      if(window.matchMedia('(max-width: 760px)').matches) mission.scrollIntoView({block:'nearest',behavior:fromMap && !reduced ? 'smooth' : 'instant'});
+      if(window.matchMedia(STACKED).matches) mission.scrollIntoView({block:'nearest',behavior:fromMap && !reduced ? 'smooth' : 'instant'});
     }
 
     function travel(goal, next, hint, exposeMap = false) {
@@ -461,7 +463,7 @@
           timer = setTimeout(() => { stop(); next?.(); },reduced ? 0 : 170);
         }
       }
-      if(exposeMap && window.matchMedia('(max-width: 760px)').matches) {
+      if(exposeMap && window.matchMedia(STACKED).matches) {
         map.scrollIntoView({block:'nearest',behavior:'instant'});
         timer = setTimeout(walk,reduced ? 0 : 120);
       } else walk();

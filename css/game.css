@@ -207,6 +207,12 @@
 .field-sources summary { width:max-content; max-width:100%; color:var(--field-green); cursor:pointer; }
 .field-sources p { margin:7px 0 0; }
 @media (max-width:1030px) { .field-layout { gap:14px; grid-template-columns:minmax(0,1.7fr) minmax(247px,1fr); } .field-mission { padding:13px; } }
+/* Tablet em pé: empilha mapa e caderno. O mapa ganha a largura toda (casas maiores para o toque)
+   e o caderno fica largo o bastante para os nomes das etapas. Manter em sincronia com STACKED em game.js. */
+@media (max-width:900px) { .field-layout { grid-template-columns:1fr; } }
+/* Dica de controles: teclado em computadores, toque em telas sensíveis ao toque. */
+.field-hint-touch { display:none; }
+@media (pointer:coarse) { .field-hint-touch { display:inline; } .field-hint-keys { display:none; } }
 @media (max-width:760px) { .field-layout { grid-template-columns:1fr; } .field-play,.field-notebook { border-radius:12px; } .field-game .room-intro { margin-bottom:16px; } .field-map-heading,.field-notebook-heading { padding:10px 12px; } .field-controls { padding:8px 10px; } .field-leaf img { height:120px; } .field-pair { max-width:360px; } }
 @media (max-width:430px) { .field-controls p { font-size:.75rem; } .field-progress small { font-size:.64rem; } .field-waypoint { min-width:28px; min-height:28px; } .field-waypoint span { width:21px; height:21px; } .field-guide-specimen { gap:9px; padding:10px; } .field-guide-specimen .field-leaf img { height:101px; } .field-guide-speech { grid-template-columns:48px 1fr; margin-inline:9px; padding:6px; } .field-guide-speech img { width:48px; height:48px; } }
 @media (pointer:coarse) { .field-pad button { min-width:42px; min-height:44px; } .field-waypoint { min-width:41px; min-height:39px; transform:translate(-50%,-100%); } }
