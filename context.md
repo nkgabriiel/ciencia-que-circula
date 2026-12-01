@@ -30,6 +30,15 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-01 · Estrutura · Preparação para o GitHub Pages
+**Arquivos:** `.nojekyll` (novo)
+
+**Motivo:** publicar o site no GitHub Pages, como recomenda o documento de planejamento (Parte III), a partir da branch `master`.
+
+**O que foi feito:**
+- O `.nojekyll`, vazio, na raiz, faz o GitHub Pages publicar os arquivos como estão, sem processá-los com o Jekyll.
+- Conferi que não há caminhos absolutos (`/assets`, `/js` etc.) no código. O site vai rodar no subcaminho `/ciencia-que-circula/`, e tudo é relativo: HTML, CSS, JS e a lista do `sw.js` (`./...`).
+
 ### 2026-12-01 · Novo · Desafios e pontuação na Expedição
 **Arquivos:** `js/game.js`, `js/app.js`, `css/game.css`
 
