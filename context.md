@@ -27,6 +27,28 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-01 · Correção · Expedição ignorava a folha escolhida
+**Arquivos:** `js/lab.js`, `js/game.js`
+
+**Problema:** na estação 1 da expedição, o jogador anota uma folha de **goiabeira** ou de **costela-de-adão**. Mas a prensa (estação 2), o visor antes/depois (estação 3) e a mesa de luz (estação 4) usavam sempre imagens fixas da **jiboia** (`leaf-pothos-cut.webp`, `fitotipia-example.webp`, `fitotipia-shade.webp`), com textos alternativos e créditos da jiboia. A história se contradizia.
+
+**Correção:**
+- `js/lab.js` expõe o motor de simulação que o laboratório já usava, como `window.Fitotipia.print(config)`. Ele devolve uma Promise com a imagem (data URL webp) e guarda um cache por combinação de folha, máscara, luz, tempo e posição.
+- `js/game.js`:
+  - A prensa usa a **última folha anotada** no herbário (`pressLeaf()`), e o texto da estação 2 diz qual é.
+  - As imagens de resultado são geradas na hora com a máscara de mariposa e o tempo 76/100. As luzes são 0 (antes), 86 (sol) e 14 (sombra), os mesmos valores do ensaio guiado do laboratório.
+  - Como "antes" e "depois" saem do mesmo canvas (720×464), o visor de revelação fica alinhado pixel a pixel.
+  - O crédito da foto e os textos alternativos mostram a folha correta.
+  - Se a simulação falhar ou `window.Fitotipia` não existir, o jogo volta às imagens fixas da jiboia (`PRINT_FALLBACK`).
+
+**Verificação no navegador:**
+- Estação 2 com goiabeira: a prensa mostra `leaf-guava-cut.webp` e o texto cita a goiabeira.
+- Estação 3 com goiabeira: o visor tem as duas imagens geradas (720 px), e a 50% a metade exposta mostra a mariposa e a outra metade a folha original. O crédito é de PumpkinSky.
+- Estação 4 com goiabeira e costela-de-adão anotadas: usa a costela-de-adão. A mariposa fica nítida em "Mais luz" e discreta em "Menos luz". O crédito é de Anne Jea.
+- Nenhum erro novo no console.
+
+**Observação:** os arquivos `fitotipia-example.webp` e `fitotipia-shade.webp` continuam em uso no portal, no museu, na galeria e como reserva do jogo.
+
 ### 2026-12-01 · Correção · id `journal-title` duplicado
 **Arquivos:** `js/rooms.js`
 

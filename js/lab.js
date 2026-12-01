@@ -182,6 +182,22 @@
     return board.toDataURL('image/jpeg', .88);
   }
 
+  // Motor de simulação compartilhado com outros ambientes (ex.: expedição).
+  const sharedPrints = new Map();
+  window.Fitotipia = {
+    print(config) {
+      const run = settings(config);
+      const key = [run.leaf, run.mask, run.light, run.duration, run.x, run.y].join('|');
+      if (!sharedPrints.has(key)) {
+        sharedPrints.set(key, reveal(run).then(result => result.src, error => {
+          sharedPrints.delete(key);
+          throw error;
+        }));
+      }
+      return sharedPrints.get(key);
+    }
+  };
+
   window.Rooms ||= {};
   window.Rooms.lab = (root, api) => {
     const { escape, icon, store } = api;

@@ -32,6 +32,9 @@
     open:{name:'Céu aberto',note:'Sem a barreira da copa, a luz pode chegar ao solo diretamente. O céu e a hora do dia também modificam a incidência.'},
   };
   const LEAF_IDS = ['guava','monstera'];
+  // Mesmas condições do ensaio guiado do laboratório (luz relativa; tempo fixo).
+  const PRINT_LIGHT = {before:0, sun:86, shade:14};
+  const PRINT_FALLBACK = {before:'assets/leaf-pothos-cut.webp', sun:RESULTS.sun.asset, shade:RESULTS.shade.asset};
 
   const walkable = (x,y,stage) => ['p','g','f'].includes(TERRAIN[y]?.[x]) || (stage >= 4 && TERRAIN[y]?.[x] === 'b');
   const near = (x,y,station) => Math.abs(x - station.x) + Math.abs(y - station.y) === 1;
@@ -135,21 +138,46 @@
       return `<figure class="field-leaf"><img src="${api.escape(photo)}" alt="${api.escape(alt)}"><figcaption><a href="${api.escape(link)}" target="_blank" rel="noopener noreferrer">${api.escape(credit)} · ${api.escape(license)}</a></figcaption></figure>`;
     }
 
-    function resultPlate(id) {
-      const result = RESULTS[id];
-      const label = id === 'sun' ? 'Mais luz' : 'Menos luz';
-      return `<figure class="field-plate"><img src="${result.asset}" alt="Folha de jiboia com o motivo de mariposa formado pela diferença de cor no tecido"><figcaption>${label}</figcaption></figure>`;
+    // A folha usada na prensa é a última anotada no herbário.
+    function pressLeaf() {
+      const id = state.leaves.at(-1) || LEAF_IDS[0];
+      return botanicalPhotos.find(item => item.id === id) || botanicalPhotos[0];
     }
 
-    const printCredit = '<small class="field-print-credit">Simulação didática · Jiboia<br>Recorte de fotografia de <a href="https://commons.wikimedia.org/wiki/File:Efeututeblatt.jpg" target="_blank" rel="noopener noreferrer">Dat doris · CC BY-SA 4.0</a></small>';
+    function leafName() {
+      return (pressLeaf()?.name || 'folha').toLowerCase();
+    }
+
+    // Preenche as imagens [data-print] com a simulação da folha escolhida.
+    function fillPrints() {
+      const leaf = pressLeaf();
+      for (const image of mission.querySelectorAll('img[data-print]')) {
+        const kind = image.dataset.print;
+        const fallback = () => { image.src = PRINT_FALLBACK[kind]; };
+        if (!leaf || !window.Fitotipia) { fallback(); continue; }
+        window.Fitotipia.print({leaf:leaf.id, mask:'mariposa', light:PRINT_LIGHT[kind], duration:76, x:50, y:50})
+          .then(src => { image.src = src; }, fallback);
+      }
+    }
+
+    function resultPlate(id) {
+      const label = id === 'sun' ? 'Mais luz' : 'Menos luz';
+      return `<figure class="field-plate"><img data-print="${id}" width="720" height="464" alt="Folha de ${api.escape(leafName())} com o motivo de mariposa formado pela diferença de cor no tecido"><figcaption>${label}</figcaption></figure>`;
+    }
+
+    function printCredit() {
+      const leaf = pressLeaf();
+      if (!leaf) return '';
+      return `<small class="field-print-credit">Simulação didática · ${api.escape(leaf.name)}<br>Recorte de fotografia de <a href="${api.escape(leaf.source)}" target="_blank" rel="noopener noreferrer">${api.escape(leaf.author)} · ${api.escape(leaf.license)}</a></small>`;
+    }
 
     function revealPlate(id) {
       const result = RESULTS[id];
       return `<div class="field-result" data-reveal>
         <div class="field-print-toolbar"><strong>Visor de revelação</strong><output for="field-reveal-position" data-reveal-label>Depois</output></div>
         <figure class="field-plate field-light-box" style="--revealed:100%">
-          <img src="${result.asset}" alt="Folha de jiboia após retirar a máscara. A mariposa é formada no tecido da folha.">
-          <img class="field-original" src="assets/leaf-pothos-cut.webp" alt="" aria-hidden="true">
+          <img data-print="${id}" width="720" height="464" alt="Folha de ${api.escape(leafName())} após retirar a máscara. A mariposa é formada no tecido da folha.">
+          <img class="field-original" data-print="before" width="720" height="464" alt="" aria-hidden="true">
         </figure>
         <label class="field-adjust"><span aria-hidden="true">Antes</span><input id="field-reveal-position" data-reveal-position type="range" min="0" max="100" value="100" aria-label="Comparar antes e depois da exposição" aria-valuetext="Depois da exposição"><span aria-hidden="true">Depois</span></label>
         <p>${result.note}</p>
@@ -190,14 +218,15 @@
       }
       if(state.stage === 1) {
         const pieces = state.materials;
-        const press = `<div class="field-press" aria-hidden="true" data-stack="${pieces.length}">${pieces.includes('leaf')?'<img src="assets/leaf-pothos-cut.webp" alt="">':''}${pieces.includes('image')?'<i class="field-press-mask"></i>':''}${pieces.includes('glass')?'<i class="field-press-glass"></i>':''}</div>`;
+        const leaf = pressLeaf();
+        const press = `<div class="field-press" aria-hidden="true" data-stack="${pieces.length}">${pieces.includes('leaf')?`<img src="${api.escape(leaf?.cut || leaf?.photo || PRINT_FALLBACK.before)}" alt="">`:''}${pieces.includes('image')?'<i class="field-press-mask"></i>':''}${pieces.includes('glass')?'<i class="field-press-glass"></i>':''}</div>`;
         const status = `${pieces.length} de ${MATERIALS.length} materiais na bancada`;
-        return `<p>Toque nos três materiais. A transparência fica em contato com a folha, entre os vidros.</p>${press}<p class="field-press-status" role="status">${status}</p><div class="field-materials" role="group" aria-label="Camadas da prensa">${MATERIALS.map(item => `<button type="button" data-material="${item.id}" aria-pressed="${pieces.includes(item.id)}">${api.icon(pieces.includes(item.id) ? 'check' : (item.id==='glass'?'gallery':item.id))}<span><b>${item.name}</b><small>${item.note}</small></span></button>`).join('')}</div>${completeButton('Levar a prensa à clareira',pieces.length === MATERIALS.length)}`;
+        return `<p>Toque nos três materiais. A folha de ${api.escape(leafName())} anotada no herbário vai para a prensa, com a transparência em contato com ela, entre os vidros.</p>${press}<p class="field-press-status" role="status">${status}</p><div class="field-materials" role="group" aria-label="Camadas da prensa">${MATERIALS.map(item => `<button type="button" data-material="${item.id}" aria-pressed="${pieces.includes(item.id)}">${api.icon(pieces.includes(item.id) ? 'check' : (item.id==='glass'?'gallery':item.id))}<span><b>${item.name}</b><small>${item.note}</small></span></button>`).join('')}</div>${completeButton('Levar a prensa à clareira',pieces.length === MATERIALS.length)}`;
       }
-      if(state.stage === 2) return `<p>Escolha onde deixar a prensa. Depois, mova o visor para comparar a folha antes e depois da exposição.</p><div class="field-choices" role="group" aria-label="Condição de exposição">${Object.entries(RESULTS).map(([id,item]) => `<button type="button" data-exposure="${id}" aria-pressed="${state.exposure===id}">${api.icon(id==='sun'?'sun':'leaf')} ${item.name}</button>`).join('')}</div>${state.exposure ? revealPlate(state.exposure) + printCredit : ''}${completeButton('Levar impressão à mesa de luz',Boolean(state.exposure))}`;
+      if(state.stage === 2) return `<p>Escolha onde deixar a prensa. Depois, mova o visor para comparar a folha antes e depois da exposição.</p><div class="field-choices" role="group" aria-label="Condição de exposição">${Object.entries(RESULTS).map(([id,item]) => `<button type="button" data-exposure="${id}" aria-pressed="${state.exposure===id}">${api.icon(id==='sun'?'sun':'leaf')} ${item.name}</button>`).join('')}</div>${state.exposure ? revealPlate(state.exposure) + printCredit() : ''}${completeButton('Levar impressão à mesa de luz',Boolean(state.exposure))}`;
       if(state.stage === 3) {
         const feedback = state.contrast === 'shade' ? `${RESULTS.shade.note} Procure a amostra onde o contorno aparece com mais nitidez.` : RESULTS.sun.note;
-        return `<p>A folha e a máscara são as mesmas. Em qual amostra a mariposa aparece com mais nitidez?</p><div class="field-pair" role="group" aria-label="Impressões para comparar">${Object.keys(RESULTS).map(id => `<button type="button" data-preview="${id}" aria-pressed="${state.contrast===id}">${resultPlate(id)}</button>`).join('')}</div>${state.contrast ? `<p class="field-explained" role="status">${feedback}</p>` : ''}${printCredit}${completeButton('Registrar contraste e abrir a ponte',state.contrast==='sun')}`;
+        return `<p>A folha e a máscara são as mesmas. Em qual amostra a mariposa aparece com mais nitidez?</p><div class="field-pair" role="group" aria-label="Impressões para comparar">${Object.keys(RESULTS).map(id => `<button type="button" data-preview="${id}" aria-pressed="${state.contrast===id}">${resultPlate(id)}</button>`).join('')}</div>${state.contrast ? `<p class="field-explained" role="status">${feedback}</p>` : ''}${printCredit()}${completeButton('Registrar contraste e abrir a ponte',state.contrast==='sun')}`;
       }
       return `<p>Escolha um ponto no mirante para investigar a luz que chega ao chão.</p><div class="field-choices" role="group" aria-label="Local da observação">${Object.entries(OBSERVATIONS).map(([id,item]) => `<button type="button" data-observation="${id}" aria-pressed="${state.observation===id}">${api.icon(id==='open'?'sun':'leaf')} ${item.name}</button>`).join('')}</div>${state.observation ? `<p class="field-explained" role="status">${OBSERVATIONS[state.observation].note}</p>` : ''}${completeButton('Concluir expedição',Boolean(state.observation))}`;
     }
@@ -232,6 +261,7 @@
       } else {
         mission.innerHTML = `<span class="field-mission-icon">${api.icon(item.icon)}</span><p class="field-mission-place">${item.label}</p><h2 tabindex="-1">${item.verb}</h2>${open ? renderAction() : `<p>${item.summary}</p><button type="button" class="button button-primary field-next" data-travel>${near(state.x,state.y,item) ? item.action : `Ir ${['ao herbário','à cabana','à clareira','à mesa de luz','ao mirante'][state.stage]}`}</button>`}`;
       }
+      fillPrints();
       drawTrail();
       if(focusSelector) mission.querySelector(focusSelector)?.focus({preventScroll:true});
     }
