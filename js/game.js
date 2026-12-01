@@ -17,7 +17,7 @@
   ];
   const DIR = {down:[0,1],left:[-1,0],right:[1,0],up:[0,-1]};
   const KEY_DIR = {ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up'};
-  const START = {x:2,y:8,stage:0,face:'right',leaves:[],materials:[],exposure:'',contrast:'',observation:''};
+  const START = {x:2,y:8,stage:0,face:'right',leaves:[],materials:[],exposure:'',contrast:'',observation:'',quizStep:0,quiz:{},firstTry:{}};
   const MATERIALS = [
     {id:'leaf',name:'Folha',note:'Suporte da imagem'},
     {id:'image',name:'Transparência',note:'Máscara com o desenho'},
@@ -31,6 +31,44 @@
     canopy:{name:'Sob a copa',note:'A copa intercepta parte da luz. Uma folha sob a árvore recebe luz em condições diferentes das da clareira.'},
     open:{name:'Céu aberto',note:'Sem a barreira da copa, a luz pode chegar ao solo diretamente. O céu e a hora do dia também modificam a incidência.'},
   };
+  // Missão 5 (Mirante): desafios sobre plantas e ambiente. É preciso acertar os três.
+  const QUIZ = [
+    {
+      id:'luz',
+      question:'Do mirante, você vê dois pontos da trilha no mesmo horário. Onde uma folha receberia mais luz direta?',
+      options:[{id:'canopy',text:'Sob a copa das árvores'},{id:'open',text:'Em céu aberto, na clareira'}],
+      answer:'open',
+      right:'Isso! Sem a barreira da copa, a luz chega direto ao chão. Por isso a clareira foi um bom lugar para a prensa.',
+      wrong:'A copa intercepta parte da luz antes que ela chegue ao chão. Procure o ponto sem essa barreira.',
+    },
+    {
+      id:'pigmento',
+      question:'Na fitotipia, por que a área coberta pela máscara conserva mais cor?',
+      options:[
+        {id:'protegida',text:'A máscara barrou a luz, e os pigmentos dali clarearam menos'},
+        {id:'tinta',text:'A tinta da transparência passou para a folha'},
+        {id:'cresceu',text:'A folha produziu mais pigmento embaixo da máscara'},
+      ],
+      answer:'protegida',
+      right:'Exato. A luz clareia os pigmentos da área exposta. Embaixo da máscara chega menos luz, e a cor se conserva. A imagem nasce desse contraste.',
+      wrong:'A transparência não pinta a folha. Pense no que a máscara bloqueia enquanto a prensa está no sol.',
+    },
+    {
+      id:'sombra',
+      question:'Num dia quente, qual trecho de calçada tende a ficar mais fresco?',
+      options:[
+        {id:'arvores',text:'Sob a sombra das árvores'},
+        {id:'sol',text:'Ao sol, longe das árvores'},
+        {id:'iguais',text:'Os dois ficam iguais'},
+      ],
+      answer:'arvores',
+      right:'Isso. A copa bloqueia parte da radiação do sol, e as superfícies na sombra esquentam menos. As árvores ajudam a refrescar a cidade.',
+      wrong:'Lembre da copa: ela intercepta parte da luz do sol antes que ela chegue ao chão. O que isso muda na calçada?',
+    },
+  ];
+  // Pontuação: acertos de primeira na Mesa de luz (contrast) e nos desafios do Mirante.
+  const SCORED = ['contrast', ...QUIZ.map(item => item.id)];
+  const quizSolved = quiz => QUIZ.every(item => quiz[item.id] === item.answer);
   const LEAF_IDS = ['guava','monstera'];
   // Mesmas condições do ensaio guiado do laboratório (luz relativa; tempo fixo).
   const PRINT_LIGHT = {before:0, sun:86, shade:14};
@@ -53,6 +91,9 @@
       exposure:Object.hasOwn(RESULTS,previous.exposure) ? previous.exposure : '',
       contrast:Object.hasOwn(RESULTS,previous.contrast) ? previous.contrast : '',
       observation:Object.hasOwn(OBSERVATIONS,previous.observation) ? previous.observation : '',
+      quizStep:Number.isInteger(previous.quizStep) && previous.quizStep >= 0 && previous.quizStep < QUIZ.length ? previous.quizStep : 0,
+      quiz:Object.fromEntries(QUIZ.filter(item => item.options.some(option => option.id === previous.quiz?.[item.id])).map(item => [item.id, previous.quiz[item.id]])),
+      firstTry:Object.fromEntries(SCORED.filter(id => typeof previous.firstTry?.[id] === 'boolean').map(id => [id, previous.firstTry[id]])),
     };
   }
 
@@ -94,7 +135,7 @@
               <span class="field-bridge-lock" style="${position(14,7)}" aria-hidden="true" title="A ponte abre após a comparação">◆</span>
               ${STATIONS.map((item,index) => `<button class="field-waypoint" type="button" style="${position(item.x,item.y)}" data-waypoint="${index}" aria-label="Estação ${index+1}, ${item.label}"><span>${index+1}</span><small aria-hidden="true">${item.label}</small></button>`).join('')}
             </div>
-            <div class="field-trail-state"><span data-carried></span><span data-crossing></span></div>
+            <div class="field-trail-state"><span data-carried></span><span data-score></span><span data-crossing></span></div>
             <div class="field-controls">
               <div class="field-control-keys"><p id="field-controls-hint">Toque num ponto do mapa para andar. Use setas ou WASD e pressione E para abrir uma estação.</p><p class="field-message" role="status" aria-live="polite" data-message></p></div>
               <div class="field-pad" role="group" aria-label="Controles de movimento">
@@ -126,6 +167,7 @@
     const mapCount = root.querySelector('[data-map-count]');
     const message = root.querySelector('[data-message]');
     const bridgeLock = root.querySelector('.field-bridge-lock');
+    const scoreBadge = root.querySelector('[data-score]');
 
     function save() { api.store.set('expedition-v2',state); }
     function say(text) { if(message.textContent!==text) message.textContent = text; }
@@ -228,7 +270,41 @@
         const feedback = state.contrast === 'shade' ? `${RESULTS.shade.note} Procure a amostra onde o contorno aparece com mais nitidez.` : RESULTS.sun.note;
         return `<p>A folha e a máscara são as mesmas. Em qual amostra a mariposa aparece com mais nitidez?</p><div class="field-pair" role="group" aria-label="Impressões para comparar">${Object.keys(RESULTS).map(id => `<button type="button" data-preview="${id}" aria-pressed="${state.contrast===id}">${resultPlate(id)}</button>`).join('')}</div>${state.contrast ? `<p class="field-explained" role="status">${feedback}</p>` : ''}${printCredit()}${completeButton('Registrar contraste e abrir a ponte',state.contrast==='sun')}`;
       }
-      return `<p>Escolha um ponto no mirante para investigar a luz que chega ao chão.</p><div class="field-choices" role="group" aria-label="Local da observação">${Object.entries(OBSERVATIONS).map(([id,item]) => `<button type="button" data-observation="${id}" aria-pressed="${state.observation===id}">${api.icon(id==='open'?'sun':'leaf')} ${item.name}</button>`).join('')}</div>${state.observation ? `<p class="field-explained" role="status">${OBSERVATIONS[state.observation].note}</p>` : ''}${completeButton('Concluir expedição',Boolean(state.observation))}`;
+      return quizAction();
+    }
+
+    function quizAction() {
+      const index = Math.min(state.quizStep, QUIZ.length - 1);
+      const item = QUIZ[index];
+      const chosen = state.quiz[item.id];
+      const correct = chosen === item.answer;
+      const last = index === QUIZ.length - 1;
+      const dots = QUIZ.map((entry, position) => `<i${state.quiz[entry.id] === entry.answer ? ' data-done' : position === index ? ' data-current' : ''}></i>`).join('');
+      const options = item.options.map(option => {
+        const verdict = chosen === option.id ? (correct ? 'right' : 'wrong') : '';
+        return `<button type="button" data-answer="${option.id}" aria-pressed="${chosen === option.id}"${verdict ? ` data-verdict="${verdict}"` : ''}><span class="field-quiz-mark" aria-hidden="true">${verdict === 'right' ? '✓' : verdict === 'wrong' ? '✗' : ''}</span>${option.text}</button>`;
+      }).join('');
+      const feedback = chosen
+        ? `<p class="field-explained field-quiz-feedback" role="status" data-verdict="${correct ? 'right' : 'wrong'}"><strong>${correct ? 'Resposta certa.' : 'Ainda não.'}</strong> ${correct ? item.right : item.wrong}</p>`
+        : '';
+      const next = correct && !last
+        ? `<button type="button" class="button button-primary field-next" data-quiz-next>${api.icon('chevron')} Próximo desafio</button>`
+        : completeButton('Concluir expedição', quizSolved(state.quiz));
+      return `<p>Íris deixou ${QUIZ.length} desafios sobre plantas e ambiente no mirante. Acerte todos para concluir a expedição.</p>
+        <div class="field-quiz">
+          <div class="field-quiz-head"><span>Desafio ${index + 1} de ${QUIZ.length}</span><span class="field-quiz-dots" aria-hidden="true">${dots}</span></div>
+          <p class="field-quiz-question" id="field-quiz-question" tabindex="-1">${item.question}</p>
+          <div class="field-quiz-options" role="group" aria-labelledby="field-quiz-question">${options}</div>
+          ${feedback}
+        </div>${next}`;
+    }
+
+    function score() {
+      return SCORED.filter(id => state.firstTry[id] === true).length;
+    }
+
+    function saveScore() {
+      api.store.set('gameScore', {score:score(), total:SCORED.length});
     }
 
     function renderMission(focusSelector) {
@@ -247,15 +323,21 @@
       carried.innerHTML = `${api.icon(supplyIcon)}<span>${supplyName}</span>`;
       crossing.innerHTML = `${api.icon(state.stage>=4?'check':'info')}<span>${state.stage>=4?'Ponte aberta':'Ponte bloqueada'}</span>`;
       explorer.dataset.carrying = supplyIcon;
+      scoreBadge.innerHTML = `<b aria-hidden="true">★</b><span>Acertos de primeira: ${score()}/${SCORED.length}</span>`;
       progress.innerHTML = STATIONS.map((item,index) => `<li${index<state.stage ? ' data-done' : ''}${index===state.stage ? ' aria-current="step"' : ''}><span>${index<state.stage ? '✓' : index+1}</span><small>${item.verb}</small></li>`).join('');
       const item = STATIONS[state.stage];
       objective.hidden = !item;
       if(item) objective.setAttribute('style',position(item.x,item.y));
-      map.dataset.researchArea = open && state.stage === 4 ? state.observation : '';
+      map.dataset.researchArea = open && state.stage === 4 ? (state.quiz.luz || '') : '';
       if(!item) {
         const plants = botanicalPhotos.filter(sample=>state.leaves.includes(sample.id)).map(sample=>api.escape(sample.name));
-        const records = [plants.join(' e ') || 'Folha do herbário', 'Prensa com três materiais', RESULTS[state.exposure]?.name || 'Exposição registrada', 'Contorno da mariposa comparado', OBSERVATIONS[state.observation]?.name || 'Luz registrada no mirante'];
+        const records = [plants.join(' e ') || 'Folha do herbário', 'Prensa com três materiais', RESULTS[state.exposure]?.name || 'Exposição registrada', 'Contorno da mariposa comparado', `${QUIZ.length} desafios do mirante resolvidos`];
+        const points = score();
+        const verdict = points === SCORED.length ? 'Investigação impecável: tudo certo de primeira!'
+          : points >= SCORED.length / 2 ? 'Boa investigação! Errar e tentar de novo também faz parte da ciência.'
+          : 'Toda pesquisa tem tentativas. Jogue de novo para melhorar sua pontuação.';
         mission.innerHTML = `<div class="field-earned"><span class="field-mission-icon field-finish">${api.icon('check')}</span><div><h2 tabindex="-1">Trilha concluída</h2><p>Íris recebeu os cinco registros.</p></div></div>
+          <div class="field-score"><p class="field-score-value"><b aria-hidden="true">★</b> ${points} de ${SCORED.length}</p><p><strong>Desafios certos de primeira.</strong> ${verdict}</p></div>
           <ol class="field-evidence" aria-label="Registros da expedição">${records.map((description,index)=>`<li>${api.icon(STATIONS[index].icon)}${description}</li>`).join('')}</ol>
           <p>Na bancada, teste outros níveis de luz e escolha a figura para a sua impressão.</p><button type="button" class="button button-primary field-next" data-lab>${api.icon('lab')} Criar minha impressão</button><button type="button" class="field-restart" data-replay>${api.icon('reset')} Jogar novamente</button>`;
       } else {
@@ -399,9 +481,28 @@
       else findStation(state.stage,true);
     }
 
+    // Só a primeira tentativa de cada desafio conta para a pontuação.
+    function recordFirstTry(id, correct) {
+      if(Object.hasOwn(state.firstTry, id)) return;
+      state.firstTry = {...state.firstTry, [id]:correct};
+      saveScore();
+    }
+
+    function answerQuiz(choice) {
+      const item = QUIZ[Math.min(state.quizStep, QUIZ.length - 1)];
+      if(!open || state.stage !== 4 || !item.options.some(option => option.id === choice)) return;
+      const correct = choice === item.answer;
+      recordFirstTry(item.id, correct);
+      state.quiz = {...state.quiz, [item.id]:choice};
+      if(item.id === 'luz') state.observation = choice;
+      save();
+      say(correct ? 'Resposta certa! Leia a explicação no caderno.' : 'Ainda não. Leia a pista e tente outra resposta.');
+      renderMission(correct ? '[data-quiz-next],[data-complete]' : `[data-answer="${choice}"]`);
+    }
+
     function commit() {
       if(!open) return;
-      const checks = [state.leaves.length>0,state.materials.length===MATERIALS.length,Boolean(state.exposure),state.contrast==='sun',Boolean(state.observation)];
+      const checks = [state.leaves.length>0,state.materials.length===MATERIALS.length,Boolean(state.exposure),state.contrast==='sun',quizSolved(state.quiz)];
       if(!checks[state.stage]) return;
       open = false;
       pop('arrived');
@@ -422,7 +523,7 @@
     function click(event) {
       const button = event.target.closest('button');
       if(button && root.contains(button)) {
-        const {waypoint,move:direction,material,exposure,preview,observation,sample} = button.dataset;
+        const {waypoint,move:direction,material,exposure,preview,sample,answer} = button.dataset;
         if(waypoint !== undefined) return findStation(Number(waypoint),true);
         if(direction) { if(event.detail===0) { stop(); move(direction); } return; }
         if(button.hasAttribute('data-act')) return interact();
@@ -442,14 +543,24 @@
           delete map.dataset.bridge;
           api.store.set('gameDiscoveries',[]);
           api.store.set('gameCompleted',false);
+          saveScore();
           drawPlayer(); renderMission('[data-travel]'); say('Novo percurso. O herbário está à frente.'); return;
         }
         if(material) state.materials = state.materials.includes(material) ? state.materials.filter(id=>id!==material) : [...state.materials,material];
+        if(answer) return answerQuiz(answer);
+        if(button.hasAttribute('data-quiz-next')) {
+          state.quizStep = Math.min(state.quizStep + 1, QUIZ.length - 1);
+          save();
+          renderMission('.field-quiz-question');
+          return;
+        }
         if(exposure) state.exposure = exposure;
-        if(preview) state.contrast = preview;
-        if(observation) state.observation = observation;
+        if(preview) {
+          state.contrast = preview;
+          recordFirstTry('contrast', preview === 'sun');
+        }
         if(sample) return openGuide(sample);
-        const key = Object.keys({material,exposure,preview,observation}).find(key=>button.dataset[key]);
+        const key = Object.keys({material,exposure,preview}).find(key=>button.dataset[key]);
         if(key) { save(); renderMission(`[data-${key}="${button.dataset[key]}"]`); }
         return;
       }

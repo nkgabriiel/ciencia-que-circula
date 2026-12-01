@@ -44,7 +44,7 @@
   const desktop = window.matchMedia('(min-width: 891px)');
   const memory = Object.create(null);
   const storagePrefix = 'ciencia-circula:';
-  const journalKeys = new Set(['museum-observed', 'lab-history-photo', 'fieldNote', 'galleryEntries', 'draft', 'gameDiscoveries', 'gameCompleted']);
+  const journalKeys = new Set(['museum-observed', 'lab-history-photo', 'fieldNote', 'galleryEntries', 'draft', 'gameDiscoveries', 'gameCompleted', 'gameScore']);
   const visitSteps = [
     {key:'museu', icon:'leaf', title:'Observe uma folha', cue:'Escolha um detalhe no herbário e anote o que viu.'},
     {key:'laboratorio', icon:'lab', title:'Teste a luz', cue:'Compare duas exposições mantendo a mesma folha e máscara.'},
@@ -108,6 +108,7 @@
     const runs = store.get('lab-history-photo', []);
     const trial = Array.isArray(runs) ? runs.find(run => byId(run?.leaf) && Number.isFinite(run.light) && Number.isFinite(run.duration)) : null;
     const discoveries = store.get('gameDiscoveries', []);
+    const gameScore = store.get('gameScore', null);
     const field = store.get('fieldNote', null);
     const submitted = store.get('galleryEntries', []);
     const publication = Array.isArray(submitted) ? submitted.find(item => typeof item?.note === 'string' && item.note.trim()) : null;
@@ -115,7 +116,7 @@
     const plate = publication?.image || draft?.image;
     const printImage = typeof plate === 'string' && /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(plate) ? plate : '';
     const done = [Boolean(plant), Boolean(trial), Boolean(publication)];
-    return {observation, plant, trial, discoveries, field, publication, printImage, done};
+    return {observation, plant, trial, discoveries, gameScore, field, publication, printImage, done};
   }
 
   function journalEntry(heading, description, action, hash, symbol, saved, photo = '') {
@@ -125,8 +126,10 @@
   }
 
   function drawJournal(data) {
-    const {observation, plant, trial, discoveries, field, publication, printImage, done} = data;
+    const {observation, plant, trial, discoveries, gameScore, field, publication, printImage, done} = data;
     const count = Array.isArray(discoveries) ? discoveries.length : 0;
+    const scoreLine = Number.isInteger(gameScore?.score) && Number.isInteger(gameScore?.total) && count >= 4
+      ? `<p>★ ${gameScore.score} de ${gameScore.total} desafios certos de primeira.</p>` : '';
     const note = typeof field?.text === 'string' && field.text.trim();
     const trialPlant = trial && byId(trial.leaf);
     const masks = {mariposa:'Mariposa', lua:'Lua', ramo:'Ramo'};
@@ -142,7 +145,7 @@
       journalEntry('Descoberta no mural', publication
         ? `<p><b>${escape(publication.title || 'Minha descoberta')}</b></p><p>${escape(publication.note)}</p>`
         : '<p>Conte com suas palavras o que mudou na folha.</p>', publication ? 'Ver no mural' : 'Registrar na galeria', 'galeria', 'gallery', publication, publication?.image ? printThumb : ''),
-      journalEntry('Expedição botânica', count ? `<p>${count} de 5 registros na trilha${count >= 5 ? '. Expedição concluída!' : '.'}</p>`
+      journalEntry('Expedição botânica', count ? `<p>${count} de 5 registros na trilha${count >= 5 ? '. Expedição concluída!' : '.'}</p>${scoreLine}`
         : '<p>Siga a trilha e investigue a luz com Íris.</p>', count ? 'Ver registros na trilha' : 'Jogar expedição', 'expedicao', 'game', count),
       journalEntry('Nota ambiental', note ? `<p>${escape(field.text)}</p>` : '<p>Veja onde a sombra muda numa paisagem urbana.</p>', note ? 'Voltar ao observatório' : 'Observar a paisagem', 'observatorio', 'observatory', note),
     ].join('');

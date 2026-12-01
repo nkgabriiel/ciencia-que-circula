@@ -30,6 +30,35 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-01 · Novo · Desafios e pontuação na Expedição
+**Arquivos:** `js/game.js`, `js/app.js`, `css/game.css`
+
+**Motivo:** o documento de planejamento (Ambiente 04) pede para a missão 5, "Descubra", "resolver desafios sobre plantas e ambiente", e sugere pontuação e respostas certas e erradas. Antes, a missão 5 era só uma escolha livre (copa ou céu aberto) seguida de um texto, e só a missão 4 tinha resposta errada.
+
+**O que foi feito:**
+- **Missão 5 (Mirante):** a escolha livre virou 3 desafios (`QUIZ` em `js/game.js`), um por vez, com indicador "Desafio N de 3":
+  1. Onde a folha recebe mais luz direta: copa ou céu aberto. A resposta também alimenta o destaque no mapa (`researchArea`), como antes.
+  2. Por que a área sob a máscara conserva mais cor (fitotipia).
+  3. Qual calçada fica mais fresca num dia quente (sombra das árvores, ver a fonte da EPA já citada no jogo).
+- Na resposta errada, o botão fica vermelho com ✗ e aparece uma **pista**, sem entregar a resposta. Na certa, aparecem ✓ e uma **explicação**. Os símbolos garantem que o resultado não dependa só da cor.
+- "Concluir expedição" só habilita com os 3 desafios certos (`quizSolved`).
+- **Pontuação:** acertos **de primeira** em 4 desafios, a comparação da Mesa de luz (missão 4) mais os 3 do Mirante (`SCORED`, `state.firstTry`). Só a primeira tentativa conta (`recordFirstTry`).
+  - Aparece na barra sob o mapa ("★ Acertos de primeira: N/4").
+  - Na tela de conclusão, com uma mensagem por faixa de acerto.
+  - No Caderno de campo, salva em `gameScore` (chave nova em `journalKeys`).
+- "Jogar novamente" zera a pontuação. Saves antigos continuam válidos: `recover()` valida `quizStep`, `quiz` e `firstTry` e usa padrões quando eles faltam.
+- Acessibilidade: o feedback tem `role="status"`, e o foco vai para "Próximo desafio" ou "Concluir" depois de um acerto, para a nova pergunta (`tabindex="-1"`) ao avançar e de volta ao botão escolhido depois de um erro.
+
+**Conteúdo científico:** os textos seguem o que o site já afirma (a luz clareia os pigmentos da área exposta) e as fontes já citadas na expedição (Unicamp, PUC-SP, EPA). Não foram incluídos números ou dados novos.
+
+**Verificação no navegador:**
+- Errar a Mesa de luz e depois acertar: a pontuação continua 0/4 e `firstTry.contrast` fica `false`.
+- Mirante: o erro mostra ✗ e a pista e mantém "Concluir" bloqueado. Os acertos mostram ✓ e a explicação, e "Concluir" só habilita no terceiro.
+- Com o 1º e o 2º errados e o 3º certo, a pontuação final é 1 de 4, e a tela de conclusão e o caderno mostram "★ 1 de 4".
+- "Jogar novamente" zera estado e pontuação.
+- No celular (375 px), não há rolagem lateral e as opções têm alvo de toque grande.
+- Nenhum erro novo no console. Só o 404 conhecido do `favicon.ico`.
+
 ### 2026-12-01 · Melhoria · Licença das obras derivadas
 **Arquivos:** `index.html`, `css/style.css`
 

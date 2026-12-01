@@ -131,6 +131,30 @@
 .field-adjust input { width:100%; min-height:27px; margin:0; accent-color:var(--field-green); cursor:ew-resize; }
 .field-result p { margin:0; font-size:.85rem; }
 .field-mission .field-explained { border-left:2px solid #9dba94; background:#f3f6e8; font-size:.78rem; border-radius:4px; padding:7px; }
+/* Desafios do mirante (missão 5) */
+.field-quiz { display:grid; gap:8px; margin-top:10px; padding:10px; border:1px solid #d5dfcb; border-radius:8px; background:#fbfaf0; }
+.field-quiz-head { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#53675a; font:600 .7rem/1.2 var(--mono,monospace); text-transform:uppercase; letter-spacing:.04em; }
+.field-quiz-dots { display:flex; gap:4px; }
+.field-quiz-dots i { width:18px; height:5px; border-radius:2px; background:#dbe0cd; }
+.field-quiz-dots i[data-current] { background:#e9a15f; }
+.field-quiz-dots i[data-done] { background:var(--field-green); }
+.field-mission .field-quiz-question { margin:0; color:var(--field-ink); font-size:.92rem; font-weight:700; line-height:1.35; }
+.field-quiz-options { display:grid; gap:6px; }
+.field-quiz-options button { display:flex; align-items:center; gap:8px; min-height:42px; padding:7px 9px; border:1px solid #d5dfcb; border-radius:7px; background:#f8f8ec; color:var(--field-ink); font:600 .8rem/1.3 var(--sans,system-ui,sans-serif); text-align:left; cursor:pointer; }
+.field-quiz-options button:hover { border-color:#9dba94; background:#f1f5e4; }
+.field-quiz-mark { display:grid; place-items:center; flex:0 0 20px; width:20px; height:20px; border:1px solid #c5d0bb; border-radius:50%; background:#fff; font-size:.75rem; font-weight:800; }
+.field-quiz-options button[data-verdict='right'] { border-color:#2f7a55; background:#e0f0dd; color:#14452f; }
+.field-quiz-options button[data-verdict='right'] .field-quiz-mark { border-color:#2f7a55; background:#2f7a55; color:#fff; }
+.field-quiz-options button[data-verdict='wrong'] { border-color:#c0563a; background:#fbeae3; color:#7a2714; }
+.field-quiz-options button[data-verdict='wrong'] .field-quiz-mark { border-color:#c0563a; background:#c0563a; color:#fff; }
+.field-mission .field-quiz-feedback { margin:0; }
+.field-mission .field-quiz-feedback[data-verdict='right'] { border-left-color:#2f7a55; background:#e9f3e3; }
+.field-mission .field-quiz-feedback[data-verdict='wrong'] { border-left-color:#c0563a; background:#fbefe8; }
+.field-trail-state [data-score] b, .field-score b { color:#f3c95f; }
+.field-score { display:flex; align-items:center; gap:12px; margin-top:10px; padding:10px 12px; border:1px solid #e0c98a; border-radius:8px; background:#fbf3d9; }
+.field-mission .field-score p { margin:0; font-size:.8rem; line-height:1.35; }
+.field-mission .field-score .field-score-value { flex:0 0 auto; font:700 1.5rem/1 var(--display,serif); color:#5b3f22; white-space:nowrap; }
+.field-score .field-score-value b { color:#d99a1f; }
 .field-leaf-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:11px; }
 .field-leaf-choices button { position:relative; display:grid; justify-items:center; align-content:center; min-width:0; gap:4px; padding:6px 4px; border:1px solid #c7d6bb; border-radius:6px; color:var(--field-ink); background:radial-gradient(#fffdf3,#edf1e2); font-size:.76rem; font-weight:700; cursor:pointer; }
 .field-leaf-choices button:hover { border-color:var(--field-green); background:#eef5df; }
