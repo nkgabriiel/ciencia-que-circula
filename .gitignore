@@ -1,0 +1,7 @@
+# Configurações locais do Claude Code
+.claude/
+
+# Sistema operacional e editores
+Thumbs.db
+.DS_Store
+.vscode/

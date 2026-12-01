@@ -962,7 +962,7 @@
 .curator-sprite {
   position: absolute;
   inset: 0;
-  background: url('assets/game-explorer.png') no-repeat 0 66.6667% / 300% 400%;
+  background: url('../assets/game-explorer.png') no-repeat 0 66.6667% / 300% 400%;
   image-rendering: pixelated;
 }
 

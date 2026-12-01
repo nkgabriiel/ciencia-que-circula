@@ -12,14 +12,25 @@ O projeto usa HTML, CSS e JavaScript nativos e pode ser servido por qualquer hos
 
 ## Onde editar
 
+```
+ciencia-que-circula/
+├─ index.html     Estrutura da página, barra de navegação e caderno
+├─ css/           Estilos de cada ambiente e fontes locais
+├─ js/            Lógica de cada ambiente
+└─ assets/        Fotografias, pixel art e peças da bancada
+   └─ fonts/      Fontes locais e suas licenças
+```
+
 | Arquivo | Conteúdo |
 |---|---|
 | `index.html` | Estrutura da página, barra de navegação e caderno |
-| `app.js` e `style.css` | Abertura, roteiro da feira, navegação e estilo geral |
-| `lab.js` e `lab.css` | Bancada, animação, simulação de fitotipia e exportação dos ensaios |
-| `game.js` e `game.css` | Mapa, personagem e missões da expedição |
-| `rooms.js` e `rooms.css` | Museu, observatório e galeria |
-| `botany.js` | Identificação das espécies e créditos das fotografias |
-| `assets/` e `fonts.css` | Fotografias, pixel art, peças da bancada e fontes locais |
+| `js/app.js` e `css/style.css` | Abertura, roteiro da feira, navegação e estilo geral |
+| `js/lab.js` e `css/lab.css` | Bancada, animação, simulação de fitotipia e exportação dos ensaios |
+| `js/game.js` e `css/game.css` | Mapa, personagem e missões da expedição |
+| `js/rooms.js` e `css/rooms.css` | Museu, observatório e galeria |
+| `js/botany.js` | Identificação das espécies e créditos das fotografias |
+| `css/fonts.css` e `assets/fonts/` | Fontes locais e licenças |
+
+Os caminhos de imagem dentro dos arquivos JS são relativos ao `index.html` (`assets/...`). Nos arquivos CSS, são relativos à pasta `css/` (`../assets/...`).
 
 Preserve os créditos e as licenças dos recursos reutilizados. As referências científicas e os créditos visuais também aparecem no rodapé do site.

@@ -371,7 +371,7 @@
   position: absolute;
   inset: 4% 25%;
   background: #283a31;
-  mask: url("assets/lab-mask-mariposa.png") center / contain no-repeat;
+  mask: url("../assets/lab-mask-mariposa.png") center / contain no-repeat;
 }
 .lab-glass {
   left: 8%;
@@ -437,7 +437,7 @@
   position: absolute;
   inset: 0;
   background: #526b3c;
-  mask: url("assets/lab-mask-mariposa.png") center / 65% auto no-repeat;
+  mask: url("../assets/lab-mask-mariposa.png") center / 65% auto no-repeat;
 }
 .lab-scene[data-step="4"][data-playing] .lab-mini-mask,
 .lab-scene[data-step="4"][data-playing] .lab-glass { animation: lab-lift .85s .28s both; }
