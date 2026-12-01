@@ -33,6 +33,21 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-01 · Melhoria · README atualizado com o link do site
+**Arquivos:** `README.md`
+
+**Motivo:** o README ainda descrevia o projeto como um "pacote" a ser extraído de um ZIP, não tinha o endereço do site publicado e não explicava a publicação pelo GitHub Pages.
+
+**O que foi feito:**
+- Link para o site em destaque no topo: https://nkgabriiel.github.io/ciencia-que-circula/
+- Nova seção "Os ambientes", com o que o visitante faz em cada um, mais o Caderno de campo.
+- "Rodar no computador" passa a usar `git clone` em vez do ZIP, com a dica do Ctrl+Shift+R para o cache.
+- Nova seção "Publicação": GitHub Pages pela `master`, push = publicação, como reverter com `git revert`, papel do `.nojekyll`.
+- "Edições comuns": onde mudar as perguntas da Expedição (`QUIZ`), a regra do `sw.js` para arquivos novos, a regra de caminhos relativos e a sincronia do limite de 900 px (`STACKED`).
+- Seção de créditos e licenças, com a CC BY-SA 4.0 das obras derivadas.
+
+**Verificação:** cada afirmação do README foi conferida com o código atual (estações do museu, limite de 3 ensaios, caderno imprimível, nomes de arquivos e constantes).
+
 ### 2026-12-01 · Correção · Ajustes de celular e tablet
 **Arquivos:** `css/lab.css`, `css/game.css`, `css/rooms.css`, `js/game.js`
 

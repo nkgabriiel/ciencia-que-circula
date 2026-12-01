@@ -1,14 +1,47 @@
 # Ciência que Circula
 
-Laboratório virtual de fitotipia. Este pacote contém o código editável da revisão que introduziu o caderno de campo, publicada em 30 de novembro de 2026.
+Laboratório virtual de fitotipia, a técnica de formar imagens em folhas com a luz. Projeto de extensão apresentado na Feira de Ciências de 5 de dezembro de 2026.
 
-## Abrir no computador
+### 🌿 [Acessar o site](https://nkgabriiel.github.io/ciencia-que-circula/)
 
-1. Extraia o ZIP e abra a pasta `ciencia-que-circula` no editor de sua escolha.
-2. No terminal, dentro dessa pasta, execute `python -m http.server 8765`. No Windows, você também pode usar `py -m http.server 8765`.
-3. Abra [localhost:8765](http://localhost:8765) no navegador. Recarregue a página após editar os arquivos.
+**https://nkgabriiel.github.io/ciencia-que-circula/**
 
-O projeto usa HTML, CSS e JavaScript nativos e pode ser servido por qualquer hospedagem estática, usando esta pasta como raiz. O progresso, o caderno e as contribuições da galeria são gravados no navegador de cada visitante.
+Funciona no computador, no celular e no tablet. Depois da primeira visita, também funciona sem internet.
+
+## Os ambientes
+
+| Ambiente | O que o visitante faz |
+|---|---|
+| **Portal** | Vê uma fitotipia real, compara antes e depois e segue o roteiro da feira |
+| **Museu** | Explora seis estações sobre a técnica, a história, as plantas, a luz e a relação entre arte e ciência |
+| **Laboratório** | Escolhe folha e imagem, posiciona a máscara, ajusta luz e tempo, simula a exposição e compara até três ensaios |
+| **Expedição** | Joga uma trilha em pixel art com cinco missões, desafios de certo e errado e pontuação |
+| **Observatório** | Investiga uma paisagem urbana, compara ambientes e escreve uma nota de campo |
+| **Galeria** | Monta uma exposição e registra a sua descoberta no mural |
+
+O **Caderno de campo** (botão no topo) reúne o que o visitante registrou e pode ser impresso. O progresso fica salvo só no navegador de cada aparelho. O site não tem cadastro nem banco de dados.
+
+## Na feira
+
+- **Sem internet:** abra o site uma vez em cada aparelho com conexão. A partir daí, ele funciona offline.
+- **Novo visitante:** no fim do Caderno de campo, "Começar do zero" apaga tudo o que o site guardou no aparelho (caderno, ensaios, expedição e mural) para a próxima pessoa.
+- **Plano B:** com o notebook, rode `py -m http.server 8765` nesta pasta e abra `http://localhost:8765`.
+
+## Rodar no computador
+
+1. Clone o repositório: `git clone https://github.com/nkgabriiel/ciencia-que-circula.git`
+2. No terminal, dentro da pasta, execute `python -m http.server 8765`. No Windows, também funciona `py -m http.server 8765`.
+3. Abra [localhost:8765](http://localhost:8765) no navegador. Depois de editar os arquivos, recarregue com **Ctrl+Shift+R** para não usar a versão em cache.
+
+O projeto usa HTML, CSS e JavaScript nativos, sem dependências e sem etapa de build.
+
+## Publicação
+
+O site é publicado pelo **GitHub Pages** a partir da branch `master`, na raiz do repositório. **Cada push na `master` atualiza o site** em um ou dois minutos, e o endereço continua o mesmo.
+
+- Teste localmente antes do push, porque ele vai direto ao ar.
+- Para desfazer uma publicação com problema, use `git revert` no commit e faça um novo push.
+- O arquivo `.nojekyll` faz o GitHub publicar os arquivos como estão, sem processamento extra.
 
 ## Onde editar
 
@@ -26,20 +59,22 @@ ciencia-que-circula/
 | Arquivo | Conteúdo |
 |---|---|
 | `index.html` | Estrutura da página, barra de navegação e caderno |
-| `js/app.js` e `css/style.css` | Abertura, roteiro da feira, navegação e estilo geral |
+| `js/app.js` e `css/style.css` | Abertura, roteiro da feira, navegação, caderno, "Novo visitante" e estilo geral |
 | `js/lab.js` e `css/lab.css` | Bancada, animação, simulação de fitotipia e exportação dos ensaios |
-| `js/game.js` e `css/game.css` | Mapa, personagem e missões da expedição |
+| `js/game.js` e `css/game.css` | Mapa, personagem, missões, desafios e pontuação da expedição |
 | `js/rooms.js` e `css/rooms.css` | Museu, observatório e galeria |
 | `js/botany.js` | Identificação das espécies e créditos das fotografias |
 | `css/fonts.css` e `assets/fonts/` | Fontes locais e licenças |
-| `sw.js` | Lista de arquivos guardados para uso offline. Ao adicionar um arquivo ao site, inclua-o em `FILES` e aumente `VERSION` |
+| `sw.js` | Lista de arquivos guardados para uso offline |
 
-Os caminhos de imagem dentro dos arquivos JS são relativos ao `index.html` (`assets/...`). Nos arquivos CSS, são relativos à pasta `css/` (`../assets/...`).
+**Edições comuns:**
+- **Perguntas da Expedição:** lista `QUIZ`, no início de `js/game.js`. Cada pergunta tem opções, a resposta certa, uma explicação para o acerto e uma pista para o erro.
+- **Arquivo novo no site:** inclua-o em `FILES` no `sw.js` e aumente `VERSION`. Sem isso, ele não fica disponível offline antes de ser acessado.
+- **Caminhos de imagem:** no JS, são relativos ao `index.html` (`assets/...`). No CSS, são relativos à pasta `css/` (`../assets/...`). Não use caminhos começando com `/`, porque o site roda no subcaminho `/ciencia-que-circula/`.
+- **Largura em que a Expedição empilha mapa e caderno:** 900 px, definida em `css/game.css` e na constante `STACKED` de `js/game.js`. Mude as duas juntas.
 
-## Na feira
+Toda mudança é registrada no [context.md](context.md), com o problema, a correção e como foi verificada.
 
-- **Sem internet:** abra o site uma vez em cada aparelho com conexão (HTTPS ou localhost). A partir daí, ele funciona offline.
-- **Novo visitante:** no fim do Caderno de campo, "Começar do zero" apaga tudo o que o site guardou no aparelho (caderno, ensaios, expedição e mural) para a próxima pessoa.
-- **Plano B:** com o notebook, rode `py -m http.server 8765` nesta pasta e abra `http://localhost:8765`.
+## Créditos e licenças
 
-Preserve os créditos e as licenças dos recursos reutilizados. As referências científicas e os créditos visuais também aparecem no rodapé do site.
+Preserve os créditos e as licenças dos recursos reutilizados. As fotografias das folhas estão sob CC BY-SA 4.0, e os recortes e as simulações feitos a partir delas seguem a mesma licença. As referências científicas e os créditos visuais também aparecem no rodapé do site, em "Referências e créditos".
