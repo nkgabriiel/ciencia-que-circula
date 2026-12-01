@@ -27,6 +27,15 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-01 · Correção · Ícone do sol inexistente
+**Arquivos:** `js/app.js`
+
+**Problema:** `icon('sun')` é usado em 9 lugares (botões "Simular exposição" do laboratório, estação "Luz" e diagrama do museu, estação "Clareira", opções "Sol direto" e "Céu aberto" da expedição). Esse ícone não existia no dicionário `paths`, então a função caía no fallback e desenhava uma **folha** no lugar do sol.
+
+**Correção:** adicionado o ícone `sun` a `paths` em `js/app.js`, no mesmo estilo de traço dos outros ícones. Ele é um pouco diferente do ícone do Observatório (raio maior e um arco interno) para não confundir os dois na navegação.
+
+**Verificação:** levantei todos os nomes passados a `icon()` no código. `sun` era o único ausente. No navegador, o SVG do sol aparece no botão do laboratório, na estação "Luz" e no diagrama do museu.
+
 ### 2026-12-01 · Estrutura · Reorganização de pastas
 **Commit:** `7abe72a`
 
