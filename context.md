@@ -27,6 +27,15 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-01 · Correção · id `journal-title` duplicado
+**Arquivos:** `js/rooms.js`
+
+**Problema:** o `<h2 id="journal-title">` do caderno de campo (`index.html`, dentro do `<dialog>`) e o título "Que pergunta você levaria ao campo?" do Observatório usavam o mesmo id. Com o Observatório aberto havia dois elementos com esse id, e os dois `aria-labelledby` ficavam ambíguos para leitores de tela.
+
+**Correção:** no Observatório, o id e o `aria-labelledby` passaram a ser `field-note-title`. Nenhum CSS ou JS dependia do id antigo.
+
+**Verificação:** com o Observatório aberto, a lista de ids da página não tem duplicatas.
+
 ### 2026-12-01 · Correção · Ícone do sol inexistente
 **Arquivos:** `js/app.js`
 

@@ -316,8 +316,8 @@
           <p class="research-minor">Valores relativos de um modelo didático, sem medições ambientais.</p>
           <button class="button button-secondary field-to-lab" type="button">${api.icon('lab')} Testar a luz do ambiente A</button>
         </section>
-        <section class="research-paper field-journal" aria-labelledby="journal-title">
-          <p class="research-label">REGISTRO AMBIENTAL</p><h2 id="journal-title">Que pergunta você levaria ao campo?</h2>
+        <section class="research-paper field-journal" aria-labelledby="field-note-title">
+          <p class="research-label">REGISTRO AMBIENTAL</p><h2 id="field-note-title">Que pergunta você levaria ao campo?</h2>
           <p>Escolha um detalhe da foto. Escreva o que observou e como faria uma segunda observação para comparar.</p>
           <form class="field-form">
             <label>Nota de campo<textarea name="note" rows="4" maxlength="320" required aria-describedby="field-note-point" placeholder="Eu observei… Para investigar, eu compararia…">${e(savedNote?.text || '')}</textarea></label>
