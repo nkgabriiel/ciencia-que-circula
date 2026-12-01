@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ea">
+  <meta name="description" content="Escolha uma folha, revele uma imagem e saia em expedição. Um laboratório interativo de fitotipia para explorar na Feira de Ciências.">
+  <title>Ciência que Circula · Laboratório Virtual de Fitotipia</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="rooms.css">
+  <script defer src="botany.js"></script>
+  <script defer src="lab.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="rooms.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#portal" aria-label="Ciência que Circula, portal">
+        <img src="assets/mark.svg" width="42" height="42" alt="">
+        <span>Ciência que<strong>Circula</strong></span>
+      </a>
+      <button class="menu-toggle" type="button" id="menu-toggle" aria-label="Menu de ambientes" aria-controls="routes" aria-expanded="false">Ambientes</button>
+      <nav id="routes" class="route-nav" aria-label="Ambientes"></nav>
+      <div class="header-journey" aria-label="Percurso">
+        <button type="button" class="journal-open" id="journal-open" aria-haspopup="dialog" aria-controls="journal"></button>
+      </div>
+    </div>
+  </header>
+  <main id="conteudo" class="stage" tabindex="-1"><div id="room"></div></main>
+  <footer class="site-footer">
+    <div>
+      <strong>Ciência que Circula</strong>
+      <span>Projeto de extensão · Feira de Ciências, 5 de dezembro de 2026</span>
+    </div>
+    <details id="credits">
+      <summary>Referências e créditos</summary>
+      <ul id="credits-list"></ul>
+    </details>
+  </footer>
+  <dialog id="journal" class="journal" aria-labelledby="journal-title">
+    <div class="journal-inner">
+      <header class="journal-heading">
+        <div><p class="eyebrow">Ciência que Circula</p><h2 id="journal-title">Caderno de campo</h2></div>
+        <form method="dialog"><button class="journal-close" type="submit" aria-label="Fechar caderno" autofocus>×</button></form>
+      </header>
+      <div class="journal-status"><span id="journal-progress"></span><span id="journey-count" aria-label="Ambientes visitados"></span></div>
+      <div id="journey-track" aria-hidden="true"></div>
+      <div id="journal-entries" class="journal-entries"></div>
+      <footer class="journal-footer">
+        <p>Seus registros ficam neste navegador.</p>
+        <button type="button" class="button button-secondary" id="journal-print" disabled>Imprimir ou salvar PDF</button>
+      </footer>
+    </div>
+  </dialog>
+  <noscript>Ative o JavaScript para explorar os seis ambientes.</noscript>
+</body>
+</html>
