@@ -90,7 +90,9 @@
     if (room) location.hash = room.hash;
   }
 
-  const api = {icon, escape, store, go};
+  // Dica exibida quando o localStorage recusa uma gravação (geralmente por falta de espaço).
+  const storageHint = 'O espaço deste navegador pode estar cheio. Remova descobertas antigas do mural ou use “Novo visitante” no caderno.';
+  const api = {icon, escape, store, go, storageHint};
   const specimens = Array.isArray(window.Botany) ? window.Botany : Object.values(window.Botany || {});
   const byId = id => specimens.find(specimen => specimen.id === id);
   const realPrintSource = 'https://doi.org/10.3390/jzbg6030041';
@@ -317,9 +319,61 @@
   nav.innerHTML = rooms.map(room => `<a class="route-link" href="#${room.hash}" data-room="${room.id}">${icon(room.id)}<span>${room.nav}</span></a>`).join('');
   function openJournal() {
     setMenu(false);
+    showResetConfirm(false);
     drawJournal(journalData());
     journal.showModal();
   }
+
+  const toast = document.querySelector('#app-toast');
+  let toastTimer = 0;
+  function notify(text) {
+    clearTimeout(toastTimer);
+    toast.textContent = text;
+    toast.classList.add('is-visible');
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 4500);
+  }
+
+  // "Novo visitante": apaga tudo o que o site guardou neste aparelho.
+  const resetButton = document.querySelector('#journal-reset');
+  const resetConfirm = document.querySelector('#journal-reset-confirm');
+  function showResetConfirm(open) {
+    resetConfirm.hidden = !open;
+    resetButton.hidden = open;
+    resetButton.setAttribute('aria-expanded', String(open));
+  }
+
+  function resetVisitor() {
+    // Desmonta o ambiente antes de limpar: alguns (como a expedição) salvam ao sair.
+    cleanup?.();
+    cleanup = null;
+    current = null;
+    try {
+      for (let index = localStorage.length - 1; index >= 0; index--) {
+        const key = localStorage.key(index);
+        if (key?.startsWith(storagePrefix)) localStorage.removeItem(key);
+      }
+    } catch {
+      // Sem acesso ao localStorage: limpar a memória já basta.
+    }
+    for (const key of Object.keys(memory)) delete memory[key];
+    showResetConfirm(false);
+    journal.close();
+    if (location.hash.slice(1) === 'portal') render();
+    else location.hash = 'portal';
+    window.scrollTo(0, 0);
+    stage.focus({preventScroll: true});
+    notify('Tudo limpo. O próximo visitante pode começar do zero.');
+  }
+
+  resetButton.addEventListener('click', () => {
+    showResetConfirm(true);
+    document.querySelector('#journal-reset-no').focus();
+  });
+  document.querySelector('#journal-reset-no').addEventListener('click', () => {
+    showResetConfirm(false);
+    resetButton.focus();
+  });
+  document.querySelector('#journal-reset-yes').addEventListener('click', resetVisitor);
 
   journalOpen.addEventListener('click', openJournal);
   journal.addEventListener('click', event => {
@@ -350,4 +404,16 @@
   });
   window.addEventListener('hashchange', render);
   render();
+
+  // Modo offline: o service worker só funciona em HTTPS ou em localhost.
+  const secureHost = location.protocol === 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if ('serviceWorker' in navigator && secureHost) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {
+        // Sem service worker o site funciona normalmente, só não fica disponível offline.
+      });
+    });
+  }
+  window.addEventListener('offline', () => notify('Sem internet. O site continua funcionando com os arquivos guardados.'));
+  window.addEventListener('online', () => notify('Conexão restabelecida.'));
 })();

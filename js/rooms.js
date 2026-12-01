@@ -169,7 +169,7 @@
           name:plant.name, scientific:plant.scientific, photo:plant.cut || plant.photo,
           detail:plantFeatures[plant.id] || plant.name
         },{durable:true});
-        status.textContent = saved ? 'Observação guardada no caderno.' : 'O navegador não conseguiu guardar a observação.';
+        status.textContent = saved ? 'Observação guardada no caderno.' : `Não foi possível guardar a observação. ${api.storageHint}`;
         return saved;
       }
       panel.querySelector('[data-save-specimen]').addEventListener('click',saveObservation);
@@ -399,7 +399,8 @@
         return;
       }
       const saved = api.store.set('fieldNote',{text,point:notePoint || hotspots[currentPoint].name},{durable:true});
-      status.innerHTML = saved ? 'Nota guardada. <a href="#galeria">Abrir galeria</a>' : 'O navegador não conseguiu guardar a nota.';
+      if (saved) status.innerHTML = 'Nota guardada. <a href="#galeria">Abrir galeria</a>';
+      else status.textContent = `Não foi possível guardar a nota. ${api.storageHint}`;
     });
   };
 
@@ -645,7 +646,9 @@
         license: includeDraft ? draft.license : null, licenseUrl: includeDraft ? draft.licenseUrl : null
       };
       if (!api.store.set('galleryEntries',[item,...entries()],{durable:true})) {
-        status.textContent = 'O navegador não conseguiu salvar a descoberta. Tente sem anexar a imagem.';
+        status.textContent = includeDraft
+          ? 'Não foi possível salvar a descoberta com a imagem. Tente desmarcar “Anexar minha simulação”, remova descobertas antigas do mural ou use “Novo visitante” no caderno.'
+          : `Não foi possível salvar a descoberta. ${api.storageHint}`;
         return;
       }
       form.reset();

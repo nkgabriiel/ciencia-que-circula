@@ -15,6 +15,8 @@ O projeto usa HTML, CSS e JavaScript nativos e pode ser servido por qualquer hos
 ```
 ciencia-que-circula/
 ├─ index.html     Estrutura da página, barra de navegação e caderno
+├─ sw.js          Service worker do modo offline
+├─ context.md     Registro de mudanças, correções e verificações
 ├─ css/           Estilos de cada ambiente e fontes locais
 ├─ js/            Lógica de cada ambiente
 └─ assets/        Fotografias, pixel art e peças da bancada
@@ -30,7 +32,14 @@ ciencia-que-circula/
 | `js/rooms.js` e `css/rooms.css` | Museu, observatório e galeria |
 | `js/botany.js` | Identificação das espécies e créditos das fotografias |
 | `css/fonts.css` e `assets/fonts/` | Fontes locais e licenças |
+| `sw.js` | Lista de arquivos guardados para uso offline. Ao adicionar um arquivo ao site, inclua-o em `FILES` e aumente `VERSION` |
 
 Os caminhos de imagem dentro dos arquivos JS são relativos ao `index.html` (`assets/...`). Nos arquivos CSS, são relativos à pasta `css/` (`../assets/...`).
+
+## Na feira
+
+- **Sem internet:** abra o site uma vez em cada aparelho com conexão (HTTPS ou localhost). A partir daí, ele funciona offline.
+- **Novo visitante:** no fim do Caderno de campo, "Começar do zero" apaga tudo o que o site guardou no aparelho (caderno, ensaios, expedição e mural) para a próxima pessoa.
+- **Plano B:** com o notebook, rode `py -m http.server 8765` nesta pasta e abra `http://localhost:8765`.
 
 Preserve os créditos e as licenças dos recursos reutilizados. As referências científicas e os créditos visuais também aparecem no rodapé do site.

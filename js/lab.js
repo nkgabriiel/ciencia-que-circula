@@ -666,7 +666,7 @@
             };
             const saved = store.set('draft', draft);
             if (saved || store.get('draft', null)?.image === image) api.go('gallery');
-            else status.textContent = 'Não foi possível guardar o ensaio para a galeria.';
+            else status.textContent = 'Não foi possível guardar o ensaio para a galeria. ' + api.storageHint;
           }
         } catch {
           if (active) status.textContent = 'Não foi possível preparar a imagem. Tente novamente.';

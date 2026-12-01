@@ -17,15 +17,78 @@ Cada entrada tem data, tipo (**Estrutura**, **Correção**, **Melhoria** ou **No
 
 Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
-- [ ] Botão "novo visitante" para limpar o `localStorage` entre visitantes em tablet compartilhado na feira.
-- [ ] Mensagem mais clara quando o `localStorage` enche por causa das imagens base64 (ensaios e fichas da galeria).
-- [ ] Modo offline (service worker) ou plano B local para a feira.
-- [ ] Declarar a licença do conjunto: recortes e simulações derivam de fotos CC BY-SA 4.0.
+- [x] Botão "novo visitante" para limpar o `localStorage` entre visitantes em tablet compartilhado na feira.
+- [x] Mensagem mais clara quando o `localStorage` enche por causa das imagens base64 (ensaios e fichas da galeria).
+- [x] Modo offline (service worker) ou plano B local para a feira.
+- [x] Declarar a licença do conjunto: recortes e simulações derivam de fotos CC BY-SA 4.0.
+- [ ] Deploy (GitHub Pages ou Vercel) e QR code para o estande.
+- [ ] Observar: no primeiro teste do "novo visitante", a chave `expedition-v2` reapareceu depois da limpeza. Não se repetiu em 4 tentativas (ver o log de 2026-12-01). Se acontecer na feira, anotar o caminho exato.
 - [ ] Depois da feira: dividir `js/rooms.js` (museu, observatório, galeria), separar as imagens em subpastas e migrar para ES modules nativos.
+- [ ] Ideia: mural coletivo da feira, com as descobertas de vários visitantes no mesmo aparelho, separando o caderno de cada um por um identificador de visitante.
 
 ---
 
 ## Log
+
+### 2026-12-01 · Melhoria · Licença das obras derivadas
+**Arquivos:** `index.html`, `css/style.css`
+
+**Motivo:** as fotos das folhas são CC BY-SA 4.0. Essa licença exige que obras derivadas (os recortes e as simulações de fitotipia) sejam distribuídas sob a mesma licença, e isso não estava declarado.
+
+**O que foi feito:** um parágrafo `.credits-license` em "Referências e créditos", no rodapé. Ele declara a CC BY-SA 4.0 para os recortes e as simulações e diz que o mapa e os personagens em pixel art são originais, como o próprio `js/game.js` já afirmava. Nenhuma licença foi escolhida para o código do site; isso fica para os autores decidirem.
+
+**Verificação:** o texto aparece no rodapé, com link para a licença em português.
+
+### 2026-12-01 · Novo · Modo offline (service worker)
+**Arquivos:** `sw.js` (novo), `js/app.js`
+
+**Motivo:** o Wi-Fi da feira pode falhar.
+
+**O que foi feito:**
+- `sw.js`, na raiz, guarda os 38 arquivos do site na primeira visita.
+- Estratégia **network-first**: com rede, sempre busca a versão nova e atualiza a cópia. Se a rede falhar ou demorar mais de 3,5 s, usa a cópia guardada. Isso evita servir arquivos velhos depois de um deploy.
+- Navegações sem cópia exata (como `/?v=2`) recebem o `index.html` guardado.
+- `js/app.js` registra o service worker só em HTTPS ou localhost, onde ele funciona, e mostra um aviso quando a internet cai ou volta.
+
+**Manutenção:** ao adicionar um arquivo novo ao site, inclua-o em `FILES` no `sw.js` e aumente `VERSION`. Arquivos fora da lista ainda entram no cache quando são acessados, mas não ficam garantidos offline antes disso.
+
+**Verificação:**
+- O service worker ficou ativo e controlando a página, com os 38 arquivos no cache.
+- Com o servidor **desligado**, a página recarregou e os 6 ambientes abriram com todas as imagens e as 6 fontes. As duas imagens com `loading="lazy"` do portal também carregaram ao rolar até elas.
+- Ainda offline, o laboratório gerou as duas amostras da simulação.
+
+**Para a feira:** abra o site uma vez em cada aparelho com internet antes do evento. Depois disso ele funciona offline.
+
+### 2026-12-01 · Melhoria · Mensagens de armazenamento cheio
+**Arquivos:** `js/app.js`, `js/rooms.js`, `js/lab.js`
+
+**Motivo:** quando o `localStorage` recusava uma gravação, a mensagem era só "O navegador não conseguiu…", sem dizer o que fazer. As fichas da galeria guardam imagens base64, então o espaço pode acabar.
+
+**O que foi feito:** a dica comum `api.storageHint` ("O espaço deste navegador pode estar cheio. Remova descobertas antigas do mural ou use "Novo visitante" no caderno.") agora aparece no museu, no observatório, na galeria e no envio do laboratório para a galeria. Quando a ficha tem imagem anexada, a galeria sugere primeiro desmarcar "Anexar minha simulação".
+
+**Verificação:** simulei um `QuotaExceededError` no envio da galeria. A mensagem nova apareceu e nada foi salvo pela metade.
+
+### 2026-12-01 · Novo · Botão "Novo visitante"
+**Arquivos:** `index.html`, `css/style.css`, `js/app.js`
+
+**Motivo:** num tablet compartilhado na feira, o próximo visitante via o caderno, os ensaios e as notas do anterior.
+
+**O que foi feito:**
+- No fim do caderno de campo, um bloco "Novo visitante" com o botão "Começar do zero". A confirmação tem duas etapas ("Apagar e recomeçar" e "Cancelar"), com o aviso de que não dá para desfazer.
+- `resetVisitor()` em `js/app.js`:
+  1. **Primeiro desmonta o ambiente atual.** A expedição salva o estado quando é desmontada, e sem essa ordem regravaria o progresso logo depois da limpeza.
+  2. Apaga só as chaves com o prefixo `ciencia-circula:`. Dados de outros sites no mesmo domínio ficam intactos.
+  3. Limpa a cópia em memória (`memory`), fecha o caderno, volta ao portal, leva o foco ao conteúdo e mostra o aviso "Tudo limpo…".
+- Um aviso flutuante (`#app-toast`, `role="status"`) foi criado e é reaproveitado pelo modo offline.
+- Esses elementos ficam ocultos na impressão do caderno.
+
+**Decisão:** o mural da galeria também é apagado. Mantê-lo exigiria separar as descobertas por visitante; isso ficou como ideia nas pendências.
+
+**Verificação:**
+- "Cancelar" mantém os dados (6 chaves) e devolve o foco ao botão.
+- "Apagar e recomeçar" deixa só `visited: ["portal"]`, recriado ao abrir o portal. A chave de outro site foi preservada, o caderno volta a 0/3 e o aviso aparece.
+- Registrando cada `setItem`, a ordem foi a esperada: a expedição salva ao desmontar e depois a chave é apagada. Testei com chamada direta, com cliques reais, com `reload` antes e com "Cancelar" + Enter.
+- **Em aberto:** no primeiro teste, `expedition-v2` reapareceu depois da limpeza. Não se repetiu nas 4 tentativas seguintes, nem com o mesmo caminho. Ficou nas pendências para observação.
 
 ### 2026-12-01 · Correção · Expedição ignorava a folha escolhida
 **Arquivos:** `js/lab.js`, `js/game.js`
