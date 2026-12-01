@@ -1,0 +1,99 @@
+/* Desafio da fitotipia (jogo por fases). Reaproveita a bancada de css/lab.css. */
+.challenge-room {
+  --lab-paper: var(--panel, #fffcf4);
+  --lab-grid: #ccd5be75;
+  --challenge-gold: #d99a1f;
+  color: var(--text, #152e25);
+}
+.challenge-room [hidden] { display: none !important; }
+.challenge-room .room-intro { margin-bottom: 1.1rem; }
+.challenge-room .eyebrow { display: flex; align-items: center; gap: 6px; }
+.challenge-room .eyebrow svg { width: 1rem; height: 1rem; }
+
+/* Trilha de fases */
+.challenge-phases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.challenge-phases button {
+  display: grid; justify-items: center; gap: .2rem; width: 100%; min-height: 4.4rem; padding: .5rem .3rem;
+  border: 1px solid #d5decc; border-radius: .6rem; background: #f6f5ea; color: #385143;
+  font: 650 .78rem/1.2 var(--sans, system-ui, sans-serif); text-align: center; cursor: pointer;
+}
+.challenge-phases button:hover:not(:disabled) { border-color: #609175; background: #eef3e4; }
+.challenge-phases button[aria-current] { border-color: var(--accent, #28634c); background: #e0edda; color: #143e2c; box-shadow: inset 0 0 0 1px #28634c55; }
+.challenge-phases button:disabled { opacity: .55; cursor: not-allowed; }
+.challenge-phase-number { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #fff; border: 1px solid #c6d4c2; font: 700 .78rem/1 var(--mono, monospace); }
+.challenge-phases button[aria-current] .challenge-phase-number { background: var(--accent, #28634c); border-color: var(--accent, #28634c); color: #fff; }
+.challenge-phase-stars { color: var(--challenge-gold); font-size: .85rem; letter-spacing: .05em; }
+
+/* Alvo e bancada */
+.challenge-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.challenge-card { min-width: 0; padding: 1.1rem; border: 1px solid var(--line, #d8ded0); border-radius: .75rem; background: var(--lab-paper); }
+.challenge-card h2 { margin: .15rem 0 .4rem; font: 700 clamp(1.35rem, 2.4vw, 1.9rem)/1.08 var(--display); letter-spacing: -.045em; }
+.challenge-card h2:focus { outline: none; }
+.challenge-card > p { margin: 0 0 .7rem; color: var(--muted, #58645a); font-size: .92rem; line-height: 1.45; }
+.challenge-kicker { margin: 0; color: #527257; font: 600 .7rem/1.3 var(--mono, monospace); letter-spacing: .08em; text-transform: uppercase; }
+.challenge-figure { position: relative; margin: 0; }
+.challenge-figure figcaption { position: absolute; z-index: 2; top: .55rem; left: .55rem; }
+.challenge-tag { display: inline-block; padding: .2rem .55rem; border-radius: 999px; background: #f3c95f; color: #3b2a0c; font: 700 .72rem/1.2 var(--mono, monospace); text-transform: uppercase; letter-spacing: .06em; }
+.challenge-mount { position: relative; }
+.challenge-bench-head { display: flex; align-items: flex-end; justify-content: space-between; gap: .7rem; margin-bottom: .5rem; }
+/* Miniatura do alvo dentro da bancada: só em telas pequenas, onde alvo e bancada ficam empilhados. */
+.challenge-mini-target { display: none; position: relative; margin: 0; }
+.challenge-mini-target img { display: block; width: 100%; aspect-ratio: 720 / 464; object-fit: contain; border-radius: .35rem; background: #293c31; }
+.challenge-mini-target figcaption { position: absolute; top: .25rem; left: .25rem; padding: .05rem .35rem; border-radius: 999px; background: #f3c95f; color: #3b2a0c; font: 700 .6rem/1.3 var(--mono, monospace); text-transform: uppercase; }
+.challenge-fixed { display: flex; align-items: center; gap: .4rem; margin: .7rem 0 0; color: #385c49; font-size: .82rem; font-weight: 600; }
+.challenge-fixed svg { width: 1rem; height: 1rem; flex: 0 0 auto; }
+.challenge-controls { display: grid; gap: .15rem; margin-top: .3rem; }
+.challenge-expose { width: 100%; margin-top: .8rem; }
+.challenge-expose svg { width: 1.1rem; height: 1.1rem; }
+
+/* Feixe de luz durante a exposição */
+.challenge-beam { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 0%, #fff6c8f0 0%, #ffe9908a 35%, transparent 75%); }
+.challenge-mount.is-exposing .challenge-beam { animation: challenge-expose .9s ease-in-out both; }
+@keyframes challenge-expose { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: .15; } }
+
+/* Resultado */
+.challenge-result { margin-top: 1rem; scroll-margin-top: 5.5rem; }
+.challenge-result-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; }
+.challenge-score { display: grid; justify-items: end; gap: .1rem; margin: 0; font-size: .92rem; }
+.challenge-score strong { font: 700 1.6rem/1 var(--display); }
+.challenge-score-stars { color: var(--challenge-gold); font-size: 1.5rem; letter-spacing: .08em; line-height: 1; }
+.challenge-meter { position: relative; height: .7rem; margin: .8rem 0 1rem; border-radius: 999px; background: #e3e6d6; overflow: hidden; }
+.challenge-meter i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #8fb98a, var(--accent, #28634c)); }
+.challenge-meter b { position: absolute; top: 0; bottom: 0; width: 2px; background: #fffcf4; }
+.challenge-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; max-width: 44rem; }
+.challenge-compare figure { margin: 0; }
+.challenge-compare figcaption { margin-bottom: .35rem; color: #385143; font: 700 .78rem/1.2 var(--mono, monospace); text-transform: uppercase; letter-spacing: .06em; }
+.challenge-tips { display: grid; gap: .35rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.challenge-tips li { padding: .55rem .7rem; border-left: 3px solid #e9a15f; border-radius: .3rem; background: #fbf1e3; color: #5b3f22; font-size: .9rem; font-weight: 600; }
+.challenge-learn { margin: 1rem 0 0; padding: .7rem .8rem; border-left: 3px solid var(--accent, #28634c); border-radius: .3rem; background: #eef3e4; color: #234633; font-size: .9rem; line-height: 1.45; }
+.challenge-record { margin: .6rem 0 0; color: #8a5a10; font-weight: 700; font-size: .88rem; }
+.challenge-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+.challenge-actions svg { width: 1.05rem; height: 1.05rem; }
+
+/* Tela final */
+.challenge-final { max-width: 40rem; }
+.challenge-final h2 { font-size: clamp(2rem, 5vw, 3rem); }
+.challenge-final-list { display: grid; gap: .35rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+.challenge-final-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .7rem; border: 1px solid #e1dfc8; border-radius: .4rem; background: #f7f4e5; font-weight: 650; }
+.challenge-final-list li span:last-child { color: var(--challenge-gold); letter-spacing: .06em; }
+
+.challenge-note { margin: 1.2rem 0 0; color: var(--muted, #58645a); font-size: .85rem; }
+
+@media (max-width: 760px) {
+  .challenge-board { grid-template-columns: 1fr; }
+  .challenge-card { padding: .85rem; }
+  .challenge-phases { gap: .3rem; }
+  .challenge-phases button { min-height: 3.9rem; padding: .4rem .15rem; font-size: .68rem; }
+  .challenge-phase-name { overflow-wrap: anywhere; }
+  .challenge-mini-target { display: block; flex: 0 0 8.5rem; }
+  .challenge-score { justify-items: start; }
+}
+@media (max-width: 430px) {
+  .challenge-phase-name { display: none; }
+  .challenge-phases button { min-height: 3.3rem; }
+  .challenge-compare { gap: .5rem; }
+  .challenge-actions .button { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .challenge-mount.is-exposing .challenge-beam { animation: none; }
+}

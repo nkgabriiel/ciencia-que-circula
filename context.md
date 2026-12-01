@@ -26,12 +26,50 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 - [ ] QR code para o estande apontando para o endereço publicado.
 - [ ] Antes da feira: abrir o site uma vez, com internet, em cada aparelho que for usado, para ativar o modo offline.
 - [ ] Observar: no primeiro teste do "novo visitante", a chave `expedition-v2` reapareceu depois da limpeza. Não se repetiu em 4 tentativas (ver o log de 2026-12-01). Se acontecer na feira, anotar o caminho exato.
+- [ ] Expedição mais desafiadora, itens baratos se houver tempo: sorteio de perguntas a partir de um banco maior (precisa de revisão da equipe) e prensa com ordem correta das camadas.
+- [ ] Revisão dos textos das fases do Desafio por alguém da equipe (`PHASES` em `js/challenge.js`).
 - [ ] Depois da feira: dividir `js/rooms.js` (museu, observatório, galeria), separar as imagens em subpastas e migrar para ES modules nativos.
 - [ ] Ideia: mural coletivo da feira, com as descobertas de vários visitantes no mesmo aparelho, separando o caderno de cada um por um identificador de visitante.
 
 ---
 
 ## Log
+
+### 2026-12-01 · Novo · Ambiente "Desafio da fitotipia" (jogo por fases)
+**Arquivos:** `js/challenge.js` (novo), `css/challenge.css` (novo), `js/lab.js`, `js/app.js`, `index.html`, `sw.js`, `README.md`
+
+**Motivo:** ideia da líder do grupo: um jogo bem mais interativo em que o visitante faça a fitotipia por fases. Decisões do responsável pelo site: público principal de adolescentes, cerca de 3 a 5 minutos por visitante, e um **ambiente próprio**, separado do Laboratório, que continua como área de estudo.
+
+**Como funciona:**
+- 5 fases curtas. Em cada uma, o jogador vê uma **impressão-alvo**, monta o ensaio na bancada e clica em "Expor à luz".
+  1. **Luz certa:** só a luz.
+  2. **Luz e tempo:** introduz a dose, luz × tempo. Combinações diferentes com a mesma dose dão o mesmo resultado.
+  3. **Mão firme:** posicionar a mariposa sobre a costela-de-adão, arrastando ou com as setas.
+  4. **Olho de botânico:** escolher folha e transparência pelo contorno.
+  5. **Mestre da fitotipia:** todas as variáveis.
+- **Nota de semelhança:** as duas imagens (alvo e tentativa) são reduzidas para 180×116 e comparadas pixel a pixel pela diferença média de cor, só onde há folha. Onde só uma delas tem folha conta como diferença máxima, o que pune a folha errada. A nota é `100 × (1 − diferença / scale)`.
+- **Estrelas:** ★ a partir de 70%, ★★ a partir de 85%, ★★★ a partir de 95%. A fase seguinte libera com ★. O recorde de cada fase fica salvo (`challenge` no localStorage, apagado pelo "Novo visitante").
+- **Dicas** calculadas a partir dos parâmetros (folha, máscara, direção do deslocamento, dose a mais ou a menos) e **"O que você aprendeu"** ao vencer a fase.
+- Tela final com o total de estrelas (até 15), mais uma linha no Caderno de campo.
+- `js/lab.js` passou a expor no `window.Fitotipia` também `masks`, `plants`, `settings`, `dose`, `mount` (folha com transparência, mesmo visual da bancada) e `size`. O jogo reaproveita o motor e os estilos da bancada do Laboratório.
+- Navegação: "Desafio" entra no menu entre Laboratório e Expedição, com ícone de troféu. No portal, o card "Portal" ("Você está aqui") saiu da grade para dar lugar ao Desafio, mantendo 6 cards em 3×2. O `<noscript>` agora diz "sete ambientes".
+- `sw.js`: os novos arquivos entraram em `FILES` e `VERSION` foi para `v2`.
+
+**Calibração da nota** (diferença média medida entre alvo e tentativa):
+- Fase 1, luz (alvo 40): 35 → 4,2; 45 → 3,8; 50 → 7,0; 60 → 12,2; 90 (início) → 22,3.
+- Fase 2: L60 T50 (mesma dose do alvo L75 T40) → 0; L90 T40 → 5,7; início L30 T30 → 39,3.
+- Fase 3: com a máscara "ramo" (traços finos), a diferença **saturava**. A posição inicial dava 9,3, o mesmo que um desvio de 12%, e passava de fase sem mexer. Troquei por mariposa na costela-de-adão: desvio de 2% → 3,6; 4% → 6,8; 6% → 10; 10% → 15,8; início → 24.
+- Por isso cada fase tem sua escala: `scale` 26 nas fases 1, 2 e 4; 36 na fase 3, para tolerar a imprecisão do arrasto; 40 na fase 5, onde pequenos erros se somam.
+
+**Verificação no navegador (local):**
+- Fase 1: luz 90 → 15% (sem estrela, dica "use menos luz", título "Ainda longe"); 45 → 86% ★★; 40 → 100% ★★★. A fase 2 libera.
+- Fase 2: início → 0%; L60 T50 → **100%** (reciprocidade); L90 T40 → 78% ★.
+- Fase 3: sem mover → 34%, não passa; a 4% → 76% ★; exato → 100%. **Arrasto real** no celular até 37/41 → 93% ★★.
+- Fase 4: folha certa e máscara errada → 57%, não passa; as duas certas → 100%.
+- Fase 5: início → 0% com 4 dicas; tudo certo → 100%. Tela final "15 de 15 estrelas", e o caderno mostra "★ 15 de 15 estrelas · 5 de 5 fases vencidas".
+- Menu com 7 itens cabe numa linha a 900 px. No celular, o alvo e a bancada empilham e a bancada ganha uma **miniatura do alvo** (só ≤760 px). No tablet (768 px), ficam lado a lado. Sem rolagem lateral em nenhuma largura.
+- O service worker v2 ficou ativo, apagou o cache v1 e guardou os arquivos do Desafio.
+- Nenhum erro no console.
 
 ### 2026-12-01 · Melhoria · README atualizado com o link do site
 **Arquivos:** `README.md`

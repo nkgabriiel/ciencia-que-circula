@@ -5,6 +5,7 @@
     portal: '<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/>',
     museum: '<path d="m3 9 9-5 9 5H3Zm2 3v5m5-5v5m4-5v5m5-5v5M3 21h18"/>',
     lab: '<path d="M9 3h6m-5 0v7l-5.5 8.2A1.8 1.8 0 0 0 6 21h12a1.8 1.8 0 0 0 1.5-2.8L14 10V3M8 15h8"/><path d="M10 18h.01m3-1h.01"/>',
+    challenge: '<path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 4M17 6h2.5a2.5 2.5 0 0 1-2.6 4"/>',
     game: '<path d="M7.5 7h9a4 4 0 0 1 3.9 3.2l1.1 5.7a2.2 2.2 0 0 1-3.8 1.9L15 15H9l-2.7 2.8a2.2 2.2 0 0 1-3.8-1.9l1.1-5.7A4 4 0 0 1 7.5 7Z"/><path d="M8 10v4m-2-2h4m5 0h.01m3 1h.01"/>',
     observatory: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
     gallery: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.2"/><path d="m4 17 4.5-4.5 3.5 3.2 4.2-5.2L21 16"/>',
@@ -30,6 +31,7 @@
     {id:'portal', hash:'portal', nav:'Portal', title:'Portal de entrada', text:'Volte ao começo e veja os ambientes do seu percurso.', action:'Você está aqui'},
     {id:'museum', hash:'museu', nav:'Museu', title:'Museu digital', text:'Descubra como uma folha pode virar suporte fotográfico.', action:'Explorar o museu'},
     {id:'lab', hash:'laboratorio', nav:'Laboratório', title:'Laboratório virtual', text:'Monte a experiência, regule a luz e revele sua impressão.', action:'Fazer um experimento'},
+    {id:'challenge', hash:'desafio', nav:'Desafio', title:'Desafio da fitotipia', text:'Reproduza impressões-alvo em cinco fases e ganhe estrelas.', action:'Aceitar o desafio'},
     {id:'game', hash:'expedicao', nav:'Expedição', title:'Expedição botânica', text:'Percorra uma trilha em 8 bits e complete cinco missões de campo.', action:'Começar a trilha'},
     {id:'observatory', hash:'observatorio', nav:'Observatório', title:'Observatório ambiental', text:'Investigue como a vegetação, o solo e a sombra se relacionam na cidade.', action:'Observar o ambiente'},
     {id:'gallery', hash:'galeria', nav:'Galeria', title:'Galeria Ciência que Circula', text:'Monte uma exposição em 8 bits e registre o que você descobriu.', action:'Montar a exposição'},
@@ -44,7 +46,7 @@
   const desktop = window.matchMedia('(min-width: 891px)');
   const memory = Object.create(null);
   const storagePrefix = 'ciencia-circula:';
-  const journalKeys = new Set(['museum-observed', 'lab-history-photo', 'fieldNote', 'galleryEntries', 'draft', 'gameDiscoveries', 'gameCompleted', 'gameScore']);
+  const journalKeys = new Set(['museum-observed', 'lab-history-photo', 'fieldNote', 'galleryEntries', 'draft', 'gameDiscoveries', 'gameCompleted', 'gameScore', 'challenge']);
   const visitSteps = [
     {key:'museu', icon:'leaf', title:'Observe uma folha', cue:'Escolha um detalhe no herbário e anote o que viu.'},
     {key:'laboratorio', icon:'lab', title:'Teste a luz', cue:'Compare duas exposições mantendo a mesma folha e máscara.'},
@@ -109,6 +111,9 @@
     const trial = Array.isArray(runs) ? runs.find(run => byId(run?.leaf) && Number.isFinite(run.light) && Number.isFinite(run.duration)) : null;
     const discoveries = store.get('gameDiscoveries', []);
     const gameScore = store.get('gameScore', null);
+    const challenge = store.get('challenge', null);
+    const challengeStars = Array.isArray(challenge?.best) ? challenge.best.filter(Number.isInteger).reduce((sum, value) => sum + Math.max(0, Math.min(3, value)), 0) : 0;
+    const challengePhases = Array.isArray(challenge?.best) ? challenge.best.filter(value => value > 0).length : 0;
     const field = store.get('fieldNote', null);
     const submitted = store.get('galleryEntries', []);
     const publication = Array.isArray(submitted) ? submitted.find(item => typeof item?.note === 'string' && item.note.trim()) : null;
@@ -116,7 +121,7 @@
     const plate = publication?.image || draft?.image;
     const printImage = typeof plate === 'string' && /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(plate) ? plate : '';
     const done = [Boolean(plant), Boolean(trial), Boolean(publication)];
-    return {observation, plant, trial, discoveries, gameScore, field, publication, printImage, done};
+    return {observation, plant, trial, discoveries, gameScore, challengeStars, challengePhases, field, publication, printImage, done};
   }
 
   function journalEntry(heading, description, action, hash, symbol, saved, photo = '') {
@@ -126,7 +131,7 @@
   }
 
   function drawJournal(data) {
-    const {observation, plant, trial, discoveries, gameScore, field, publication, printImage, done} = data;
+    const {observation, plant, trial, discoveries, gameScore, challengeStars, challengePhases, field, publication, printImage, done} = data;
     const count = Array.isArray(discoveries) ? discoveries.length : 0;
     const scoreLine = Number.isInteger(gameScore?.score) && Number.isInteger(gameScore?.total) && count >= 4
       ? `<p>★ ${gameScore.score} de ${gameScore.total} desafios certos de primeira.</p>` : '';
@@ -147,10 +152,13 @@
         : '<p>Conte com suas palavras o que mudou na folha.</p>', publication ? 'Ver no mural' : 'Registrar na galeria', 'galeria', 'gallery', publication, publication?.image ? printThumb : ''),
       journalEntry('Expedição botânica', count ? `<p>${count} de 5 registros na trilha${count >= 5 ? '. Expedição concluída!' : '.'}</p>${scoreLine}`
         : '<p>Siga a trilha e investigue a luz com Íris.</p>', count ? 'Ver registros na trilha' : 'Jogar expedição', 'expedicao', 'game', count),
+      journalEntry('Desafio da fitotipia', challengePhases
+        ? `<p>★ ${challengeStars} de 15 estrelas · ${challengePhases} de 5 fases vencidas${challengePhases === 5 ? '. Desafio concluído!' : '.'}</p>`
+        : '<p>Reproduza impressões-alvo em cinco fases e ganhe estrelas.</p>', challengePhases ? 'Voltar ao desafio' : 'Jogar o desafio', 'desafio', 'challenge', challengePhases),
       journalEntry('Nota ambiental', note ? `<p>${escape(field.text)}</p>` : '<p>Veja onde a sombra muda numa paisagem urbana.</p>', note ? 'Voltar ao observatório' : 'Observar a paisagem', 'observatorio', 'observatory', note),
     ].join('');
     document.querySelector('#journal-progress').textContent = `${done.filter(Boolean).length} de ${visitSteps.length} ações do roteiro`;
-    document.querySelector('#journal-print').disabled = !done.some(Boolean) && !note && !count;
+    document.querySelector('#journal-print').disabled = !done.some(Boolean) && !note && !count && !challengePhases;
   }
 
   function updateJourney() {
@@ -186,6 +194,7 @@
       return '<div class="preview-lab"><img src="assets/fitotipia-example.webp" alt="" loading="lazy"></div>';
     }
     if (room.id === 'game') return '<img class="pixel-preview" src="assets/game-cover.webp" alt="" loading="lazy">';
+    if (room.id === 'challenge') return '<img src="assets/fitotipia-shade.webp" alt="" loading="lazy">';
     if (room.id === 'museum') return `<img src="assets/specimen-dried.webp" alt="" loading="lazy">`;
     if (room.id === 'observatory') return '<img src="assets/rooms-ibirapuera.webp" alt="" loading="lazy">';
     if (room.id === 'gallery') {
@@ -195,7 +204,8 @@
   }
 
   function portal() {
-    const ordered = ['museum','lab','game','observatory','gallery','portal'];
+    // O card do próprio portal saiu da grade para dar lugar ao Desafio (mantém 6 cards, 3×2).
+    const ordered = ['museum','lab','challenge','game','observatory','gallery'];
     const pothos = byId('pothos');
     root.innerHTML = `
       <section class="portal-hero" aria-labelledby="portal-title">

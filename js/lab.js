@@ -182,9 +182,17 @@
     return board.toDataURL('image/jpeg', .88);
   }
 
-  // Motor de simulação compartilhado com outros ambientes (ex.: expedição).
+  // Motor de simulação compartilhado com outros ambientes (expedição e desafio).
   const sharedPrints = new Map();
   window.Fitotipia = {
+    masks,
+    plants: plantList,
+    settings,
+    // Dose relativa de luz (0 a 1) usada na simulação: depende do produto luz × tempo.
+    dose: run => 1 - Math.exp(-4.8 * run.light * run.duration / 10000),
+    // Folha com a transparência posicionada, antes da exposição (mesmo visual da bancada).
+    mount: (config, escape) => specimen(settings(config), escape, true),
+    size: { width: specimenWidth, height: specimenHeight },
     print(config) {
       const run = settings(config);
       const key = [run.leaf, run.mask, run.light, run.duration, run.x, run.y].join('|');

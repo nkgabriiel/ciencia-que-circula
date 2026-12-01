@@ -15,6 +15,7 @@ Funciona no computador, no celular e no tablet. Depois da primeira visita, tamb�
 | **Portal** | Vê uma fitotipia real, compara antes e depois e segue o roteiro da feira |
 | **Museu** | Explora seis estações sobre a técnica, a história, as plantas, a luz e a relação entre arte e ciência |
 | **Laboratório** | Escolhe folha e imagem, posiciona a máscara, ajusta luz e tempo, simula a exposição e compara até três ensaios |
+| **Desafio** | Joga cinco fases curtas: reproduz uma impressão-alvo montando o ensaio e ganha até 3 estrelas por fase, conforme a semelhança |
 | **Expedição** | Joga uma trilha em pixel art com cinco missões, desafios de certo e errado e pontuação |
 | **Observatório** | Investiga uma paisagem urbana, compara ambientes e escreve uma nota de campo |
 | **Galeria** | Monta uma exposição e registra a sua descoberta no mural |
@@ -61,6 +62,7 @@ ciencia-que-circula/
 | `index.html` | Estrutura da página, barra de navegação e caderno |
 | `js/app.js` e `css/style.css` | Abertura, roteiro da feira, navegação, caderno, "Novo visitante" e estilo geral |
 | `js/lab.js` e `css/lab.css` | Bancada, animação, simulação de fitotipia e exportação dos ensaios |
+| `js/challenge.js` e `css/challenge.css` | Desafio da fitotipia: fases, comparação das imagens, estrelas e dicas |
 | `js/game.js` e `css/game.css` | Mapa, personagem, missões, desafios e pontuação da expedição |
 | `js/rooms.js` e `css/rooms.css` | Museu, observatório e galeria |
 | `js/botany.js` | Identificação das espécies e créditos das fotografias |
@@ -69,6 +71,7 @@ ciencia-que-circula/
 
 **Edições comuns:**
 - **Perguntas da Expedição:** lista `QUIZ`, no início de `js/game.js`. Cada pergunta tem opções, a resposta certa, uma explicação para o acerto e uma pista para o erro.
+- **Fases do Desafio:** lista `PHASES`, no início de `js/challenge.js`. Cada fase tem o alvo (`target`), a configuração inicial (`start`), o que o jogador controla (`edit`), os textos e a escala da nota (`scale`). Ao mudar um alvo, teste a fase: a escala foi calibrada para cada uma (ver `context.md`).
 - **Arquivo novo no site:** inclua-o em `FILES` no `sw.js` e aumente `VERSION`. Sem isso, ele não fica disponível offline antes de ser acessado.
 - **Caminhos de imagem:** no JS, são relativos ao `index.html` (`assets/...`). No CSS, são relativos à pasta `css/` (`../assets/...`). Não use caminhos começando com `/`, porque o site roda no subcaminho `/ciencia-que-circula/`.
 - **Largura em que a Expedição empilha mapa e caderno:** 900 px, definida em `css/game.css` e na constante `STACKED` de `js/game.js`. Mude as duas juntas.
