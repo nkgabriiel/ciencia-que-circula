@@ -6,6 +6,7 @@ Log de todas as alterações feitas no projeto **Ciência que Circula**, com os 
 - **Prazo:** Feira de Ciências, sábado, 5 de dezembro de 2026
 - **Stack:** HTML, CSS e JavaScript puros, sem build e sem dependências. Servido como site estático.
 - **Rodar localmente:** `py -m http.server 8765` na raiz e abrir `http://localhost:8765`
+- **Site publicado:** https://nkgabriiel.github.io/ciencia-que-circula/ (GitHub Pages, branch `master`, pasta raiz). Cada push na `master` publica a nova versão em 1 ou 2 minutos.
 
 ## Como registrar
 
@@ -21,7 +22,9 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 - [x] Mensagem mais clara quando o `localStorage` enche por causa das imagens base64 (ensaios e fichas da galeria).
 - [x] Modo offline (service worker) ou plano B local para a feira.
 - [x] Declarar a licença do conjunto: recortes e simulações derivam de fotos CC BY-SA 4.0.
-- [ ] Deploy (GitHub Pages ou Vercel) e QR code para o estande.
+- [x] Deploy no GitHub Pages: https://nkgabriiel.github.io/ciencia-que-circula/
+- [ ] QR code para o estande apontando para o endereço publicado.
+- [ ] Antes da feira: abrir o site uma vez, com internet, em cada aparelho que for usado, para ativar o modo offline.
 - [ ] Observar: no primeiro teste do "novo visitante", a chave `expedition-v2` reapareceu depois da limpeza. Não se repetiu em 4 tentativas (ver o log de 2026-12-01). Se acontecer na feira, anotar o caminho exato.
 - [ ] Depois da feira: dividir `js/rooms.js` (museu, observatório, galeria), separar as imagens em subpastas e migrar para ES modules nativos.
 - [ ] Ideia: mural coletivo da feira, com as descobertas de vários visitantes no mesmo aparelho, separando o caderno de cada um por um identificador de visitante.
@@ -29,6 +32,20 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 ---
 
 ## Log
+
+### 2026-12-01 · Estrutura · Deploy no GitHub Pages
+**Endereço:** https://nkgabriiel.github.io/ciencia-que-circula/
+
+**O que foi feito:** o Pages foi ativado pelo usuário em Settings → Pages, com "Deploy from a branch", branch `master` e pasta `/ (root)`. O commit publicado é o `db6c4f1`, que já inclui o `.nojekyll`.
+
+**Verificação no navegador, no endereço publicado:**
+- Os 6 ambientes abriram sem nenhuma imagem quebrada, e a simulação (`window.Fitotipia`) está disponível.
+- Os 5 CSS, os 5 JS, as imagens e as 6 fontes retornaram HTTP 200.
+- O service worker está **ativo**, com escopo `https://nkgabriiel.github.io/ciencia-que-circula/`, controla a página e guardou os 38 arquivos. O modo offline funciona em produção.
+- O visual do portal é idêntico ao da versão local.
+- Nenhum 404 do site. O único erro no console veio da página de configurações do GitHub aberta antes na mesma aba.
+
+**Observação:** o `Invoke-WebRequest` do PowerShell desta máquina estourou o tempo limite ao acessar o endereço, mas o navegador carregou normalmente. Parece ser uma limitação de rede do terminal, não do site.
 
 ### 2026-12-01 · Estrutura · Preparação para o GitHub Pages
 **Arquivos:** `.nojekyll` (novo)
