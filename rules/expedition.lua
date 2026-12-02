@@ -21,6 +21,11 @@ local door = {7,6}
 local directions = {{0,-1,"up"},{-1,0,"left"},{1,0,"right"},{0,1,"down"}}
 local by_dir = {}
 for _, d in ipairs(directions) do by_dir[d[3]] = d end
+-- Diagonais, só na Galeria. O personagem olha para o lado, porque os sprites têm quatro vistas.
+local diagonals = {["up-left"]={-1,-1,"left"},["up-right"]={1,-1,"right"},["down-left"]={-1,1,"left"},["down-right"]={1,1,"right"}}
+local eight_ways = {}
+for _, d in ipairs(directions) do eight_ways[#eight_ways+1]=d end
+for _, name in ipairs({"up-left","up-right","down-left","down-right"}) do eight_ways[#eight_ways+1]=diagonals[name] end
 local trail_objects = {
   {id="iris", x=5,y=10, label="Íris", kind="guide"},
   {id="guava", x=2,y=8, label="Goiabeira", kind="leaf"},
@@ -62,11 +67,11 @@ local gallery_objects = {
 local museum_rows = {
   "########################",
   "########################",
-  "#......................#",
+  "########################",
   "#...###....###....###..#",
   "#......................#",
   "#......................#",
-  "#......................#",
+  "#......###.....###.....#",
   "#......................#",
   "#...###....###....###..#",
   "#......................#",
@@ -75,11 +80,28 @@ local museum_rows = {
   "#......................#",
   "########################",
 }
+-- Segue o desenho de assets/trail-gallery.png: parede, bancos, plantas e mesas.
+local gallery_rows = {
+  "########################",
+  "########################",
+  "########################",
+  "########################",
+  "#...###....###....###..#",
+  "###..................###",
+  "#......................#",
+  "#......................#",
+  "#...###...........###..#",
+  "#......................#",
+  "#......................#",
+  "#......................#",
+  "###..................###",
+  "########################",
+}
 local world, objects, by_id, on_tile, guide, guided, guide_goal, escort
 local function tile(x,y) return y*W+x end
 local function select_world(name)
   world = name
-  rows = world=="trail" and trail_rows or museum_rows
+  rows = world=="trail" and trail_rows or world=="gallery" and gallery_rows or museum_rows
   local templates = world=="gallery" and gallery_objects or world=="museum" and museum_objects or trail_objects
   objects, by_id, on_tile = {}, {}, {}
   guide, guided, guide_goal, escort = nil, false, nil, nil
@@ -265,6 +287,10 @@ local function near(object,x,y)
   local distance=math.abs(x-object.x)+math.abs(y-object.y)
   return distance==1 or distance==0 and object.kind=="guide"
 end
+-- Na diagonal, os dois lados da quina precisam estar livres.
+local function corner_free(x,y,d)
+  return d[1]==0 or d[2]==0 or standable(x+d[1],y) and standable(x,y+d[2])
+end
 local function find_path(object,x,y,origin,allow_visitor,pass_guide)
   local function goal(px,py)
     if object then return near(object,px,py) end
@@ -283,10 +309,10 @@ local function find_path(object,x,y,origin,allow_visitor,pass_guide)
       end
       return steps
     end
-    for _, d in ipairs(directions) do
+    for _, d in ipairs(world=="gallery" and eight_ways or directions) do
       local nx,ny=node.x+d[1],node.y+d[2]
       local key=tile(nx,ny)
-      local allowed=not wall_between(node.x,node.y,nx,ny) and
+      local allowed=not wall_between(node.x,node.y,nx,ny) and corner_free(node.x,node.y,d) and
         (origin and not inside(nx,ny) and not doorway(nx,ny) and (allow_visitor or nx~=state.x or ny~=state.y) or
         not origin and (pass_guide or not guide_at(nx,ny)))
       if allowed and standable(nx,ny) and not visited[key] then
@@ -436,9 +462,15 @@ local function step(dir)
     state.tour_ready=true
   end
   reset_route()
-  local d=by_dir[dir]
+  local d=by_dir[dir] or world=="gallery" and diagonals[dir]
   if not d then return end
   if detail~="" then say(task()) end
+  if d[1]~=0 and d[2]~=0 and not (standable(state.x+d[1],state.y+d[2]) and corner_free(state.x,state.y,d)) then
+    -- Diagonal bloqueada: desliza junto da parede pelo lado que estiver livre.
+    if standable(state.x+d[1],state.y) then d={d[1],0,d[3]}
+    elseif standable(state.x,state.y+d[2]) then d={0,d[2],d[2]<0 and "up" or "down"} end
+  end
+  dir=d[3]
   state.face=dir
   local x,y=state.x+d[1],state.y+d[2]
   if not standable(x,y) or wall_between(state.x,state.y,x,y) then pushes=0; return end

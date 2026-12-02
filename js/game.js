@@ -17,6 +17,10 @@
     fossils:'assets/trail-fossil.png', sky:'assets/trail-sky.png',
     gfolha:'assets/leaf-monstera-cut.webp',gluz:'assets/fitotipia-example.webp',gimagem:'assets/real-fitotipia.webp'
   };
+  // Duração de um passo, igual para teclado, toque e clique. Na diagonal o caminho é maior, e o passo também.
+  const STEP_MS = 150;
+  const ESCORT_MS = 235; // passeio com Delton, de propósito mais lento
+  const compass = ['right','down-right','down','down-left','left','up-left','up','up-right'];
   const galleryFrames=['gfolha','gluz','gimagem'];
   const museumCases=['concept','plants','history','fossils','sky','light','image','art'];
   const guideDialog = detail => detail==='iris' || detail==='delton';
@@ -140,7 +144,11 @@
     const localTarget=game.querySelector('[data-local-target]');
     const useLabel = game.querySelector('[data-use-label]');
     const interact = useLabel.parentElement;
-    let dispatch, state, ticker, filmTimer, placementTimer, galleryCleanup, hold, heldPointer, still, disposed = false;
+    let dispatch, state, ticker, filmTimer, placementTimer, galleryCleanup, moveTimer, heldPointer, still, disposed = false;
+    let nextMove = 0; // quando o próximo passo pode começar
+    let tapped = ''; // toque curto que ainda espera a vez
+    let padHeld = false;
+    const dpad = game.querySelector('.trail-dpad');
     let phase = 0;
     let answer = 0;
     const heldKeys = new Map();
@@ -312,15 +320,20 @@
       }
       player.dataset.face=s.face;
       player.dataset.pack=indoors?'':s.held || (s.stage===2?'press':s.stage===3?'print':'');
+      const diagonal=prev && s.x!==prev.x && s.y!==prev.y;
+      const escorting=museum && (s.escort || prev?.escort);
+      const stepTime=escorting ? ESCORT_MS : diagonal ? Math.round(STEP_MS*Math.SQRT2) : STEP_MS;
+      map.style.setProperty('--guide-move',`${escorting ? ESCORT_MS : STEP_MS}ms`);
       if (prev && (s.x!==prev.x || s.y!==prev.y)) {
+        nextMove=performance.now()+stepTime;
         phase=phase%6+1;
         player.setAttribute('data-stepping','');
         clearTimeout(still);
-        still=setTimeout(()=>player.removeAttribute('data-stepping'),165);
+        still=setTimeout(()=>player.removeAttribute('data-stepping'),stepTime+25);
       }
       player.dataset.gridX=String(s.x);
       player.dataset.gridY=String(s.y);
-      player.style.cssText=position(s.x,s.y,s.inside)+`;--stance:${phase*100/6}%`;
+      player.style.cssText=position(s.x,s.y,s.inside)+`;--stance:${phase*100/6}%;--move:${stepTime}ms`;
       if (s.stage!==prev?.stage) updateRecords(s);
       if (s.objects!==prev?.objects || s.goal!==prev?.goal || s.layers!==prev?.layers || s.nearby!==prev?.nearby || s.guided!==prev?.guided || s.inside!==prev?.inside) drawObjects(s);
       if (s.route!==prev?.route || s.inside!==prev?.inside) route.innerHTML=s.route && !s.inside ? s.route.split(';').map(point=>`<i style="${position(...point.split(','))}"></i>`).join('') : '';
@@ -384,8 +397,11 @@
       render(next,state);
       state=next;
       const walking=state.moving || state.guideMoving;
-      if (walking && !ticker) ticker=setInterval(()=>send('tick'),museum?235:115);
-      else if (!walking && ticker) { clearInterval(ticker); ticker=0; }
+      if (walking && !ticker) {
+        const pace=museum && state.escort ? ESCORT_MS : STEP_MS;
+        const gap=state.moving ? Math.max(16,nextMove-performance.now()) : pace;
+        ticker=setTimeout(()=>{ ticker=0; send('tick'); },gap);
+      } else if (!walking && ticker) { clearTimeout(ticker); ticker=0; }
       if (stepChanged) {
         clearTimeout(filmTimer);
         if (state.detail==='story' && state.playing) {
@@ -419,7 +435,7 @@
         if (button.hasAttribute('data-play')) { send('film-play'); return; }
         if (button.hasAttribute('data-demo-step')) { send('film-go',Number(button.dataset.demoStep)+1); return; }
         if (button.dataset.trailAnswer) { send('contrast',button.dataset.trailAnswer); return; }
-        if (button.dataset.trailDirection && event.detail===0) steer(button.dataset.trailDirection);
+        if (button.dataset.trailDirection && event.detail===0) { tapped=button.dataset.trailDirection; requestMove(); }
         if (button.dataset.trailObject) send('inspect',button.dataset.trailObject);
         if (button.dataset.trailAction) {
           const action=button.dataset.trailAction;
@@ -443,22 +459,37 @@
       } else send('tile',Math.floor(x*columns),Math.floor(y*rows));
     }
 
-    function heldDirection() { return [...heldKeys.values()].at(-1); }
-    function pulse() {
-      const dir=heldDirection();
-      if (dir) steer(dir);
+    // Duas setas perpendiculares juntas dão uma diagonal (só na Galeria).
+    function heldDirection() {
+      const held=[...heldKeys.values()];
+      const last=held.at(-1);
+      if (!gallery || !last || last.includes('-')) return last;
+      const vertical=held.findLast(dir=>dir==='up' || dir==='down');
+      const horizontal=held.findLast(dir=>dir==='left' || dir==='right');
+      return vertical && horizontal ? `${vertical}-${horizontal}` : last;
     }
-    function repeat() {
-      if (heldKeys.size && !hold) hold=setInterval(pulse,120);
-      else if (!heldKeys.size && hold) { clearInterval(hold); hold=0; }
+    // Um passo por vez: quem aperta várias teclas não anda mais rápido.
+    function requestMove() {
+      if (moveTimer) return;
+      const wait=nextMove-performance.now();
+      if (wait>2) moveTimer=setTimeout(pump,wait);
+      else pump();
+    }
+    function pump() {
+      moveTimer=0;
+      const dir=heldDirection() || tapped;
+      tapped='';
+      if (!dir || disposed) return;
+      const x=state?.x, y=state?.y;
+      steer(dir);
+      if (state?.x===x && state?.y===y) nextMove=performance.now()+STEP_MS;
+      if (heldKeys.size) requestMove();
     }
     function startDirection(key,dir) {
       if (heldKeys.has(key)) return;
       heldKeys.set(key,dir);
-      steer(dir);
-      clearInterval(hold);
-      hold=0;
-      repeat();
+      tapped=dir;
+      requestMove();
     }
     function eventKey(event) { return event.key.length===1 ? event.key.toLowerCase() : event.key; }
     function keydown(event) {
@@ -488,27 +519,47 @@
     }
     function keyup(event) {
       heldKeys.delete(eventKey(event));
-      repeat();
     }
     function stopHold() {
       heldKeys.clear();
-      repeat();
+      clearTimeout(moveTimer);
+      moveTimer=0;
+      tapped='';
+      padHeld=false;
       heldPointer=null;
     }
+    // Na Galeria, o direcional em cruz funciona como alavanca: os cantos são diagonais e dá para deslizar o dedo.
+    function padDirection(event) {
+      const box=dpad.getBoundingClientRect();
+      const dx=event.clientX-box.left-box.width/2, dy=event.clientY-box.top-box.height/2;
+      if (Math.hypot(dx,dy)<14) return '';
+      return compass[(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8];
+    }
+    function pointerMove(event) {
+      if (!padHeld || event.pointerId!==heldPointer) return;
+      const dir=padDirection(event);
+      if (!dir) { heldKeys.delete('touch'); return; }
+      heldKeys.set('touch',dir);
+      requestMove();
+    }
     function pointerDown(event) {
-      const control=event.target.closest('[data-trail-direction]');
+      const direction=event.target.closest('[data-trail-direction]');
+      const pad=gallery && event.target.closest('.trail-dpad') && getComputedStyle(dpad).display==='grid';
+      const control=pad ? dpad : direction;
       if (!control || event.button!==0) return;
       event.preventDefault();
       if (heldPointer!==null && heldPointer!==undefined) heldKeys.delete('touch');
       heldPointer=event.pointerId;
       control.setPointerCapture?.(heldPointer);
-      startDirection('touch',control.dataset.trailDirection);
+      padHeld=Boolean(pad);
+      const dir=pad ? padDirection(event) : direction.dataset.trailDirection;
+      if (dir) startDirection('touch',dir);
     }
     function pointerUp(event) {
       if (event.pointerId!==heldPointer) return;
       heldPointer=null;
+      padHeld=false;
       heldKeys.delete('touch');
-      repeat();
     }
 
     async function start() {
@@ -534,6 +585,7 @@
 
     game.addEventListener('click',click);
     game.addEventListener('pointerdown',pointerDown);
+    game.addEventListener('pointermove',pointerMove);
     for (const event of ['pointerup','pointercancel','lostpointercapture']) game.addEventListener(event,pointerUp);
     document.addEventListener('keydown',keydown);
     document.addEventListener('keyup',keyup);
@@ -541,7 +593,7 @@
     start();
     return () => {
       disposed=true;
-      clearInterval(ticker);
+      clearTimeout(ticker);
       clearTimeout(filmTimer);
       clearTimeout(placementTimer);
       galleryCleanup?.();

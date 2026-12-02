@@ -168,7 +168,7 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
   min-width:18px;
   aspect-ratio:32/42;
   transform:translate(-50%,-87%);
-  transition:top 96ms linear,left 96ms linear;
+  transition:top var(--move,150ms) linear,left var(--move,150ms) linear;
   pointer-events:none;
 }
 .trail-sprite {
@@ -508,7 +508,7 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
 @media (max-width:600px) and (min-height:540px) and (orientation:portrait) {
   .trail-controls { display:grid; grid-template-columns:1fr; justify-items:center; gap:10px; }
   .trail-input { width:min(100%,295px); justify-content:space-between; margin:0; padding:0 15px; }
-  .trail-dpad { display:grid; grid-template-columns:repeat(3,50px); grid-template-rows:repeat(3,44px); gap:1px; }
+  .trail-dpad { touch-action:none; display:grid; grid-template-columns:repeat(3,50px); grid-template-rows:repeat(3,44px); gap:1px; }
   .trail-dpad::before {
     grid-area:2 / 2;
     align-self:stretch;
@@ -574,7 +574,7 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
   background:linear-gradient(#453b30 79%,#a48455 80%);
   content:"";
 }
-.trail-player { width:5.85%; transition:top 112ms linear,left 112ms linear; }
+.trail-player { width:5.85%; }
 .trail-player .trail-sprite { filter:drop-shadow(0 1px #253c32c4); }
 .trail-objects button[data-near] { z-index:5; }
 .trail-objects button[data-near] span { border-color:#fff2be; box-shadow:0 0 0 2px #e8c883b3,0 2px #3e4a36; }
@@ -595,7 +595,7 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
   background:var(--guide-art,url('../assets/trail-guide.png')) 0 var(--facing,0%) / 700% 400% no-repeat;
 }
 .trail-objects [data-trail-object=delton] { --guide-art:url('../assets/trail-delton.png'); }
-.trail-objects [data-kind=guide] { transition:left 112ms linear,top 112ms linear; }
+.trail-objects [data-kind=guide] { transition:left var(--guide-move,150ms) linear,top var(--guide-move,150ms) linear; }
 .trail-objects [data-kind=guide][data-walk] .trail-object-art { animation:guide-steps .69s steps(6,jump-none) infinite; }
 .trail-objects [data-kind=guide][data-leading] .trail-object-art { filter:drop-shadow(0 1px #2c4131) drop-shadow(0 1px #f3d38b); }
 @keyframes guide-steps { from { background-position-x:16.666667%; } to { background-position-x:100%; } }

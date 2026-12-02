@@ -43,6 +43,17 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-02 · Correção · Galeria: colisão, diagonal e velocidade (branch `juncao-lider`)
+**Arquivos:** `rules/expedition.lua`, `js/game.js`, `css/game.css`
+
+**Motivo:** testes do responsável pelo site.
+
+1. **Bloco invisível.** A Galeria usava o mapa de colisão do Museu, com uma vitrine no meio do tapete. Ganhou mapa próprio (`gallery_rows`), conferido sobre o desenho: parede, bancos, plantas e mesas. No Museu, a faixa da parede e as vitrines de fósseis e astronomia passaram a bloquear.
+2. **Velocidade.** Cada tecla dava um passo na hora, sem esperar o anterior, e o ritmo variava (120 ms no teclado, 115 no clique, 235 no Museu). Agora há um passo por vez, de 150 ms (`STEP_MS`), no teclado, no toque e no clique dos três jogos. A animação usa o mesmo tempo. O passeio com Delton continua em 235 ms (`ESCORT_MS`), de propósito.
+3. **Diagonal, só na Galeria.** Duas setas juntas, clique no chão, ou os cantos do direcional do celular, que também aceita deslizar o dedo. Não corta quinas, e desliza junto da parede quando a diagonal está bloqueada. O passo diagonal dura 212 ms, para manter a mesma velocidade.
+
+**Verificação (local):** todos os objetos da Galeria e do Museu alcançáveis. Medição na tela, por casa percorrida: 150 a 152 ms segurando, no clique e na diagonal, e até 160 ms apertando teclas ao acaso. Direcional a 375 px com eventos simulados (canto, deslizar, soltar, toque curto). Passeio de Delton até a 1ª vitrine na tela e até as 8 nas regras; Íris até a 1ª parada; Expedição até 4/4 na tela. 60 partidas ao acaso sem prender ninguém. Não testado com dedo num aparelho real.
+
 ### 2026-12-02 · Correção · Expedição: paredes, colisão dos guias e sinais (branch `juncao-lider`)
 **Arquivos:** `rules/expedition.lua`, `css/game.css`
 
