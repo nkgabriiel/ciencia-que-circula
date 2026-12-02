@@ -21,9 +21,9 @@
   .motion-enter { animation: motion-enter .32s ease-out backwards; }
 
   /* 4. Portal: folhas caindo devagar e um feixe de luz, atrás do conteúdo */
-  .motion-leaves { display: block; position: absolute; z-index: -1; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
-  .motion-leaves svg { position: absolute; top: -12%; left: var(--x); width: var(--s); height: var(--s); color: #5d8a5c; opacity: .34; animation: motion-fall var(--t) linear infinite; animation-delay: var(--d); }
-  @media (max-width: 760px) { .motion-leaves svg { opacity: .17; } } /* no celular passam atrás do texto */
+  .motion-leaves { display: block; container-type: size; position: absolute; z-index: -1; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+  .motion-leaves svg { position: absolute; top: -44px; left: var(--x); width: var(--s); height: var(--s); color: #5d8a5c; opacity: .34; animation: motion-fall var(--t) linear infinite; animation-delay: var(--d); }
+  @media (max-width: 760px) { .motion-leaves svg { opacity: .17; } .motion-leaves svg:nth-of-type(n + 10) { display: none; } } /* no celular passam atrás do texto */
   .motion-leaves i { position: absolute; top: -30%; bottom: -30%; left: -35%; width: 26%; background: linear-gradient(90deg, transparent, #fff6c47a, transparent); transform: rotate(14deg); animation: motion-beam 15s ease-in-out infinite; }
   .room-cover img { transition: transform .45s ease-out; }
   .room-card:hover .room-cover img, .room-card:focus-visible .room-cover img { transform: scale(1.045); }
@@ -35,10 +35,11 @@
 @keyframes motion-fill { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes motion-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes motion-fall {
+  /* Distância em cqh: a folha atravessa o quadro inteiro e recomeça logo que sai, em qualquer tela. */
   0% { transform: translate(0, 0) rotate(0deg); }
-  25% { transform: translate(26px, 190px) rotate(55deg); }
-  50% { transform: translate(-12px, 380px) rotate(110deg); }
-  75% { transform: translate(24px, 570px) rotate(170deg); }
-  100% { transform: translate(0, 1000px) rotate(230deg); }
+  25% { transform: translate(var(--w), calc(25cqh + 22px)) rotate(55deg); }
+  50% { transform: translate(calc(var(--w) * -.5), calc(50cqh + 44px)) rotate(110deg); }
+  75% { transform: translate(var(--w), calc(75cqh + 66px)) rotate(170deg); }
+  100% { transform: translate(0, calc(100cqh + 88px)) rotate(230deg); }
 }
 @keyframes motion-beam { 0%, 12% { transform: translateX(0) rotate(14deg); } 70%, 100% { transform: translateX(620%) rotate(14deg); } }

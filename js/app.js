@@ -203,13 +203,21 @@
     return '<div class="preview-portal" aria-hidden="true"><img src="assets/mark.svg" alt="" loading="lazy"><span>Ciência que<br>Circula.</span></div>';
   }
 
+  // Folhas do portal: posição (%), tamanho (px), duração (s), atraso (s) e balanço (px).
+  // As 9 primeiras também aparecem no celular. O movimento está em css/motion.css.
+  const portalLeaves = [
+    [6,26,17,-3,26], [24,18,22,-14,-22], [41,30,19,-8,30], [58,19,24,-20,-26], [76,27,18,-11,24], [91,20,21,-5,-20],
+    [15,22,20,-17,-28], [50,23,23,-2,24], [84,17,19,-15,28], [33,16,25,-6,20], [67,24,20,-13,-30], [2,17,23,-19,22],
+    [46,18,18,-16,-24], [29,25,21,-10,28], [71,16,24,-4,-18], [96,24,22,-12,-26], [11,16,18,-9,20], [37,20,20,-19,-22],
+  ];
+
   function portal() {
     // O card do próprio portal saiu da grade para dar lugar ao Desafio (mantém 6 cards, 3×2).
     const ordered = ['museum','lab','challenge','game','observatory','gallery'];
     const pothos = byId('pothos');
     root.innerHTML = `
       <section class="portal-hero" aria-labelledby="portal-title">
-        <span class="motion-leaves" aria-hidden="true"><i></i>${[[6,24,19,-3],[24,17,25,-14],[41,28,22,-8],[58,18,27,-20],[76,25,21,-11],[91,19,24,-5]].map(([x,size,time,delay]) => icon('leaf').replace('<svg ', `<svg style="--x:${x}%;--s:${size}px;--t:${time}s;--d:${delay}s" `)).join('')}</span>
+        <span class="motion-leaves" aria-hidden="true"><i></i>${portalLeaves.map(([x,size,time,delay,sway]) => icon('leaf').replace('<svg ', `<svg style="--x:${x}%;--s:${size}px;--t:${time}s;--d:${delay}s;--w:${sway}px" `)).join('')}</span>
         <div class="hero-content">
           <p class="eyebrow hero-eyebrow"><span></span> Laboratório virtual de fitotipia</p>
           <h1 id="portal-title">Ciência que<br><em>Circula<span>.</span></em></h1>

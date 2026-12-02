@@ -38,6 +38,17 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-02 · Melhoria · Mais folhas no portal
+**Arquivos:** `js/app.js`, `css/motion.css`
+
+**Motivo:** o responsável pelo site viu as animações, aprovou a ideia e a fluidez, e achou poucas folhas.
+
+**O que foi feito:**
+- De 6 para 18 folhas no computador e 9 no celular, com tamanhos, durações e balanços variados (`portalLeaves` em `js/app.js`).
+- A queda tinha 1.000 px fixos, mais que a altura do quadro no computador, e as folhas passavam parte do tempo fora da vista. Agora usa `cqh` (altura do próprio quadro) e recomeça logo que a folha sai.
+
+**Verificação (local):** em 12 instantes amostrados, de 9 a 13 folhas fora da área da foto a 1366×768 e de 1 a 7 a 375 px. Sem rolagem lateral e sem erros no console.
+
 ### 2026-12-02 · Novo · Primeiro conjunto de animações
 **Arquivos:** `css/motion.css` (novo), `index.html`, `js/app.js`, `js/challenge.js`, `js/lab.js`, `sw.js`, `README.md`
 
