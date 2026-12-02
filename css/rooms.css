@@ -74,66 +74,197 @@
   gap: .8rem;
 }
 
+.museum-room > .room-intro { margin-bottom: clamp(.75rem, 1.85vw, 1.35rem); }
+.museum-room > .room-intro h1 { font-size: clamp(2rem, 7.1vw, 4.6rem); }
+
 .museum-entry {
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
-  gap: clamp(1rem, 3vw, 2.75rem);
-  align-items: center;
-  overflow: hidden;
-  margin-bottom: 1rem;
-  padding: clamp(1.15rem, 2.8vw, 2.15rem);
-  border: 1px solid #264a37;
-  border-radius: 15px 15px 4px 15px;
-  color: #fffaf0;
-  background: radial-gradient(ellipse at 88% 34%, #355840, transparent 58%), #173b2c;
+  gap: clamp(.54rem, 1.1vw, .9rem);
+  margin-bottom: 1.1rem;
+  padding: clamp(.68rem, 2.5vw, 1.7rem);
+  border: 1px solid #204b38;
+  border-radius: 13px;
+  color: #fff9e9;
+  background:
+    repeating-linear-gradient(97deg, #b7cf9a0c 0 1px, transparent 1px 28px),
+    radial-gradient(ellipse at 78% 17%, #486149, #244935 60%, #193b2d);
+  box-shadow: 0 4px 0 #caad7c69;
 }
 
 .museum-entry h2 {
-  max-width: 18ch;
   margin: 0;
-  font: 400 italic clamp(2.45rem, 4.55vw, 4.5rem)/.91 var(--serif, Georgia, serif);
-  letter-spacing: -.027em;
+  font: italic 400 clamp(1.62rem, 3.8vw, 3.1rem)/1 var(--serif, Georgia, serif);
+  letter-spacing: -.022em;
 }
 
-.museum-entry p {
-  max-width: 39ch;
-  margin: .8rem 0 1.1rem;
-  color: #e3ecde;
-}
-
-.museum-entry .museum-open-herbarium {
-  background: #e8edb7;
-  color: #234133;
-  border-color: #e8edb7;
-}
-
-.museum-entry .museum-open-herbarium:hover { background: #f6f5d6; }
-
-.museum-entry-image {
+.museum-table {
+  --specimen-height: clamp(5rem, 16vw, 12rem);
   display: grid;
-  align-content: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.3rem, 1vw, .8rem);
+}
+
+.museum-slide {
+  position: relative;
+  display: grid;
   min-width: 0;
-  padding: .45rem .65rem;
-  border: 1px solid #8a9b70;
-  border-radius: 5px 5px 2px 2px;
+  padding: .25rem .25rem .32rem;
+  border: 1px solid #b6b896;
+  border-radius: 5px;
+  text-align: center;
+  cursor: pointer;
+  color: #274332;
+  background: #f7efdc;
+  box-shadow: 0 2px 0 #172e22a3;
+}
+
+.museum-slide:focus-visible { outline-color: #ffd57c; }
+.museum-slide:hover { border-color: #e4ba71; }
+.museum-slide[aria-pressed=true] { border-color: #ffd184; box-shadow: 0 0 0 2px #f2bf72; }
+
+.museum-slide-frame {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: var(--specimen-height);
+  border: 1px solid #c7c3a8;
+  border-radius: 3px;
   background:
-    repeating-linear-gradient(0deg, #e8f2cd24 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(90deg, #e8f2cd24 0 1px, transparent 1px 22px),
-    #2f4f3b;
+    repeating-linear-gradient(0deg, #9c9a6a26 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(90deg, #9c9a6a26 0 1px, transparent 1px 16px),
+    radial-gradient(ellipse, #faf0d5, #e0dfbc);
 }
 
-.museum-entry-image img {
+.museum-slide-photo {
+  position: relative;
+  width: min(86%, calc((var(--specimen-height) - .65rem) * var(--specimen-ratio)));
+  aspect-ratio: var(--specimen-ratio);
+}
+
+.museum-slide-photo img {
   width: 100%;
-  height: clamp(138px, 14vw, 192px);
+  height: 100%;
   object-fit: contain;
-  filter: drop-shadow(4px 5px 3px #102b218f);
+  filter: drop-shadow(2px 3px 4px #3e482857);
+  pointer-events: none;
 }
 
-.research-room .museum-entry-image figcaption,
-.research-room .museum-entry-image a:not(.button) { color: #e5edda; }
+.museum-slide-pin {
+  position: absolute;
+  top: var(--point-y);
+  left: var(--point-x);
+  display: grid;
+  place-items: center;
+  width: clamp(.94rem, 2.45vw, 1.48rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid #fff4d9;
+  border-radius: 50%;
+  background: #264b38;
+  color: #fff6df;
+  font: 650 clamp(.69rem, 1.8vw, 1.12rem)/1 var(--mono, monospace);
+  box-shadow: 0 1px 3px #29452f80;
+}
 
-.research-room .museum-entry-image figcaption { font-size: .77rem; }
+.museum-slide[aria-pressed=true] .museum-slide-pin { background: #a24029; }
+.museum-slide-name { margin-top: .28rem; font-size: clamp(.69rem, 1.65vw, 1rem); font-weight: 700; }
+
+.museum-examination {
+  display: grid;
+  grid-template-columns: minmax(82px, .32fr) minmax(0, 1fr);
+  min-width: 0;
+  gap: clamp(.55rem, 1.7vw, 1.25rem);
+  align-items: center;
+  padding: clamp(.38rem, 1.2vw, .8rem);
+  border: 1px solid #c2b996;
+  border-radius: 6px;
+  color: #254332;
+  background: #f9f1dd;
+}
+
+.museum-lens-photo {
+  --lens-height: clamp(6.2rem, 13vw, 10rem);
+  position: relative;
+  overflow: hidden;
+  height: var(--lens-height);
+  border: 1px solid #b4af8f;
+  border-radius: 4px;
+  background: radial-gradient(ellipse at center, #f9edcc, #dadab4);
+}
+
+.museum-lens-photo img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(86%, calc((var(--lens-height) - .75rem) * var(--specimen-ratio)));
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  transition: transform .2s ease;
+}
+
+.museum-lens-photo[data-zoomed=true] img {
+  transform-origin: var(--point-x) var(--point-y);
+  transform: translate(calc(0% - var(--point-x)), calc(0% - var(--point-y))) scale(2.55);
+}
+
+.museum-lens-photo[data-zoomed=true]::after {
+  position: absolute;
+  inset: 17% 15%;
+  border: 1px solid #fff8da;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #243d3160;
+  pointer-events: none;
+  content: '';
+}
+
+.museum-detail p { margin: 0; font-size: clamp(.77rem, 1.65vw, .97rem); line-height: 1.32; }
+.museum-detail p:first-child { color: #495a40; }
+.museum-detail h3 { margin: .14rem 0 .22rem; color: #7d3927; font: 700 clamp(.98rem, 2.25vw, 1.5rem)/1.13 var(--display, Georgia, serif); }
+
+.museum-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 40px;
+  max-width: 100%;
+  padding: .2rem 0;
+  color: #1a503c;
+  border: 0;
+  background: transparent;
+  font-size: .8rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  cursor: pointer;
+}
+
+.museum-entry-actions { display: grid; max-width: 32rem; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; }
+.museum-entry-actions .button { min-height: 44px; padding: .32rem .42rem; font-size: clamp(.75rem, 1.8vw, .94rem); text-align: center; }
+.museum-entry-actions .button-primary { color: #223d2b; border-color: #e4ebb3; background: #e4ebb3; }
+.museum-entry-actions .button-primary:hover { background: #f3f4d3; }
+.museum-entry-status { margin: 0; color: #fff4d0; font-size: .85rem; }
+.museum-entry-status:empty { display: none; }
+.museum-photo-credits { color: #e6efdc; font-size: .78rem; }
+.museum-photo-credits summary { width: fit-content; line-height: 1.45; cursor: pointer; }
+.museum-photo-credits ul { margin: .35rem 0 0; padding-left: 1.15rem; }
+.research-room .museum-photo-credits a:not(.button) { color: #edf2cf; }
 .museum-station { scroll-margin-top: 5.5rem; }
+
+@media (min-width: 960px) {
+  .museum-entry {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .museum-entry h2 { grid-column: 1 / -1; }
+  .museum-table { grid-row: 2 / 5; --specimen-height: clamp(7.75rem, 12vw, 10rem); }
+  .museum-examination,
+  .museum-entry-actions,
+  .museum-entry-status { grid-column: 2; }
+  .museum-lens-photo { --lens-height: clamp(5.4rem, 8vw, 7rem); }
+  .museum-photo-credits { grid-column: 1 / -1; }
+}
 
 .research-stations {
   display: grid;
@@ -1337,13 +1468,9 @@
     min-height: auto;
   }
 
-  .museum-entry,
   .discovery-sheet.with-print { grid-template-columns: minmax(0,1fr); }
 
-  .museum-entry { gap: .7rem; }
-  .museum-entry h2 { max-width: none; }
-  .museum-entry p { margin: .65rem 0 .8rem; }
-  .museum-entry-image img { height: clamp(106px, 31vw, 160px); }
+  .museum-entry-actions .button svg { width: 15px; height: 15px; }
   .discovery-image { padding-bottom: .15rem; }
   .discovery-image img { max-height: 38vh; }
 
@@ -1418,3 +1545,32 @@
     transition-duration: .001ms !important;
   }
 }
+
+.field-investigation { margin-top:1rem; padding:clamp(.8rem,2.1vw,1.5rem); }
+.field-investigation .field-quiz-progress { color:#766044; font:700 .8rem/1.2 var(--mono,monospace); margin-top:7px; }
+.field-investigation [data-field-question] > p { margin:7px 0; }
+.field-quiz-options { display:flex; gap:6px; flex-wrap:wrap; }
+.field-quiz-options + [data-field-response]:empty { display:none; }
+
+.field-night { margin:1rem 0; }
+.field-night h2 { margin:.2rem 0 .4rem; }
+.field-night p { margin:.4rem 0; }
+.field-night-scene {
+  position:relative; isolation:isolate;
+  width:100%; height:clamp(125px,22vw,220px); overflow:hidden;
+  border:2px solid #677a78; border-radius:5px;
+  background:#26375c url('../assets/trail-observation-deck.png') center / 100% 100% no-repeat;
+  image-rendering:pixelated;
+}
+.field-night-scene::before {
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse at 94% 65%,#d8875e 5%,#ac767eba 29%,#5751869c 59%,transparent 86%);
+  opacity:var(--sky-glare,.6); content:""; transition:opacity .18s;
+}
+.field-night-scene i {
+  position:absolute; left:var(--x); top:var(--y); z-index:1;
+  width:4px; height:4px; border-radius:1px; background:#fff0c3;
+  opacity:0; transition:opacity .18s;
+}
+.field-night-scene i:nth-child(3n) { width:3px; height:3px; }
+.field-night-scene i[data-visible] { opacity:1; box-shadow:0 0 4px #d0dcfa; }

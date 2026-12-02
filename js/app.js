@@ -29,10 +29,10 @@
 
   const rooms = [
     {id:'portal', hash:'portal', nav:'Portal', title:'Portal de entrada', text:'Volte ao começo e veja os ambientes do seu percurso.', action:'Você está aqui'},
-    {id:'museum', hash:'museu', nav:'Museu', title:'Museu digital', text:'Descubra como uma folha pode virar suporte fotográfico.', action:'Explorar o museu'},
+    {id:'museum', hash:'museu', nav:'Museu', title:'Museu digital', text:'Visite o acervo com o professor Delton, examine fósseis e teste o telescópio.', action:'Explorar o museu'},
     {id:'lab', hash:'laboratorio', nav:'Laboratório', title:'Laboratório virtual', text:'Monte a experiência, regule a luz e revele sua impressão.', action:'Fazer um experimento'},
     {id:'challenge', hash:'desafio', nav:'Desafio', title:'Desafio da fitotipia', text:'Reproduza impressões-alvo em cinco fases e ganhe estrelas.', action:'Aceitar o desafio'},
-    {id:'game', hash:'expedicao', nav:'Expedição', title:'Expedição botânica', text:'Percorra uma trilha em 8 bits e complete cinco missões de campo.', action:'Começar a trilha'},
+    {id:'game', hash:'expedicao', nav:'Expedição', title:'Expedição botânica', text:'Explore a trilha em pixel art, monte uma prensa e revele uma impressão.', action:'Começar a trilha'},
     {id:'observatory', hash:'observatorio', nav:'Observatório', title:'Observatório ambiental', text:'Investigue como a vegetação, o solo e a sombra se relacionam na cidade.', action:'Observar o ambiente'},
     {id:'gallery', hash:'galeria', nav:'Galeria', title:'Galeria Ciência que Circula', text:'Monte uma exposição em 8 bits e registre o que você descobriu.', action:'Montar a exposição'},
   ];
@@ -133,6 +133,7 @@
   function drawJournal(data) {
     const {observation, plant, trial, discoveries, gameScore, challengeStars, challengePhases, field, publication, printImage, done} = data;
     const count = Array.isArray(discoveries) ? discoveries.length : 0;
+    const total = Array.isArray(store.get('expedition-lua', null)) ? 4 : 5;
     const scoreLine = Number.isInteger(gameScore?.score) && Number.isInteger(gameScore?.total) && count >= 4
       ? `<p>★ ${gameScore.score} de ${gameScore.total} desafios certos de primeira.</p>` : '';
     const note = typeof field?.text === 'string' && field.text.trim();
@@ -150,7 +151,7 @@
       journalEntry('Descoberta no mural', publication
         ? `<p><b>${escape(publication.title || 'Minha descoberta')}</b></p><p>${escape(publication.note)}</p>`
         : '<p>Conte com suas palavras o que mudou na folha.</p>', publication ? 'Ver no mural' : 'Registrar na galeria', 'galeria', 'gallery', publication, publication?.image ? printThumb : ''),
-      journalEntry('Expedição botânica', count ? `<p>${count} de 5 registros na trilha${count >= 5 ? '. Expedição concluída!' : '.'}</p>${scoreLine}`
+      journalEntry('Expedição botânica', count ? `<p>${count} de ${total} registros na trilha${count >= total ? '. Expedição concluída!' : '.'}</p>${scoreLine}`
         : '<p>Siga a trilha e investigue a luz com Íris.</p>', count ? 'Ver registros na trilha' : 'Jogar expedição', 'expedicao', 'game', count),
       journalEntry('Desafio da fitotipia', challengePhases
         ? `<p>★ ${challengeStars} de 15 estrelas · ${challengePhases} de 5 fases vencidas${challengePhases === 5 ? '. Desafio concluído!' : '.'}</p>`
