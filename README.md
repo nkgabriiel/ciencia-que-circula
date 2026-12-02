@@ -27,6 +27,7 @@ O **Caderno de campo** (botão no topo) reúne o que o visitante registrou e pod
 - **Sem internet:** abra o site uma vez em cada aparelho com conexão. A partir daí, ele funciona offline.
 - **Novo visitante:** no fim do Caderno de campo, "Começar do zero" apaga tudo o que o site guardou no aparelho (caderno, ensaios, expedição e mural) para a próxima pessoa.
 - **Modo estande (aparelho compartilhado):** abra https://nkgabriiel.github.io/ciencia-que-circula/?estande. Após 2 minutos sem uso, o site avisa por 20 segundos, apaga os registros e volta ao portal. O rodapé mostra "Modo estande ligado". Para ensaiar, `?estande=30` usa 30 segundos. **Não use esse endereço no QR code dos visitantes.**
+- **Levar no celular:** no Caderno de campo (tablet ou computador), o botão mostra um QR code com as anotações. O celular abre o link, confirma e guarda o caderno, e dali pode salvar em PDF. Não pede e-mail nem usa servidor próprio. O celular precisa de internet. Textos muito longos deixam o código mais denso, e o site avisa se algo não coube.
 - **Plano B:** com o notebook, rode `py -m http.server 8765` nesta pasta e abra `http://localhost:8765`.
 
 ## Rodar no computador
@@ -66,6 +67,7 @@ ciencia-que-circula/
 | `js/challenge.js` e `css/challenge.css` | Desafio da fitotipia: fases, comparação das imagens, estrelas e dicas |
 | `js/game.js` e `css/game.css` | Mapa, personagem, missões, desafios e pontuação da expedição |
 | `js/rooms.js` e `css/rooms.css` | Museu, observatório e galeria |
+| `js/takeaway.js` e `js/qr.js` | "Levar no celular": o que vai no código, a conferência do que chega e o gerador de QR code (baseado na biblioteca do Project Nayuki, licença MIT) |
 | `js/botany.js` | Identificação das espécies e créditos das fotografias |
 | `css/motion.css` | Animações: revelação da impressão, estrelas, transição entre ambientes e movimento do portal |
 | `css/fonts.css` e `assets/fonts/` | Fontes locais e licenças |

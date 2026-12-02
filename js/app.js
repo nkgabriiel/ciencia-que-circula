@@ -158,7 +158,7 @@
       journalEntry('Nota ambiental', note ? `<p>${escape(field.text)}</p>` : '<p>Veja onde a sombra muda numa paisagem urbana.</p>', note ? 'Voltar ao observatório' : 'Observar a paisagem', 'observatorio', 'observatory', note),
     ].join('');
     document.querySelector('#journal-progress').textContent = `${done.filter(Boolean).length} de ${visitSteps.length} ações do roteiro`;
-    document.querySelector('#journal-print').disabled = !done.some(Boolean) && !note && !count && !challengePhases;
+    for (const id of ['#journal-print', '#journal-takeaway']) document.querySelector(id).disabled = !done.some(Boolean) && !note && !count && !challengePhases;
   }
 
   // O botão do caderno dá um pulinho quando entra um registro novo (e não quando algo é apagado).
@@ -422,7 +422,7 @@
     }
     for (const key of Object.keys(memory)) delete memory[key];
     showResetConfirm(false);
-    journal.close();
+    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
     if (location.hash.slice(1) === 'portal') render();
     else location.hash = 'portal';
     window.scrollTo(0, 0);
@@ -469,6 +469,8 @@
   });
   window.addEventListener('hashchange', render);
   render();
+
+  window.Takeaway?.setup({store, escape, notify, openJournal});
 
   // Modo estande, só com ?estande no endereço: sem uso por 2 minutos, avisa, apaga os registros
   // e volta ao portal. ?estande=30 muda o tempo para 30 segundos (ensaio; mínimo 10).

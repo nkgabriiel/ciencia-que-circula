@@ -19,6 +19,8 @@
   <script defer src="js/game.js"></script>
   <script defer src="js/rooms.js"></script>
   <script defer src="js/challenge.js"></script>
+  <script defer src="js/qr.js"></script>
+  <script defer src="js/takeaway.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -59,7 +61,10 @@
       <div id="journal-entries" class="journal-entries"></div>
       <footer class="journal-footer">
         <p>Seus registros ficam neste navegador.</p>
-        <button type="button" class="button button-secondary" id="journal-print" disabled>Imprimir ou salvar PDF</button>
+        <div class="journal-footer-actions">
+          <button type="button" class="button button-primary" id="journal-takeaway" aria-haspopup="dialog" disabled>Levar no celular</button>
+          <button type="button" class="button button-secondary" id="journal-print" disabled>Imprimir ou salvar PDF</button>
+        </div>
       </footer>
       <section class="journal-reset" aria-labelledby="journal-reset-title">
         <div class="journal-reset-copy">
@@ -75,6 +80,24 @@
           </div>
         </div>
       </section>
+    </div>
+  </dialog>
+  <dialog id="takeaway" class="takeaway" aria-labelledby="takeaway-title">
+    <h2 id="takeaway-title">Leve seu caderno</h2>
+    <p>Aponte a câmera do celular para o código e abra o link. O celular precisa de internet.</p>
+    <div class="takeaway-code"></div>
+    <p class="takeaway-warning"></p>
+    <p class="takeaway-privacy">Suas anotações vão dentro do código. Nada é enviado a um servidor nosso, e quem fotografar o código também recebe o caderno.</p>
+    <button type="button" class="button button-secondary" data-close autofocus>Fechar</button>
+  </dialog>
+  <dialog id="arrival" class="takeaway" aria-labelledby="arrival-title">
+    <h2 id="arrival-title">Seu caderno chegou!</h2>
+    <p>Veja o que veio do estande:</p>
+    <ul class="arrival-list"></ul>
+    <p class="arrival-own" hidden>Este aparelho já tem um caderno. A folha observada, os ensaios e a nota ambiental recebidos substituem os daqui.</p>
+    <div class="arrival-actions">
+      <button type="button" class="button button-primary" data-accept autofocus>Guardar neste aparelho</button>
+      <button type="button" class="button button-secondary" data-close>Agora não</button>
     </div>
   </dialog>
   <dialog id="kiosk" class="kiosk" aria-labelledby="kiosk-title" aria-describedby="kiosk-text">

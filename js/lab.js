@@ -193,6 +193,8 @@
     // Folha com a transparência posicionada, antes da exposição (mesmo visual da bancada).
     mount: (config, escape) => specimen(settings(config), escape, true),
     size: { width: specimenWidth, height: specimenHeight },
+    // Cartão do ensaio com crédito, igual ao que vai para a galeria.
+    card: config => exportResult(settings(config)),
     print(config) {
       const run = settings(config);
       const key = [run.leaf, run.mask, run.light, run.duration, run.x, run.y].join('|');
@@ -667,7 +669,7 @@
           } else {
             const plant = getPlant(run.leaf);
             const draft = {
-              image, leaf: plant.name, mask: getMask(run.mask).name,
+              image, run: settings(run), leaf: plant.name, mask: getMask(run.mask).name,
               exposure: 'Luz ' + run.light + '% · Tempo ' + run.duration + '/100',
               credit: plant.credit || plant.author, source: plant.source,
               license: plant.license, licenseUrl: plant.licenseUrl

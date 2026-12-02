@@ -644,7 +644,7 @@
       const item = {
         id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         title: form.elements.title.value.trim() || 'Descoberta do visitante',
-        note, fieldPoint, image: includeDraft ? draft.image : null,
+        note, fieldPoint, run: includeDraft ? draft.run || null : null, image: includeDraft ? draft.image : null,
         leaf: includeDraft ? draft.leaf : null, exposure: includeDraft ? draft.exposure : null,
         credit: includeDraft ? draft.credit : null, source: includeDraft ? draft.source : null,
         license: includeDraft ? draft.license : null, licenseUrl: includeDraft ? draft.licenseUrl : null

@@ -26,6 +26,8 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 - [ ] QR code para o estande apontando para o endereço publicado.
 - [ ] Antes da feira: abrir o site uma vez, com internet, em cada aparelho que for usado, para ativar o modo offline.
 - [x] "Novo visitante" não apagava tudo em alguns casos. Causa encontrada e corrigida em 2026-12-02 (ver o log).
+- [ ] **Antes da feira:** ler o QR "Levar no celular" com Android e iPhone reais, no aparelho do estande.
+- [ ] O PDF do caderno mostra só a descoberta mais recente do mural. As outras têm a própria ficha na Galeria.
 - [x] Volta automática ao início (modo estande, `?estande`).
 - [ ] Revisão, por alguém da equipe, do texto de "Educação ambiental" no Observatório.
 - [ ] UI/UX, itens médios: Laboratório longo, ícones de sol repetidos, contraste das estrelas vazias e cadeados em emoji no Desafio.
@@ -39,6 +41,29 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 ---
 
 ## Log
+
+### 2026-12-02 · Novo · "Levar no celular" (QR code do caderno)
+**Arquivos:** `js/qr.js` e `js/takeaway.js` (novos), `index.html`, `css/style.css`, `js/app.js`, `js/lab.js`, `js/rooms.js`, `sw.js`, `README.md`
+
+**Motivo:** o responsável pelo site propôs enviar o PDF por e-mail. Para a feira, o e-mail exigiria coletar dado pessoal de um público de adolescentes (LGPD), um serviço externo e proteção contra abuso. O QR code atende à mesma necessidade sem coletar nada.
+
+**Como funciona:**
+- O caderno vira JSON em base64url depois do `#` do endereço. Essa parte não é enviada ao servidor. Quem fotografar o código também recebe o caderno, e a janela avisa isso.
+- Vão: folha observada, até 3 ensaios, progresso da Expedição e do Desafio, nota ambiental e descobertas do mural. As impressões não vão como imagem. Vão os ajustes (`run`, gravado agora no rascunho e na descoberta), e o celular refaz com `Fitotipia.card`. Descobertas salvas antes desta versão chegam sem imagem.
+- O celular mostra um resumo e só grava após a confirmação. Estrelas e progresso ficam com o maior valor, descobertas se somam sem duplicar, e folha, ensaios e nota são substituídos, com aviso.
+- Em servidor local, o código aponta para o site publicado.
+- Limite de versão 25. Se não couber, saem as descobertas mais antigas e depois os textos são encurtados, com aviso na janela.
+- O botão não aparece em telas de até 600 px.
+- `resetVisitor()` agora fecha todas as janelas abertas. `sw.js` v4.
+
+**Verificação (local):**
+- Tabelas, posições de alinhamento e correção de erros conferidas com valores públicos da norma (8 versões nos níveis L e M, 6 versões de alinhamento e o exemplo "HELLO WORLD" 1-M).
+- Um leitor escrito à parte leu 9 códigos (M3 a L25) desenhados em imagem, com texto idêntico e 0 blocos com erro, e um texto com acentos.
+- Ciclo completo pela interface: caderno criado, código da janela lido, aberto com armazenamento vazio a 375 px, confirmado e conferido, com a impressão refeita. Escanear duas vezes não duplica.
+- Conteúdo adulterado: nenhum HTML interpretado, números limitados, ensaio inválido descartado. 6 códigos inválidos recusados.
+- Caderno comum: versão 15, módulos de 6 px a 768×1024. Pior caso (textos no limite): versão 25, 3,8 px a 1366×768, com 3 descobertas de fora e textos em 240 caracteres.
+- O modo estande fecha a janela e limpa. Arquivos no cache offline. Sem erros no console.
+- **Não testado com câmera de celular.** Nenhum leitor externo estava disponível nesta máquina.
 
 ### 2026-12-02 · Novo · Modo estande
 **Arquivos:** `index.html`, `css/style.css`, `js/app.js`, `README.md`
