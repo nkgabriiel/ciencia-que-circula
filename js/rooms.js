@@ -268,7 +268,7 @@
     {name:'Copas e luz', group:'Natureza e cidade', x:66, y:32, text:'As copas se sobrepõem acima da via, com pequenas aberturas entre as folhas.', question:'A luz no chão muda entre um trecho sob a copa e outro a céu aberto no mesmo horário?'},
     {name:'Formas vegetais', group:'Biodiversidade', x:11, y:59, text:'À esquerda aparecem folhas alongadas de uma palmeira. Acima, a folhagem tem outros contornos. Uma fotografia sozinha raramente confirma a espécie.', question:'Quais formas de folha voltam a aparecer em outro trecho do parque?'},
     {name:'Pavimento e sombra', group:'Investigação', x:49, y:90, text:'Há trechos de pavimento sob o sol e sob sombra.', question:'Como seria a temperatura de dois trechos do mesmo pavimento, um no sol e outro na sombra, no mesmo horário?'},
-    {name:'Solo junto às árvores', group:'Educação ambiental', x:23, y:86, text:'Junto à via, a cobertura de folhas caídas e o solo ficam expostos ao lado do pavimento.', question:'Depois de chover, onde a água permanece visível por mais tempo, no solo ou no pavimento próximo?'}
+    {name:'Solo junto às árvores', group:'Educação ambiental', x:23, y:86, text:'Junto à via, a cobertura de folhas caídas e o solo ficam expostos ao lado do pavimento. Conservar um lugar assim é tarefa coletiva. Evitar pisar nos canteiros, descartar o lixo no lugar certo e avisar quando uma árvore precisa de atenção são formas de participar.', question:'Que cuidado com este trecho poderia ser combinado entre várias pessoas, e como vocês perceberiam que ele fez diferença?'}
   ];
   const environments = [
     {name:'Área aberta', description:'Poucas barreiras entre o céu e a superfície.', shade:12},

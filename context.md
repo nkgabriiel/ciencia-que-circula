@@ -26,7 +26,9 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 - [ ] QR code para o estande apontando para o endereço publicado.
 - [ ] Antes da feira: abrir o site uma vez, com internet, em cada aparelho que for usado, para ativar o modo offline.
 - [x] "Novo visitante" não apagava tudo em alguns casos. Causa encontrada e corrigida em 2026-12-02 (ver o log).
-- [ ] UI/UX, itens médios: volta automática ao início após inatividade, Laboratório longo, ícones de sol repetidos, contraste das estrelas vazias e cadeados em emoji no Desafio.
+- [x] Volta automática ao início (modo estande, `?estande`).
+- [ ] Revisão, por alguém da equipe, do texto de "Educação ambiental" no Observatório.
+- [ ] UI/UX, itens médios: Laboratório longo, ícones de sol repetidos, contraste das estrelas vazias e cadeados em emoji no Desafio.
 - [x] Animações para dar mais vida ao site: primeiro conjunto em 2026-12-02.
 - [ ] Ver as animações num tablet e num celular reais (fluidez e gosto).
 - [ ] Expedição mais desafiadora, itens baratos se houver tempo: sorteio de perguntas a partir de um banco maior (precisa de revisão da equipe) e prensa com ordem correta das camadas.
@@ -37,6 +39,27 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 ---
 
 ## Log
+
+### 2026-12-02 · Novo · Modo estande
+**Arquivos:** `index.html`, `css/style.css`, `js/app.js`, `README.md`
+
+**Motivo:** num aparelho compartilhado, muita gente sai sem usar "Novo visitante".
+
+**O que foi feito:**
+- Só liga com `?estande` no endereço. Nos aparelhos dos visitantes nada muda.
+- Após 2 minutos sem toque, mouse, teclado ou rolagem, abre o aviso "Ainda está aí?" com 20 s de contagem. Tocar mantém tudo. Sem resposta, chama `resetVisitor()`.
+- No portal, sem registros, no topo e sem janela aberta, não avisa.
+- `?estande=30` muda o tempo em segundos (mínimo 10), para ensaio. O rodapé mostra que o modo está ligado.
+- O aviso fecha no `click`, e não no toque, para o clique não cair no que está atrás.
+
+**Verificação (local, com 10 s):** portal vazio não avisa; com o caderno aberto, o aviso fica por cima; "Continuar" mantém a nota e o caderno; digitar por 14 s não dispara o aviso; sem resposta, limpa e volta ao portal em 20 s; com uma ficha da Galeria aberta, fecha tudo; depois da limpeza não volta a avisar. Sem o parâmetro, o rodapé não mostra o modo. A página guardada para uso offline atende ao endereço com `?estande`. Sem erros no console. O tempo padrão de 2 minutos não foi cronometrado.
+
+### 2026-12-02 · Melhoria · "Educação ambiental" no Observatório
+**Arquivos:** `js/rooms.js`
+
+**Motivo:** o documento de planejamento pede conservação e participação coletiva, e o ponto falava só de água no solo.
+
+**O que foi feito:** o texto do ponto 4 passou a tratar de cuidado coletivo, com exemplos simples, e a pergunta de campo mudou junto. A pergunta antiga, sobre água no solo e no pavimento, saiu. O nome do ponto foi mantido, porque as notas salvas o usam.
 
 ### 2026-12-02 · Novo · Animações que orientam e recompensam
 **Arquivos:** `css/motion.css`, `js/app.js`, `js/challenge.js`, `js/rooms.js`

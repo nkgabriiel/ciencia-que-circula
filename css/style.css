@@ -222,6 +222,13 @@ figure { margin: 0; }
 .app-toast { position:fixed; z-index:30; left:50%; bottom:20px; max-width:min(420px,calc(100% - 32px)); margin:0; padding:11px 16px; border-radius:7px; background:#1f4532; color:#f8f5ea; font-size:.9rem; font-weight:600; box-shadow:0 8px 26px #1f3f2855; transform:translate(-50%,0); transition:opacity .25s, transform .25s; }
 .app-toast:empty, .app-toast:not(.is-visible) { opacity:0; transform:translate(-50%,12px); pointer-events:none; }
 @media (prefers-reduced-motion: reduce) { .app-toast { transition:none; } }
+/* Modo estande: aviso de inatividade */
+.kiosk { width:min(440px,calc(100% - 32px)); padding:26px 24px; border:1px solid #9faf83; border-radius:12px; background:#fffbec; color:#173b29; text-align:center; box-shadow:0 18px 60px #14301f66; }
+.kiosk::backdrop { background:#182c22b8; }
+.kiosk h2 { margin:0 0 8px; font:700 2rem/1.05 var(--display); letter-spacing:-.045em; }
+.kiosk p { margin:0; color:#42594a; line-height:1.45; }
+.kiosk .kiosk-count { margin:10px 0 14px; color:#bd5337; font:700 3.2rem/1 var(--mono); }
+.kiosk .button { width:100%; }
 /* Próxima parada: convite ao fim de cada ambiente */
 .next-stop { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px 16px; margin-top:clamp(24px,3.4vw,40px); padding:16px 18px; border:1px solid #c6d2ae; border-radius:10px; background:#eef2dc; }
 .next-stop p { margin:0; color:#42594a; font-size:.9rem; line-height:1.42; }

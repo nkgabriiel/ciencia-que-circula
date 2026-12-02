@@ -470,6 +470,57 @@
   window.addEventListener('hashchange', render);
   render();
 
+  // Modo estande, só com ?estande no endereço: sem uso por 2 minutos, avisa, apaga os registros
+  // e volta ao portal. ?estande=30 muda o tempo para 30 segundos (ensaio; mínimo 10).
+  const kioskParam = new URLSearchParams(location.search).get('estande');
+  if (kioskParam !== null) {
+    const idleLimit = Math.max(10, Number(kioskParam) || 120) * 1000;
+    const countdown = 20;
+    const warning = document.querySelector('#kiosk');
+    const counter = warning.querySelector('.kiosk-count');
+    let lastUse = Date.now();
+    let warnedAt = 0;
+    const note = document.createElement('span');
+    note.textContent = `Modo estande ligado · reinicia após ${idleLimit / 1000} s sem uso`;
+    document.querySelector('.site-footer > div').append(note);
+
+    const keepGoing = () => {
+      lastUse = Date.now();
+      if (warning.open) warning.close();
+    };
+    // Parado no portal, sem registros e sem nada aberto: não há o que reiniciar.
+    const inUse = () => {
+      let recorded = Object.keys(memory).some(key => key !== 'visited');
+      try {
+        recorded ||= Object.keys(localStorage).some(key => key.startsWith(storagePrefix) && key !== storagePrefix + 'visited');
+      } catch {
+        // Sem acesso ao localStorage: a cópia em memória decide.
+      }
+      return recorded || current?.id !== 'portal' || window.scrollY > 60 || Boolean(document.querySelector('dialog[open]'));
+    };
+    for (const type of ['pointerdown', 'pointermove', 'keydown', 'input', 'wheel', 'touchmove', 'scroll']) {
+      document.addEventListener(type, () => { if (!warning.open) lastUse = Date.now(); }, {capture: true, passive: true});
+    }
+    // click (e não pointerdown): fechar no toque faria o clique cair no que está atrás do aviso.
+    warning.addEventListener('click', keepGoing);
+    warning.addEventListener('close', () => { lastUse = Date.now(); });
+
+    setInterval(() => {
+      if (warning.open) {
+        const left = countdown - Math.floor((Date.now() - warnedAt) / 1000);
+        counter.textContent = Math.max(0, left);
+        if (left > 0) return;
+        warning.close();
+        resetVisitor();
+      } else if (Date.now() - lastUse >= idleLimit) {
+        if (!inUse()) { lastUse = Date.now(); return; }
+        warnedAt = Date.now();
+        counter.textContent = countdown;
+        warning.showModal();
+      }
+    }, 500);
+  }
+
   // Modo offline: o service worker só funciona em HTTPS ou em localhost.
   const secureHost = location.protocol === 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if ('serviceWorker' in navigator && secureHost) {

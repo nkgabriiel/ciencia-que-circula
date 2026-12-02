@@ -26,6 +26,7 @@ O **Caderno de campo** (botão no topo) reúne o que o visitante registrou e pod
 
 - **Sem internet:** abra o site uma vez em cada aparelho com conexão. A partir daí, ele funciona offline.
 - **Novo visitante:** no fim do Caderno de campo, "Começar do zero" apaga tudo o que o site guardou no aparelho (caderno, ensaios, expedição e mural) para a próxima pessoa.
+- **Modo estande (aparelho compartilhado):** abra https://nkgabriiel.github.io/ciencia-que-circula/?estande. Após 2 minutos sem uso, o site avisa por 20 segundos, apaga os registros e volta ao portal. O rodapé mostra "Modo estande ligado". Para ensaiar, `?estande=30` usa 30 segundos. **Não use esse endereço no QR code dos visitantes.**
 - **Plano B:** com o notebook, rode `py -m http.server 8765` nesta pasta e abra `http://localhost:8765`.
 
 ## Rodar no computador
