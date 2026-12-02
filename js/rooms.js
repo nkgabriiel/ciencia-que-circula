@@ -340,7 +340,11 @@
       currentPoint = index;
       watched.add(index);
       const point = hotspots[index];
-      points.forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.point) === index)));
+      points.forEach((button) => {
+        button.setAttribute('aria-pressed', String(Number(button.dataset.point) === index));
+        // Pontos ainda não vistos pulsam na foto (css/motion.css).
+        button.toggleAttribute('data-seen', watched.has(Number(button.dataset.point)));
+      });
       root.querySelector('.field-count').textContent = `${watched.size} de 4 pontos`;
       const content = root.querySelector('.field-point-content');
       content.innerHTML = `<p class="research-label">${point.group}</p><h3>${point.name}</h3><p>${point.text}</p><div class="field-question"><span>${api.icon('book')} Pergunta de campo</span><p>${point.question}</p></div><button type="button" class="button button-secondary field-note-start">Escrever sobre este ponto</button>`;

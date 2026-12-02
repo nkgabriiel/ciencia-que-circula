@@ -38,6 +38,18 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-02 · Novo · Animações que orientam e recompensam
+**Arquivos:** `css/motion.css`, `js/app.js`, `js/challenge.js`, `js/rooms.js`
+
+**O que foi feito:**
+1. **Observatório:** os marcadores da foto pulsam até serem vistos (`data-seen`). O primeiro já abre selecionado, então pulsam 3.
+2. **Desafio:** com 3 estrelas, uma chuva de 26 folhas (`leafRain()`), que some em cerca de 4 s e não recebe cliques. Quando uma fase é liberada pela primeira vez, "Próxima fase" e o botão dela na trilha pulsam 3 vezes (`motion-call`).
+3. **Caderno:** o botão do topo dá um pulinho quando entra um registro novo (`signalRecord()`), e não ao navegar, apagar, repetir a mesma observação ou usar "Novo visitante".
+
+**Erro corrigido no caminho:** a chuva ficava dentro de `#room`. Enquanto a transição de entrada roda, o `transform` muda a referência do `position: fixed`, e a camada ocupava a sala (2.107 px de altura), não a tela. Agora é filha de `body` e é removida ao sair do Desafio.
+
+**Verificação (local):** os 9 casos do caderno testados pela interface; marcadores pulsando 3 → 2 → 1 → 0; Desafio com luz 90 (nada), 45 (fase liberada) e 40 (chuva). Sem movimento, simulado: 0 animações. A 375 px: chuva de 375×812, nenhum ambiente com rolagem lateral e toque a 20 px do marcador funcionando. Sem erros no console. O ritmo foi conferido só por quadros congelados.
+
 ### 2026-12-02 · Melhoria · Mais folhas no portal
 **Arquivos:** `js/app.js`, `css/motion.css`
 

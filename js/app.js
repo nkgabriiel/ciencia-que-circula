@@ -161,6 +161,26 @@
     document.querySelector('#journal-print').disabled = !done.some(Boolean) && !note && !count && !challengePhases;
   }
 
+  // O botão do caderno dá um pulinho quando entra um registro novo (e não quando algo é apagado).
+  let lastRecords = null;
+  function signalRecord() {
+    const size = value => Array.isArray(value) ? value.length : 0;
+    const runs = store.get('lab-history-photo', []);
+    const best = store.get('challenge', null)?.best;
+    const records = {
+      texts: [store.get('museum-observed', null)?.scientific || '', store.get('fieldNote', null)?.text || ''],
+      counts: [size(runs) ? Number(runs[0]?.id) || 0 : 0, size(store.get('gameDiscoveries', [])), size(store.get('galleryEntries', [])),
+        size(best) ? best.reduce((sum, value) => sum + (Number(value) || 0), 0) : 0],
+    };
+    const added = lastRecords && (records.texts.some((text, index) => text && text !== lastRecords.texts[index])
+      || records.counts.some((count, index) => count > lastRecords.counts[index]));
+    lastRecords = records;
+    if (!added) return;
+    journalOpen.classList.remove('motion-recorded');
+    void journalOpen.offsetWidth;
+    journalOpen.classList.add('motion-recorded');
+  }
+
   function updateJourney() {
     const seen = store.get('visited', []);
     const visited = rooms.filter(room => Array.isArray(seen) && seen.includes(room.id));
@@ -177,6 +197,7 @@
       item.querySelector('[data-visit-mark]').textContent = data.done[index] ? 'Registrado' : `Etapa ${index+1}`;
     });
     if (journal.open) drawJournal(data);
+    signalRecord();
   }
 
   function setMenu(open, restoreFocus = false) {

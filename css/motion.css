@@ -3,7 +3,7 @@
 
 /* Folha antes da exposição, por baixo da impressão. Só existe durante a revelação. */
 .motion-before { display: none; }
-.motion-leaves { display: none; }
+.motion-leaves, .motion-rain { display: none; }
 .motion-star { font-style: normal; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -25,6 +25,21 @@
   .motion-leaves svg { position: absolute; top: -44px; left: var(--x); width: var(--s); height: var(--s); color: #5d8a5c; opacity: .34; animation: motion-fall var(--t) linear infinite; animation-delay: var(--d); }
   @media (max-width: 760px) { .motion-leaves svg { opacity: .17; } .motion-leaves svg:nth-of-type(n + 10) { display: none; } } /* no celular passam atrás do texto */
   .motion-leaves i { position: absolute; top: -30%; bottom: -30%; left: -35%; width: 26%; background: linear-gradient(90deg, transparent, #fff6c47a, transparent); transform: rotate(14deg); animation: motion-beam 15s ease-in-out infinite; }
+
+  /* 5. Observatório: pontos da foto pulsam até serem vistos */
+  .field-marker:not([data-seen])::after { content: ''; position: absolute; inset: -3px; border: 3px solid #ffe28a; border-radius: 50%; pointer-events: none; animation: motion-ping 2s ease-out infinite; }
+  .field-marker[data-point="2"]::after { animation-delay: .35s; }
+  .field-marker[data-point="3"]::after { animation-delay: .7s; }
+
+  /* 6. Desafio: chamada para a fase liberada e chuva de folhas com 3 estrelas */
+  .motion-call { animation: motion-call .75s ease-in-out 1.3s 3; }
+  .motion-rain { display: block; position: fixed; z-index: 20; inset: 0; overflow: hidden; pointer-events: none; }
+  .motion-rain svg { position: absolute; top: -50px; left: var(--x); width: var(--s); height: var(--s); color: #3f8f5a; fill: #8fc27a66; animation: motion-rain 2.5s ease-in var(--d) both; }
+  .motion-rain svg:nth-child(3n) { color: #c98a14; fill: #f3c95f88; }
+
+  /* 7. Caderno: pulinho quando entra um registro */
+  .motion-recorded { animation: motion-recorded .8s ease-out; }
+
   .room-cover img { transition: transform .45s ease-out; }
   .room-card:hover .room-cover img, .room-card:focus-visible .room-cover img { transform: scale(1.045); }
 }
@@ -42,4 +57,8 @@
   75% { transform: translate(var(--w), calc(75cqh + 66px)) rotate(170deg); }
   100% { transform: translate(0, calc(100cqh + 88px)) rotate(230deg); }
 }
+@keyframes motion-ping { 0% { opacity: .95; transform: scale(1); } 75%, 100% { opacity: 0; transform: scale(2); } }
+@keyframes motion-call { 50% { transform: scale(1.06); box-shadow: 0 0 0 6px #f3c95f88; } }
+@keyframes motion-rain { from { opacity: 1; transform: translate(0, 0) rotate(0deg); } 80% { opacity: 1; } to { opacity: 0; transform: translate(var(--w), calc(100vh + 60px)) rotate(300deg); } }
+@keyframes motion-recorded { 25% { transform: translateY(-7px) scale(1.07); box-shadow: 0 0 0 5px #f3c95f99; } 50% { transform: translateY(0) scale(.98); } 70% { transform: translateY(-3px); box-shadow: 0 0 0 5px #f3c95f55; } }
 @keyframes motion-beam { 0%, 12% { transform: translateX(0) rotate(14deg); } 70%, 100% { transform: translateX(620%) rotate(14deg); } }

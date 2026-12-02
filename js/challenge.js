@@ -129,6 +129,7 @@
     let active = true;
     let dragging = null;
     let exposeTimer = 0;
+    let rainTimer = 0;
     const targetPixels = new Map();
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -350,9 +351,10 @@
         const score = similarity(difference(targetData, runData), phase.scale);
         const earned = stars(score);
         const improved = earned > best[phaseIndex];
+        const opened = best[phaseIndex] === 0 && earned > 0 && phaseIndex < PHASES.length - 1;
         best[phaseIndex] = Math.max(best[phaseIndex], earned);
         persist();
-        showResult({ phase, run, score, earned, improved, runSrc, targetSrc, beforeSrc });
+        showResult({ phase, run, score, earned, improved, opened, runSrc, targetSrc, beforeSrc });
       } catch {
         if (active) {
           const result = stage.querySelector('.challenge-result');
@@ -371,7 +373,7 @@
       }
     }
 
-    function showResult({ phase, run, score, earned, improved, runSrc, targetSrc, beforeSrc }) {
+    function showResult({ phase, run, score, earned, improved, opened, runSrc, targetSrc, beforeSrc }) {
       const passed = score >= PASS;
       const last = phaseIndex === PHASES.length - 1;
       const tips = passed && earned === 3 ? [] : hints(phase, run);
@@ -396,9 +398,28 @@
         </div>`;
       result.hidden = false;
       drawPhaseList();
+      if (opened) {
+        phaseList.querySelector(`[data-phase="${phaseIndex + 1}"]`).classList.add('motion-call');
+        result.querySelector('[data-next]').classList.add('motion-call');
+      }
+      if (earned === 3) leafRain();
       const title = result.querySelector('#challenge-result-title');
       title.focus({ preventScroll: true });
       result.scrollIntoView({ block: 'start', behavior: reduced ? 'instant' : 'smooth' });
+    }
+
+    // Chuva curta de folhas ao tirar 3 estrelas (css/motion.css). Some sozinha.
+    function leafRain() {
+      document.querySelector('.motion-rain')?.remove();
+      clearTimeout(rainTimer);
+      if (reduced) return;
+      const rain = document.createElement('div');
+      rain.className = 'motion-rain';
+      rain.setAttribute('aria-hidden', 'true');
+      rain.innerHTML = Array.from({ length: 26 }, (_, index) => icon('leaf').replace('<svg ',
+        `<svg style="--x:${(index * 37 + 5) % 100}%;--s:${20 + index * 7 % 18}px;--d:${(.5 + index * 13 % 10 / 10).toFixed(1)}s;--w:${index % 2 ? 44 : -44}px" `)).join('');
+      document.body.append(rain); // fora de #room: a transição de entrada mudaria a referência do position: fixed
+      rainTimer = setTimeout(() => rain.remove(), 4200);
     }
 
     function goTo(index) {
@@ -459,6 +480,8 @@
     return () => {
       active = false;
       clearTimeout(exposeTimer);
+      clearTimeout(rainTimer);
+      document.querySelector('.motion-rain')?.remove();
       root.removeEventListener('click', onClick);
     };
   };
