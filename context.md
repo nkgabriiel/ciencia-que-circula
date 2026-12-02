@@ -4,7 +4,7 @@ Log de todas as alterações feitas no projeto **Ciência que Circula**, com os 
 
 - **Repositório:** `nkgabriiel/ciencia-que-circula` (branch `master`)
 - **Prazo:** Feira de Ciências, sábado, 5 de dezembro de 2026
-- **Stack:** HTML, CSS e JavaScript puros, sem build e sem dependências. Servido como site estático.
+- **Stack:** HTML, CSS e JavaScript puros, sem build. As regras dos jogos são em Lua, executadas pelo Fengari, que fica em `vendor/`. Servido como site estático.
 - **Rodar localmente:** `py -m http.server 8765` na raiz e abrir `http://localhost:8765`
 - **Site publicado:** https://nkgabriiel.github.io/ciencia-que-circula/ (GitHub Pages, branch `master`, pasta raiz). Cada push na `master` publica a nova versão em 1 ou 2 minutos.
 
@@ -36,12 +36,21 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 - [ ] Ver as animações num tablet e num celular reais (fluidez e gosto).
 - [ ] Expedição mais desafiadora, itens baratos se houver tempo: sorteio de perguntas a partir de um banco maior (precisa de revisão da equipe) e prensa com ordem correta das camadas.
 - [ ] Revisão dos textos das fases do Desafio por alguém da equipe (`PHASES` em `js/challenge.js`).
+- [ ] Revisão científica dos textos novos dos jogos (fósseis, astronomia e atividade do Observatório) por alguém da equipe.
+- [ ] Testar os três jogos num celular e num tablet reais: direcional, diagonal e fluidez.
 - [ ] Depois da feira: dividir `js/rooms.js` (museu, observatório, galeria), separar as imagens em subpastas e migrar para ES modules nativos.
 - [ ] Ideia: mural coletivo da feira, com as descobertas de vários visitantes no mesmo aparelho, separando o caderno de cada um por um identificador de visitante.
 
 ---
 
 ## Log
+
+### 2026-12-02 · Publicação · Jogos da líder no ar
+**O que foi feito:** com o ok do responsável pelo site, a `juncao-lider` entrou na `master` (avanço direto, de `c6252fa` para `b868c68`) e foi publicada. As entradas abaixo marcadas com essa branch estão no ar.
+
+**Para voltar à versão anterior:** `git revert --no-edit -m 1 34eee92` não basta sozinho, por causa dos commits seguintes. O caminho é restaurar os arquivos de `c6252fa` num commit novo (`git rm -rq .`, `git checkout c6252fa -- .`, commit e push) e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Verificação (no endereço publicado):** `sw.js` na v11; código, regras, Fengari e imagens idênticos aos do repositório; os 7 ambientes abrem; Expedição, Museu e Galeria andam na diagonal pelo teclado; nenhum erro no console. **Não testado:** aparelhos reais.
 
 ### 2026-12-02 · Aprimoramento · Diagonal nos três jogos e direcional firme no celular (branch `juncao-lider`)
 **Arquivos:** `rules/expedition.lua`, `js/game.js`, `css/game.css`, `README.md`
