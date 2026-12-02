@@ -72,7 +72,7 @@ ciencia-que-circula/
 | `index.html` | Estrutura da página, barra de navegação e caderno |
 | `js/app.js` e `css/style.css` | Abertura, roteiro da feira, navegação, caderno, "Novo visitante" e estilo geral |
 | `js/lab.js` e `css/lab.css` | Bancada, animação, simulação de fitotipia e exportação dos ensaios |
-| `js/mark.js` e `css/mark.css` | "Sua marca na folha": o visitante desenha ou escreve, e o desenho vira a máscara. Abre em qualquer ambiente pelo endereço `#marca`. O CSS também tem a tela de chamada |
+| `js/mark.js` e `css/mark.css` | "Sua marca na folha": o visitante desenha ou escreve, e o desenho vira a máscara. Abre em qualquer ambiente pelo endereço `#marca`. "Levar no celular" põe o desenho num QR code (`#marca=…`), e o celular refaz a impressão. O CSS também tem a tela de chamada |
 | `js/challenge.js` e `css/challenge.css` | Desafio da fitotipia: fases, comparação das imagens, estrelas e dicas |
 | `js/game.js` e `css/game.css` | Interface da expedição, sprites, controles e caderno |
 | `rules/expedition.lua` | Terreno, colisões, caminho, missões e diálogos |

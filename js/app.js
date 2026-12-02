@@ -173,7 +173,7 @@
     ].join('');
     document.querySelector('#journal-progress').textContent = `${done.filter(Boolean).length} de ${visitSteps.length} ações do roteiro`;
     const portable = done.some(Boolean) || note || count || challengePhases;
-    document.querySelector('#journal-takeaway').disabled = !portable; // o desenho não cabe no QR code
+    document.querySelector('#journal-takeaway').disabled = !portable; // o desenho tem um QR code só dele, em js/mark.js
     document.querySelector('#journal-print').disabled = !portable && !markImage;
   }
 
@@ -380,9 +380,11 @@
 
   function render() {
     // #marca não é um ambiente: abre o desenho por cima de onde a pessoa está.
-    if (location.hash === '#marca') {
+    // #marca=… traz o desenho feito no estande, lido por QR code.
+    const mark = /^#marca(?:=(.*))?$/.exec(location.hash);
+    if (mark) {
       history.replaceState(null, '', '#' + (current?.hash || 'portal'));
-      openMark?.();
+      openMark?.(mark[1]);
     }
     const requested = location.hash.slice(1);
     const room = rooms.find(item => item.hash === requested) || rooms[0];

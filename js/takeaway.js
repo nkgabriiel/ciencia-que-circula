@@ -6,6 +6,7 @@
   // As impressões não viajam como imagem: vão os ajustes do ensaio, e o celular refaz.
 
   const PUBLIC_URL = 'https://nkgabriiel.github.io/ciencia-que-circula/';
+  const base = location.protocol === 'https:' ? location.origin + location.pathname : PUBLIC_URL;
   const PREFIX = 'caderno=';
   const FORMAT = 1;
   const MAX_VERSION = 25; // acima disso o código fica denso demais para ler numa tela
@@ -62,13 +63,13 @@
   }
 
   window.Takeaway = {
+    base, // também usado pelo QR code do desenho (js/mark.js)
     encode,
     decode,
     setup({ store, escape, notify, openJournal }) {
       const button = document.querySelector('#journal-takeaway');
       const outbox = document.querySelector('#takeaway');
       const inbox = document.querySelector('#arrival');
-      const base = location.protocol === 'https:' ? location.origin + location.pathname : PUBLIC_URL;
 
       // Monta o endereço. Se não couber, deixa de fora as descobertas mais antigas e, por fim, encurta os textos.
       function collect() {
@@ -101,7 +102,7 @@
         const pack = collect();
         outbox.querySelector('.takeaway-code').innerHTML = pack ? window.QR.svg(pack.url, MAX_VERSION) : '<p>Este caderno ficou grande demais para um QR code. Use “Imprimir ou salvar PDF”.</p>';
         outbox.querySelector('.takeaway-warning').textContent = !pack ? ''
-          : [pack.left ? `${pack.left === 1 ? 'A descoberta mais antiga não coube' : `As ${pack.left} descobertas mais antigas não couberam`} no código.` : '', pack.cut ? 'Os textos foram encurtados para caber.' : '', store.get('mark', null) ? 'O desenho da sua marca na folha não vai no código. Fotografe a tela.' : ''].filter(Boolean).join(' ');
+          : [pack.left ? `${pack.left === 1 ? 'A descoberta mais antiga não coube' : `As ${pack.left} descobertas mais antigas não couberam`} no código.` : '', pack.cut ? 'Os textos foram encurtados para caber.' : '', store.get('mark', null) ? 'A sua marca na folha não vai neste código. Ela tem um só dela, logo depois da revelação.' : ''].filter(Boolean).join(' ');
         outbox.showModal();
       });
       outbox.querySelector('[data-close]').addEventListener('click', () => outbox.close());

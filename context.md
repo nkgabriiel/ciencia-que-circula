@@ -27,6 +27,7 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 - [ ] Antes da feira: abrir o site uma vez, com internet, em cada aparelho que for usado, para ativar o modo offline.
 - [x] "Novo visitante" não apagava tudo em alguns casos. Causa encontrada e corrigida em 2026-12-02 (ver o log).
 - [ ] **Antes da feira:** ler o QR "Levar no celular" com Android e iPhone reais, no aparelho do estande.
+- [ ] **Antes da feira, depois de publicar:** ler o QR do desenho com Android e iPhone reais e salvar a imagem nos dois. O código aponta para o site publicado, então só funciona depois da publicação.
 - [x] PDF do caderno com todas as descobertas e ensaios (antes, só os mais recentes).
 - [ ] Salvar o PDF do caderno num Android e num iPhone reais.
 - [x] Volta automática ao início (modo estande, `?estande`).
@@ -45,6 +46,24 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 ---
 
 ## Log
+
+### 2026-12-02 · Novo · QR code do desenho: a pessoa salva a imagem no próprio celular (branch `chamada-e-desenho`)
+**Arquivos:** `js/mark.js`, `js/app.js`, `js/takeaway.js`, `README.md`
+
+**Motivo:** ideia do responsável pelo site. Até aqui, o visitante só levava o desenho fotografando a tela.
+
+**Como funciona:**
+- Depois da revelação, "Levar no celular" abre um QR code próprio, separado do código do caderno.
+- A imagem não cabe num QR code. Vão a folha, o texto e os traços simplificados, em binário, depois do `#` do endereço (`#marca=…`). O celular refaz a impressão com o mesmo motor. Essa parte do endereço não é enviada ao servidor, e a janela avisa que quem fotografar o código também recebe o desenho.
+- O traço é simplificado só o necessário (tolerância de 1,2 a 10 px, versão 18 a 25 do código). Acima de 4 px, a janela avisa. Se nem assim couber, pede para fotografar a tela.
+- No celular: "Sua marca chegou!", com "Salvar imagem" em destaque e "Compartilhar" onde o navegador permite. No iPhone, "Salvar imagem" abre a folha de compartilhamento, que leva às Fotos. Um desenho recebido não substitui o que a pessoa já tem no aparelho.
+- No modo estande, "Salvar imagem" some, para não acumular arquivos no aparelho da feira. O código é apagado quando a janela do desenho fecha.
+- O link vem de fora, então cada campo é conferido. Link inválido mostra um aviso.
+- O aviso do QR do caderno agora diz que o desenho tem um código próprio.
+
+**Verificação (local):** ida e volta nas três folhas, comparando a imagem original com a recebida. Só texto: idêntica. Com traço (coração): 5% a 6% dos pixels da máscara mudam, na borda do traço. 1 traço de 1.500 pontos vira código de versão 18. Desenho com 60 traços sinuosos e outro com 400 pontos soltos não cabem, e o gerador recusa. 10 links inválidos recusados e 1 aberto pela interface, com o aviso. Primeira visita a 375×812 (armazenamento vazio), 360×640 e 812×375 sem rolagem lateral. Janela do QR a 1280×800, 1024×768 e 768×1024, com módulos de 8,4 a 9 px num desenho comum e 5,3 px num rabisco denso a 1280×800. Modo estande com o QR aberto: reinicia, apaga o código e a imagem. QR do caderno segue abrindo. Com o servidor desligado, o código é gerado. "Salvar" e "Compartilhar" conferidos com funções simuladas. Sem erros do site no console.
+
+**Não testado:** leitura do QR com câmera, aparelhos reais, o caminho do iPhone e a janela com o aviso de "traços mais simples" ou "traços demais". O gerador do código é o mesmo do caderno, já conferido com um leitor à parte, mas os códigos do desenho não passaram por esse leitor.
 
 ### 2026-12-02 · Melhoria · "Antes e depois" do Portal: arrastar na imagem (branch `chamada-e-desenho`)
 **Arquivos:** `js/app.js`, `css/style.css`
