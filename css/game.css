@@ -1165,7 +1165,11 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
   content:"E";
   animation:none;
 }
-@media (pointer:coarse) { .trail-objects button[data-near]:not([data-taken])::before { content:"●"; font-size:10px; } }
+@media (pointer:coarse) {
+  .trail-objects button[data-near]:not([data-taken])::before { content:"●"; font-size:10px; }
+  .trail-use b { display:none; }
+  .trail-context .trail-use { min-height:44px; justify-content:center; }
+}
 .trail-objects button[data-kind=guide]:is([data-object-active],[data-near])::before { bottom:calc(100% + 1.2cqw); }
 .trail-game[data-world=museum] .trail-objects [data-kind=case]::before { bottom:calc(100% + 2.6cqw); }
 /* Na bancada o sinal fica ao lado, para não cobrir a legenda da montagem. */

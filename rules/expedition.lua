@@ -118,7 +118,7 @@ local layers = {"leaf","mask","glass"}
 local names = {leaf="a folha",mask="a máscara",glass="o vidro"}
 local goals = {"guava","door","sun","viewer"}
 local hints = {
-  "Aperte E perto de Íris ou toque numa folha para coletar.",
+  "Fale com Íris ou toque numa folha para coletar.",
   "Entre na cabana e monte a prensa.",
   "Cruze a ponte até a clareira.",
   "Compare os ensaios na mesa de luz.",

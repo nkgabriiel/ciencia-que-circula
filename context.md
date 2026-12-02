@@ -45,6 +45,19 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-02 · Correção · Jogos sem "Aperte E" nas telas de toque
+**Arquivos:** `rules/expedition.lua`, `js/game.js`, `css/game.css`
+
+**Problema:** em celular e tablet, os jogos mandavam usar a tecla E, e o botão de ação mostrava um "E".
+
+**O que foi feito:**
+- Primeira instrução da Expedição, para todos: "Fale com Íris ou toque numa folha para coletar."
+- "Guia do jogo": no toque, fala do direcional e de tocar. No computador, fala das setas, do clique e da tecla E.
+- O botão de ação perde o "E" no toque e tem pelo menos 44 px de altura. No computador, continua igual.
+- A frase "Aperte E num trecho livre…" ficou, porque só aparece para quem usa a tecla Esc durante o passeio com Íris.
+
+**Verificação (local):** textos e botão nos três jogos, a 375 px com toque simulado e a 1024 px com mouse. Convite de Íris aceito pelo botão. Sem erros no console. **Não testado:** aparelhos reais.
+
 ### 2026-12-02 · Publicação · Jogos da líder no ar
 **O que foi feito:** com o ok do responsável pelo site, a `juncao-lider` entrou na `master` (avanço direto, de `c6252fa` para `b868c68`) e foi publicada. As entradas abaixo marcadas com essa branch estão no ar.
 

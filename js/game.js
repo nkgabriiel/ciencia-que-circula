@@ -141,6 +141,7 @@
     const notes = game.querySelector('.trail-card');
     const stamps = [...game.querySelectorAll('.trail-records li')];
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const touch = window.matchMedia('(pointer: coarse)').matches; // sem teclado: os textos não falam da tecla E
     const localTarget=game.querySelector('[data-local-target]');
     const useLabel = game.querySelector('[data-use-label]');
     const interact = useLabel.parentElement;
@@ -209,7 +210,7 @@
       if (!chosen || !['shade','sun','print','compare'].includes(s.detail)) {
         const creek = s.detail === 'water';
         notes.innerHTML = `<div class="trail-card-label">${creek?'RIACHO':'GUIA DE CAMPO'} ${dismiss}</div>
-          <p class="trail-card-text">${creek ? 'A copa perto da água produz sombra em alguns trechos. Compare a luz filtrada com a luz da clareira.' : museum ? 'Caminhe entre as mesas. De perto, pressione E ou toque outra vez na vitrine. A saída Trilha leva ao jardim.' : 'Use as setas ou toque no chão para andar. Chegue perto e pressione E ou toque de novo no objeto.'}</p>`;
+          <p class="trail-card-text">${creek ? 'A copa perto da água produz sombra em alguns trechos. Compare a luz filtrada com a luz da clareira.' : museum ? `Caminhe entre as mesas. De perto, ${touch?'toque':'pressione E ou clique outra vez'} na vitrine. A saída Trilha leva ao jardim.` : touch ? 'Use o direcional ou toque no chão para andar. Chegue perto e toque no objeto.' : 'Use as setas ou clique no chão para andar. Chegue perto e pressione E ou clique de novo no objeto.'}</p>`;
         return;
       }
       const comparing=s.detail==='compare';
