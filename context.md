@@ -46,6 +46,15 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-02 · Melhoria · "Antes e depois" do Portal: arrastar na imagem (branch `chamada-e-desenho`)
+**Arquivos:** `js/app.js`, `css/style.css`
+
+**Motivo:** pedido do responsável pelo site. Só dava para mover a divisão pela barra de baixo.
+
+**O que foi feito:** clicar ou arrastar em qualquer ponto da imagem move a divisão, e a barra acompanha. O puxador ficou maior. No celular, arrastar para os lados move a divisão, e arrastar para cima ou para baixo continua rolando a página. O teclado segue usando a barra.
+
+**Verificação (local):** arraste com o mouse a partir do puxador e para fora da imagem (para em 100%), soltar, barra depois do arraste, e toque simulado a 375 px. O clique em "Desenhar na folha", no Portal, também foi conferido com o mouse. Sem erros novos no console. Não testado: dedo em aparelho real.
+
 ### 2026-12-02 · Novo · Tela de chamada e "Sua marca na folha" (branch `chamada-e-desenho`)
 **Arquivos:** `js/mark.js` e `css/mark.css` (novos), `js/app.js`, `js/lab.js`, `js/takeaway.js`, `css/style.css`, `index.html`, `sw.js` (v12), `README.md`
 

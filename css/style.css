@@ -150,12 +150,12 @@ figure { margin: 0; }
 .print-plate small a { text-underline-offset: 2px; }
 .print-demo { min-height: clamp(260px, 30vw, 400px); display: flex; flex-direction: column; justify-content: center; padding: clamp(7px,1vw,13px); border: 1px solid #c5cbb0; border-radius: 5px; background: #fbf7e7; }
 .print-comparison { min-width:0; overflow:hidden; background:#eff0d8; border:1px solid #c7cea9; border-radius:5px; }
-.print-wipe { --reveal:54%; position:relative; aspect-ratio:1.81; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse at 55% 50%,#fbf9e7,#e4e8cb); }
-.print-wipe img { position:absolute; inset:6% 5%; width:90%; height:88%; object-fit:contain; }
+.print-wipe { --reveal:54%; position:relative; cursor:ew-resize; touch-action:pan-y; user-select:none; -webkit-user-select:none; aspect-ratio:1.81; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse at 55% 50%,#fbf9e7,#e4e8cb); }
+.print-wipe img { pointer-events:none; position:absolute; inset:6% 5%; width:90%; height:88%; object-fit:contain; }
 .print-wipe .print-revealed { inset:0; width:100%; height:100%; padding:0; clip-path:inset(0 calc(100% - var(--reveal)) 0 0); }
 .print-wipe img:first-child { inset:0; width:100%; height:100%; }
 .print-wipe i { position:absolute; top:0; bottom:0; left:var(--reveal); width:2px; background:#345b40; box-shadow:-1px 0 #fffdf1; pointer-events:none; }
-.print-wipe i::after { content:""; display:block; position:absolute; left:50%; top:50%; width:10px; height:25px; border:1px solid #557354; border-radius:3px; background:#fffbe7; transform:translate(-50%,-50%); }
+.print-wipe i::after { content:""; display:block; position:absolute; left:50%; top:50%; width:18px; height:38px; border:1px solid #557354; border-radius:5px; background:linear-gradient(90deg,transparent 5px,#557354 5px 6px,transparent 6px 10px,#557354 10px 11px,transparent 11px) #fffbe7; transform:translate(-50%,-50%); }
 .print-comparison figcaption { display:flex; justify-content:space-between; gap:5px; padding:5px 8px; border-top:1px solid #d1d4ad; color:#355139; background:#faf7e5; font-size:.77rem; font-weight:700; }
 .print-slider { display:block; margin:8px 0 1px; color:#2c503a; font-size:.84rem; font-weight:700; }
 .print-slide { margin:0; width:100%; height:26px; accent-color:#396b4e; cursor:ew-resize; }

@@ -292,7 +292,7 @@
               </div>
               <figcaption><span>Depois de expor</span><span>Antes de expor</span></figcaption>
             </figure>
-            <label class="print-slider" for="portal-reveal">Deslize para revelar</label>
+            <label class="print-slider" for="portal-reveal">Arraste a divisão na imagem ou use a barra</label>
             <input class="print-slide" id="portal-reveal" type="range" min="0" max="100" value="54" aria-valuetext="54% do resultado visível">
             <p><strong>Simulação didática.</strong> A mariposa conserva mais cor sob a máscara. A região ao redor clareia com a luz.</p>
             <small>${photoCredit(pothos, true)} e simulação</small>
@@ -327,10 +327,31 @@
       panels.forEach(panel => { panel.hidden = panel.dataset.printPanel !== button.dataset.print; });
     }));
     const reveal = root.querySelector('#portal-reveal');
-    reveal.addEventListener('input', () => {
-      root.querySelector('[data-portal-wipe]').style.setProperty('--reveal', `${reveal.value}%`);
+    const wipe = root.querySelector('[data-portal-wipe]');
+    const setReveal = position => {
+      wipe.style.setProperty('--reveal', `${position}%`);
       reveal.setAttribute('aria-valuetext', `${reveal.value}% do resultado visível`);
+    };
+    reveal.addEventListener('input', () => setReveal(reveal.value));
+    // A divisão também se arrasta na própria imagem. A barra continua valendo, e é ela que o teclado usa.
+    let wipePointer = null;
+    const wipeAt = event => {
+      const bounds = wipe.getBoundingClientRect();
+      if (!bounds.width) return;
+      const position = Math.min(100, Math.max(0, 100 * (event.clientX - bounds.left) / bounds.width));
+      reveal.value = String(Math.round(position));
+      setReveal(position);
+    };
+    wipe.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      wipePointer = event.pointerId;
+      wipe.setPointerCapture?.(event.pointerId);
+      wipeAt(event);
     });
+    wipe.addEventListener('pointermove', event => { if (event.pointerId === wipePointer) wipeAt(event); });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      wipe.addEventListener(type, event => { if (event.pointerId === wipePointer) wipePointer = null; });
+    }
     root.querySelector('[data-open-journal]').addEventListener('click', openJournal);
     root.querySelector('[data-visit-path]').addEventListener('click', () => {
       const path = root.querySelector('#roteiro-feira');
