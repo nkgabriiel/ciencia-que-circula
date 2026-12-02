@@ -27,7 +27,8 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 - [ ] Antes da feira: abrir o site uma vez, com internet, em cada aparelho que for usado, para ativar o modo offline.
 - [x] "Novo visitante" não apagava tudo em alguns casos. Causa encontrada e corrigida em 2026-12-02 (ver o log).
 - [ ] **Antes da feira:** ler o QR "Levar no celular" com Android e iPhone reais, no aparelho do estande.
-- [ ] O PDF do caderno mostra só a descoberta mais recente do mural. As outras têm a própria ficha na Galeria.
+- [x] PDF do caderno com todas as descobertas e ensaios (antes, só os mais recentes).
+- [ ] Salvar o PDF do caderno num Android e num iPhone reais.
 - [x] Volta automática ao início (modo estande, `?estande`).
 - [ ] Revisão, por alguém da equipe, do texto de "Educação ambiental" no Observatório.
 - [ ] UI/UX, itens médios: Laboratório longo, ícones de sol repetidos, contraste das estrelas vazias e cadeados em emoji no Desafio.
@@ -41,6 +42,18 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 ---
 
 ## Log
+
+### 2026-12-02 · Melhoria · PDF do caderno com todos os registros
+**Arquivos:** `js/app.js`, `css/style.css`
+
+**Motivo:** o caderno, na tela e no PDF, mostrava só a descoberta e o ensaio mais recentes, e a ideia é a pessoa levar todas as anotações.
+
+**O que foi feito:**
+- Na tela, o caderno continua resumido e avisa, por exemplo, "+ 2 descobertas no mural (entram no PDF)".
+- Na impressão entram todas as descobertas (título, texto, imagem, folha, exposição, ponto do observatório e crédito da foto) e todos os ensaios guardados (até 3). Usa `.journal-extra` e `.journal-paper`, visíveis só em `@media print`.
+- Imagens maiores no papel e fundo branco.
+
+**Verificação:** PDF real gerado pelo Edge sem interface, numa cópia do site com 3 ensaios e 3 descobertas: 2 páginas, tudo presente, nenhum item cortado. Na tela, 6 itens visíveis, também a 375 px e sem transbordar. Com um registro de cada, nenhum extra. HTML digitado no título não é interpretado. Sem erros no console. Não testado em impressora nem no salvamento em PDF de celulares.
 
 ### 2026-12-02 · Novo · "Levar no celular" (QR code do caderno)
 **Arquivos:** `js/qr.js` e `js/takeaway.js` (novos), `index.html`, `css/style.css`, `js/app.js`, `js/lab.js`, `js/rooms.js`, `sw.js`, `README.md`

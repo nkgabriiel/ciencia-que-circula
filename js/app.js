@@ -104,11 +104,14 @@
     return `<a href="${escape(specimen.source)}" target="_blank" rel="noopener">${escape(specimen.author)} · ${escape(specimen.license)}</a>${cropped ? ' · recorte' : ''}`;
   }
 
+  const dataImage = value => typeof value === 'string' && /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value) ? value : '';
+
   function journalData() {
     const observation = store.get('museum-observed', null);
     const plant = specimens.find(item => item.scientific === observation?.scientific);
     const runs = store.get('lab-history-photo', []);
-    const trial = Array.isArray(runs) ? runs.find(run => byId(run?.leaf) && Number.isFinite(run.light) && Number.isFinite(run.duration)) : null;
+    const trials = Array.isArray(runs) ? runs.filter(run => byId(run?.leaf) && Number.isFinite(run.light) && Number.isFinite(run.duration)) : [];
+    const trial = trials[0] || null;
     const discoveries = store.get('gameDiscoveries', []);
     const gameScore = store.get('gameScore', null);
     const challenge = store.get('challenge', null);
@@ -116,12 +119,17 @@
     const challengePhases = Array.isArray(challenge?.best) ? challenge.best.filter(value => value > 0).length : 0;
     const field = store.get('fieldNote', null);
     const submitted = store.get('galleryEntries', []);
-    const publication = Array.isArray(submitted) ? submitted.find(item => typeof item?.note === 'string' && item.note.trim()) : null;
+    const publications = Array.isArray(submitted) ? submitted.filter(item => typeof item?.note === 'string' && item.note.trim()) : [];
+    const publication = publications[0] || null;
     const draft = store.get('draft', null);
-    const plate = publication?.image || draft?.image;
-    const printImage = typeof plate === 'string' && /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(plate) ? plate : '';
+    const printImage = dataImage(publication?.image || draft?.image);
     const done = [Boolean(plant), Boolean(trial), Boolean(publication)];
-    return {observation, plant, trial, discoveries, gameScore, challengeStars, challengePhases, field, publication, printImage, done};
+    return {observation, plant, trial, trials, discoveries, gameScore, challengeStars, challengePhases, field, publication, publications, printImage, done};
+  }
+
+  // Na tela o caderno mostra o registro mais recente de cada tipo. Os anteriores entram só na impressão.
+  function printOnlyEntry(heading, description, photo = '') {
+    return `<article class="journal-entry is-recorded journal-extra"><span class="journal-entry-icon" aria-hidden="true">${icon('check')}</span><div><h3>${heading}</h3>${description}</div>${photo}</article>`;
   }
 
   function journalEntry(heading, description, action, hash, symbol, saved, photo = '') {
@@ -131,25 +139,31 @@
   }
 
   function drawJournal(data) {
-    const {observation, plant, trial, discoveries, gameScore, challengeStars, challengePhases, field, publication, printImage, done} = data;
+    const {observation, plant, trial, trials, discoveries, gameScore, challengeStars, challengePhases, field, publication, publications, printImage, done} = data;
     const count = Array.isArray(discoveries) ? discoveries.length : 0;
     const scoreLine = Number.isInteger(gameScore?.score) && Number.isInteger(gameScore?.total) && count >= 4
       ? `<p>★ ${gameScore.score} de ${gameScore.total} desafios certos de primeira.</p>` : '';
     const note = typeof field?.text === 'string' && field.text.trim();
-    const trialPlant = trial && byId(trial.leaf);
     const masks = {mariposa:'Mariposa', lua:'Lua', ramo:'Ramo'};
     const plantThumb = plant ? `<figure class="journal-thumb"><img src="${escape(plant.cut || plant.photo)}" alt="Folha de ${escape(plant.name)}"><figcaption>${photoCredit(plant, Boolean(plant.cut))}</figcaption></figure>` : '';
-    const printThumb = printImage ? `<figure class="journal-thumb journal-print-image"><img src="${printImage}" alt="Resultado de fitotipia do visitante"><figcaption>Simulação didática</figcaption></figure>` : '';
+    const plateThumb = (image, credit) => image ? `<figure class="journal-thumb journal-print-image"><img src="${image}" alt="Resultado de fitotipia do visitante"><figcaption>Simulação didática${typeof credit === 'string' && credit ? `<span class="journal-paper"> · ${escape(credit)} · recorte e simulação</span>` : ''}</figcaption></figure>` : '';
+    const printThumb = plateThumb(printImage, (publication?.image ? publication : store.get('draft', null))?.credit);
+    const trialText = run => `<p>${escape(byId(run.leaf).name)} · ${escape(masks[run.mask] || 'Máscara selecionada')}</p><p>Luz ${escape(run.light)}% · Tempo ${escape(run.duration)}/100 · valores relativos</p>`;
+    const discoveryText = item => `<p><b>${escape(item.title || 'Minha descoberta')}</b></p><p>${escape(item.note)}</p>`
+      + (item.leaf || item.fieldPoint ? `<p class="journal-paper">${escape([item.leaf, item.exposure, item.fieldPoint && `Ponto no observatório: ${item.fieldPoint}`].filter(Boolean).join(' · '))}</p>` : '');
+    const more = (total, one, many) => total > 1 ? `<p class="journal-more">+ ${total - 1} ${total === 2 ? one : many} (entram no PDF)</p>` : '';
     document.querySelector('#journal-entries').innerHTML = [
       journalEntry('Espécime observado', plant
         ? `<p><b>${escape(plant.name)}</b> · <i>${escape(plant.scientific)}</i></p>${observation.detail ? `<p>${escape(observation.detail)}</p>` : ''}`
         : '<p>Observe a forma ou as nervuras de uma folha e guarde o detalhe.</p>', plant ? 'Voltar ao herbário' : 'Observar no museu', 'museu', 'leaf', plant, plantThumb),
       journalEntry('Ensaio de fitotipia', trial
-        ? `<p>${escape(trialPlant.name)} · ${escape(masks[trial.mask] || 'Máscara selecionada')}</p><p>Luz ${escape(trial.light)}% · Tempo ${escape(trial.duration)}/100 · valores relativos</p>`
+        ? trialText(trial) + more(trials.length, 'ensaio no laboratório', 'ensaios no laboratório')
         : '<p>Compare o efeito de duas intensidades de luz na mesma folha.</p>', trial ? 'Voltar à bancada' : 'Experimentar na bancada', 'laboratorio', 'lab', trial, publication?.image ? '' : printThumb),
+      ...trials.slice(1).map(run => printOnlyEntry('Ensaio de fitotipia', trialText(run))),
       journalEntry('Descoberta no mural', publication
-        ? `<p><b>${escape(publication.title || 'Minha descoberta')}</b></p><p>${escape(publication.note)}</p>`
+        ? discoveryText(publication) + more(publications.length, 'descoberta no mural', 'descobertas no mural')
         : '<p>Conte com suas palavras o que mudou na folha.</p>', publication ? 'Ver no mural' : 'Registrar na galeria', 'galeria', 'gallery', publication, publication?.image ? printThumb : ''),
+      ...publications.slice(1).map(item => printOnlyEntry('Descoberta no mural', discoveryText(item), plateThumb(dataImage(item.image), item.credit))),
       journalEntry('Expedição botânica', count ? `<p>${count} de 5 registros na trilha${count >= 5 ? '. Expedição concluída!' : '.'}</p>${scoreLine}`
         : '<p>Siga a trilha e investigue a luz com Íris.</p>', count ? 'Ver registros na trilha' : 'Jogar expedição', 'expedicao', 'game', count),
       journalEntry('Desafio da fitotipia', challengePhases
