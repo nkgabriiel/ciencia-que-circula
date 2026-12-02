@@ -46,7 +46,7 @@
   const desktop = window.matchMedia('(min-width: 891px)');
   const memory = Object.create(null);
   const storagePrefix = 'ciencia-circula:';
-  const journalKeys = new Set(['museum-observed', 'lab-history-photo', 'fieldNote', 'galleryEntries', 'draft', 'gameDiscoveries', 'gameCompleted', 'gameScore', 'challenge']);
+  const journalKeys = new Set(['museum-observed', 'lab-history-photo', 'fieldNote', 'galleryEntries', 'draft', 'gameDiscoveries', 'gameCompleted', 'gameScore', 'challenge', 'mark']);
   const visitSteps = [
     {key:'museu', icon:'leaf', title:'Observe uma folha', cue:'Escolha um detalhe no herbário e anote o que viu.'},
     {key:'laboratorio', icon:'lab', title:'Teste a luz', cue:'Compare duas exposições mantendo a mesma folha e máscara.'},
@@ -122,8 +122,9 @@
     const publication = publications[0] || null;
     const draft = store.get('draft', null);
     const printImage = dataImage(publication?.image || draft?.image);
+    const markImage = dataImage(store.get('mark', null)?.image);
     const done = [Boolean(plant), Boolean(trial), Boolean(publication)];
-    return {observation, plant, trial, trials, discoveries, challengeStars, challengePhases, field, publication, publications, printImage, done};
+    return {markImage, observation, plant, trial, trials, discoveries, challengeStars, challengePhases, field, publication, publications, printImage, done};
   }
 
   // Na tela o caderno mostra o registro mais recente de cada tipo. Os anteriores entram só na impressão.
@@ -138,7 +139,7 @@
   }
 
   function drawJournal(data) {
-    const {observation, plant, trial, trials, discoveries, challengeStars, challengePhases, field, publication, publications, printImage, done} = data;
+    const {markImage, observation, plant, trial, trials, discoveries, challengeStars, challengePhases, field, publication, publications, printImage, done} = data;
     const count = Array.isArray(discoveries) ? Math.min(4, discoveries.length) : 0;
     const note = typeof field?.text === 'string' && field.text.trim();
     const masks = {mariposa:'Mariposa', lua:'Lua', ramo:'Ramo'};
@@ -157,6 +158,8 @@
         ? trialText(trial) + more(trials.length, 'ensaio no laboratório', 'ensaios no laboratório')
         : '<p>Compare o efeito de duas intensidades de luz na mesma folha.</p>', trial ? 'Voltar à bancada' : 'Experimentar na bancada', 'laboratorio', 'lab', trial, publication?.image ? '' : printThumb),
       ...trials.slice(1).map(run => printOnlyEntry('Ensaio de fitotipia', trialText(run))),
+      journalEntry('Sua marca na folha', markImage ? '<p>O desenho protegeu a folha da luz e virou imagem.</p>'
+        : '<p>Desenhe com o dedo ou escreva, e revele na folha.</p>', markImage ? 'Fazer outra' : 'Desenhar na folha', 'marca', 'sun', markImage, plateThumb(markImage)),
       journalEntry('Descoberta no mural', publication
         ? discoveryText(publication) + more(publications.length, 'descoberta no mural', 'descobertas no mural')
         : '<p>Conte com suas palavras o que mudou na folha.</p>', publication ? 'Ver no mural' : 'Registrar na galeria', 'galeria', 'gallery', publication, publication?.image ? printThumb : ''),
@@ -169,7 +172,9 @@
       journalEntry('Nota ambiental', note ? `<p>${escape(field.text)}</p>` : '<p>Veja onde a sombra muda numa paisagem urbana.</p>', note ? 'Voltar ao observatório' : 'Observar a paisagem', 'observatorio', 'observatory', note),
     ].join('');
     document.querySelector('#journal-progress').textContent = `${done.filter(Boolean).length} de ${visitSteps.length} ações do roteiro`;
-    for (const id of ['#journal-print', '#journal-takeaway']) document.querySelector(id).disabled = !done.some(Boolean) && !note && !count && !challengePhases;
+    const portable = done.some(Boolean) || note || count || challengePhases;
+    document.querySelector('#journal-takeaway').disabled = !portable; // o desenho não cabe no QR code
+    document.querySelector('#journal-print').disabled = !portable && !markImage;
   }
 
   // O botão do caderno dá um pulinho quando entra um registro novo (e não quando algo é apagado).
@@ -179,7 +184,7 @@
     const runs = store.get('lab-history-photo', []);
     const best = store.get('challenge', null)?.best;
     const records = {
-      texts: [store.get('museum-observed', null)?.scientific || '', store.get('fieldNote', null)?.text || ''],
+      texts: [store.get('museum-observed', null)?.scientific || '', store.get('fieldNote', null)?.text || '', store.get('mark', null)?.id || ''],
       counts: [size(runs) ? Number(runs[0]?.id) || 0 : 0, size(store.get('gameDiscoveries', [])), size(store.get('galleryEntries', [])),
         size(best) ? best.reduce((sum, value) => sum + (Number(value) || 0), 0) : 0],
     };
@@ -256,6 +261,7 @@
           <p class="hero-lede">Como a luz revela uma imagem na própria folha? Observe um exemplo real, faça seu ensaio e guarde a descoberta num caderno de campo.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#desafio">${icon('challenge')} Jogar o Desafio</a>
+            <a class="button button-secondary" href="#marca">${icon('sun')} Desenhar na folha</a>
             <a class="button button-secondary" href="#laboratorio">${icon('lab')} Revelar uma imagem</a>
             <a class="button button-secondary" href="#expedicao">${icon('game')} Jogar expedição</a>
           </div>
@@ -352,6 +358,11 @@
   }
 
   function render() {
+    // #marca não é um ambiente: abre o desenho por cima de onde a pessoa está.
+    if (location.hash === '#marca') {
+      history.replaceState(null, '', '#' + (current?.hash || 'portal'));
+      openMark?.();
+    }
     const requested = location.hash.slice(1);
     const room = rooms.find(item => item.hash === requested) || rooms[0];
     if (room === current) return;
@@ -479,6 +490,7 @@
     event.preventDefault();
     stage.focus();
   });
+  const openMark = window.Marca?.setup({...api, notify});
   window.addEventListener('hashchange', render);
   render();
 
@@ -486,6 +498,7 @@
 
   // Modo estande, só com ?estande no endereço: sem uso por 2 minutos, avisa, apaga os registros
   // e volta ao portal. ?estande=30 muda o tempo para 30 segundos (ensaio; mínimo 10).
+  // Sem ninguém usando, o portal dá lugar à tela de chamada.
   const kioskParam = new URLSearchParams(location.search).get('estande');
   if (kioskParam !== null) {
     const idleLimit = Math.max(10, Number(kioskParam) || 120) * 1000;
@@ -497,6 +510,35 @@
     const note = document.createElement('span');
     note.textContent = `Modo estande ligado · reinicia após ${idleLimit / 1000} s sem uso`;
     document.querySelector('.site-footer > div').append(note);
+
+    const attract = document.querySelector('#attract');
+    const attractAfter = Math.min(idleLimit, 45000);
+    const callVisitors = () => {
+      if (document.querySelector('dialog[open]')) return;
+      attract.showModal();
+      keepScreenOn();
+    };
+    attract.querySelector('small').textContent = `Simulação didática · Foto de ${byId('pothos')?.author} · ${byId('pothos')?.license}`;
+    // click (e não pointerdown), pelo mesmo motivo do aviso abaixo.
+    attract.addEventListener('click', event => {
+      const choice = event.target.closest('[data-attract]')?.dataset.attract || 'marca';
+      attract.close();
+      if (choice === 'marca') openMark?.();
+      else if (choice !== 'portal') location.hash = choice;
+    });
+    attract.addEventListener('close', () => { lastUse = Date.now(); });
+
+    // Pede ao aparelho para não apagar a tela. Nem todo navegador atende.
+    let screenLock = null;
+    async function keepScreenOn() {
+      if (document.visibilityState !== 'visible' || (screenLock && !screenLock.released)) return;
+      try {
+        screenLock = await navigator.wakeLock?.request('screen');
+      } catch {
+        // Sem permissão ou com bateria fraca: vale o ajuste de tela do próprio aparelho.
+      }
+    }
+    document.addEventListener('visibilitychange', keepScreenOn);
 
     const keepGoing = () => {
       lastUse = Date.now();
@@ -520,19 +562,24 @@
     warning.addEventListener('close', () => { lastUse = Date.now(); });
 
     setInterval(() => {
+      if (attract.open) return;
       if (warning.open) {
         const left = countdown - Math.floor((Date.now() - warnedAt) / 1000);
         counter.textContent = Math.max(0, left);
         if (left > 0) return;
         warning.close();
         resetVisitor();
+        callVisitors();
+      } else if (Date.now() - lastUse >= attractAfter && !inUse()) {
+        callVisitors();
       } else if (Date.now() - lastUse >= idleLimit) {
-        if (!inUse()) { lastUse = Date.now(); return; }
         warnedAt = Date.now();
         counter.textContent = countdown;
         warning.showModal();
       }
     }, 500);
+    keepScreenOn();
+    if (!inUse()) callVisitors();
   }
 
   // Modo offline: o service worker só funciona em HTTPS ou em localhost.

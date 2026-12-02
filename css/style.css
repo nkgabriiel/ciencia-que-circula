@@ -351,7 +351,7 @@ figure { margin: 0; }
   .journal-thumb { grid-column:2; width:90px; }
 }
 /* Celular: o botão principal ocupa a linha e os outros dois dividem a de baixo. */
-@media (max-width: 480px) { .hero-actions { display:grid; grid-template-columns:1.15fr 1fr; } .hero-actions .button-primary { grid-column:1 / -1; } }
+@media (max-width: 480px) { .hero-actions { display:grid; grid-template-columns:1.15fr 1fr; } .hero-actions :is(.button-primary, [href="#marca"]) { grid-column:1 / -1; } }
 @media print {
   body:has(#journal[open]) > :not(#journal) { display:none !important; }
   #journal[open] { position:static; inset:auto; width:100%; height:auto; margin:0; padding:0; overflow:visible; border:0; border-radius:0; box-shadow:none; animation:none; }

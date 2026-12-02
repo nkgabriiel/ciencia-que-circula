@@ -181,7 +181,8 @@
     return canvas;
   }
 
-  async function reveal(run) {
+  // cover: canvas do tamanho da folha, com um desenho que substitui a máscara (js/mark.js).
+  async function reveal(run, cover) {
     const plant = getPlant(run.leaf);
     const [leaf, mask] = await Promise.all([imageFrom(plant.cut || plant.photo), imageFrom(getMask(run.mask).src)]);
     const canvas = surface();
@@ -194,13 +195,15 @@
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(leaf, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     const dose = 1 - Math.exp(-4.8 * run.light * run.duration / 10000);
+    let covered = 0; // pixels da folha protegidos
 
     if (dose > 0) {
       const pattern = surface();
       const patternCtx = pattern.getContext('2d', { willReadFrequently: true });
       const size = footprint(run);
       patternCtx.imageSmoothingQuality = 'high';
-      patternCtx.drawImage(mask,
+      if (cover) patternCtx.drawImage(cover, 0, 0, canvas.width, canvas.height);
+      else patternCtx.drawImage(mask,
         canvas.width * boardInset + (run.x / 100 - size.width / 2) * drawingWidth,
         canvas.height * boardInset + (run.y / 100 - size.height / 2) * drawingHeight,
         size.width * drawingWidth, size.height * drawingHeight
@@ -210,6 +213,7 @@
       const pixels = original.data;
       const coverage = patternCtx.getImageData(0, 0, canvas.width, canvas.height).data;
       for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] > 127 && coverage[i + 3] > 127) covered++;
         if (pixels[i + 3] === 0 || coverage[i + 3] === 255) continue;
         const exposure = dose * (1 - coverage[i + 3] / 255);
         // Keep the leaf's original alpha and its light/dark texture as pigments fade.
@@ -220,7 +224,7 @@
       }
       ctx.putImageData(original, 0, 0);
     }
-    return { canvas, src: canvas.toDataURL('image/webp', .94) };
+    return { canvas, covered, src: canvas.toDataURL('image/webp', .94) };
   }
 
   function developedResult(run) {
@@ -233,9 +237,9 @@
     return developed.get(run);
   }
 
-  async function exportResult(run) {
+  async function exportResult(run, revealed) {
     const plant = getPlant(run.leaf);
-    const { canvas } = await developedResult(run);
+    const { canvas } = revealed || await developedResult(run);
     const board = surface(520);
     const ctx = board.getContext('2d');
     ctx.fillStyle = '#293c31';
@@ -265,6 +269,13 @@
     size: { width: specimenWidth, height: specimenHeight },
     // Cartão do ensaio com crédito, igual ao que vai para a galeria.
     card: config => exportResult(settings(config)),
+    credit: (leaf, escape) => credit(getPlant(leaf), escape, true),
+    // Impressão com um desenho livre no lugar da máscara.
+    async custom(config, cover) {
+      const run = settings(config);
+      const result = await reveal(run, cover);
+      return { ...result, card: await exportResult(run, result) };
+    },
     print(config) {
       const run = settings(config);
       const key = [run.leaf, run.mask, run.light, run.duration, run.x, run.y].join('|');
@@ -341,6 +352,7 @@
               <div class="lab-options">
                 ${masks.map(mask => `<label class="lab-option lab-option-mask"><input type="radio" name="mask" value="${mask.id}" ${config.mask === mask.id ? 'checked' : ''}><img src="${mask.src}" alt="" draggable="false"><span>${mask.name}</span></label>`).join('')}
               </div>
+              <p class="lab-help"><a href="#marca">Ou desenhe a sua imagem com o dedo</a></p>
             </fieldset>
             <fieldset class="lab-fieldset lab-light">
               <legend>3. Ajuste a exposição</legend>

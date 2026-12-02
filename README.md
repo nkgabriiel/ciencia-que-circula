@@ -26,7 +26,7 @@ O **Caderno de campo** (botão no topo) reúne o que o visitante registrou e pod
 
 - **Sem internet:** abra o site uma vez em cada aparelho com conexão. A partir daí, ele funciona offline.
 - **Novo visitante:** no fim do Caderno de campo, "Começar do zero" apaga tudo o que o site guardou no aparelho (caderno, ensaios, expedição e mural) para a próxima pessoa.
-- **Modo estande (aparelho compartilhado):** abra https://nkgabriiel.github.io/ciencia-que-circula/?estande. Após 2 minutos sem uso, o site avisa por 20 segundos, apaga os registros e volta ao portal. O rodapé mostra "Modo estande ligado". Para ensaiar, `?estande=30` usa 30 segundos. **Não use esse endereço no QR code dos visitantes.**
+- **Modo estande (aparelho compartilhado):** abra https://nkgabriiel.github.io/ciencia-que-circula/?estande. Sem ninguém usando, mostra uma tela de chamada, com uma folha que se revela e o botão "Toque e deixe a sua marca". Após 2 minutos sem uso, o site avisa por 20 segundos, apaga os registros e volta à chamada. Enquanto estiver aberto, ele pede ao aparelho para não apagar a tela, mas confira também o ajuste de tela do próprio aparelho. O rodapé mostra "Modo estande ligado". Para ensaiar, `?estande=30` usa 30 segundos. **Não use esse endereço no QR code dos visitantes.**
 - **Levar no celular:** no Caderno de campo (tablet ou computador), o botão mostra um QR code com as anotações. O celular abre o link, confirma e guarda o caderno, e dali pode salvar em PDF. Não pede e-mail nem usa servidor próprio. O celular precisa de internet. Textos muito longos deixam o código mais denso, e o site avisa se algo não coube.
 - **Plano B:** com o notebook, rode `py -m http.server 8765` nesta pasta e abra `http://localhost:8765`.
 
@@ -72,6 +72,7 @@ ciencia-que-circula/
 | `index.html` | Estrutura da página, barra de navegação e caderno |
 | `js/app.js` e `css/style.css` | Abertura, roteiro da feira, navegação, caderno, "Novo visitante" e estilo geral |
 | `js/lab.js` e `css/lab.css` | Bancada, animação, simulação de fitotipia e exportação dos ensaios |
+| `js/mark.js` e `css/mark.css` | "Sua marca na folha": o visitante desenha ou escreve, e o desenho vira a máscara. Abre em qualquer ambiente pelo endereço `#marca`. O CSS também tem a tela de chamada |
 | `js/challenge.js` e `css/challenge.css` | Desafio da fitotipia: fases, comparação das imagens, estrelas e dicas |
 | `js/game.js` e `css/game.css` | Interface da expedição, sprites, controles e caderno |
 | `rules/expedition.lua` | Terreno, colisões, caminho, missões e diálogos |

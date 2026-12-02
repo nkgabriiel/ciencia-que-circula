@@ -38,12 +38,25 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 - [ ] Revisão dos textos das fases do Desafio por alguém da equipe (`PHASES` em `js/challenge.js`).
 - [ ] Revisão científica dos textos novos dos jogos (fósseis, astronomia e atividade do Observatório) por alguém da equipe.
 - [ ] Testar os três jogos num celular e num tablet reais: direcional, diagonal e fluidez.
+- [ ] Testar "Sua marca na folha" e a tela de chamada no aparelho do estande: traço com o dedo, teclado na tela e se a tela fica acesa.
 - [ ] Depois da feira: dividir `js/rooms.js` (museu, observatório, galeria), separar as imagens em subpastas e migrar para ES modules nativos.
 - [ ] Ideia: mural coletivo da feira, com as descobertas de vários visitantes no mesmo aparelho, separando o caderno de cada um por um identificador de visitante.
 
 ---
 
 ## Log
+
+### 2026-12-02 · Novo · Tela de chamada e "Sua marca na folha" (branch `chamada-e-desenho`)
+**Arquivos:** `js/mark.js` e `css/mark.css` (novos), `js/app.js`, `js/lab.js`, `js/takeaway.js`, `css/style.css`, `index.html`, `sw.js` (v12), `README.md`
+
+**Motivo:** prender a atenção de quem passa pelo estande e dar ao visitante algo só dele.
+
+1. **Tela de chamada (só com `?estande`).** Aparece ao abrir o site, após cada troca de visitante e com o portal parado por 45 s. Mostra a folha se revelando, em repetição, e três saídas: deixar a marca, jogar o Desafio ou ver o site. Tocar fora dos botões também abre o desenho. Pede ao navegador para manter a tela acesa, quando ele permite.
+2. **"Sua marca na folha".** Janela que abre pelo endereço `#marca`, a partir do Portal, do Laboratório, do Caderno e da chamada. A pessoa desenha com o dedo ou escreve até 12 letras, escolhe a folha e expõe à luz. O motor é o mesmo do Laboratório (`Fitotipia.custom`), com o desenho no lugar da máscara. O texto tem um lugar próprio em cada folha (`TEXT_SPOT`), medido para não cair nos furos nem fora da borda.
+3. **Registro.** A última imagem entra no Caderno e no PDF, e pode ser baixada. Não vai no QR code (não cabe), e a tela do QR avisa.
+4. **Privacidade.** Tudo fica no aparelho. Fechar a janela limpa o desenho, e "Novo visitante" apaga a imagem. Uma revelação em andamento não é gravada se a janela fechar.
+
+**Verificação (local):** traço com o mouse, texto nas três folhas, desenho fora da folha (avisa), desfazer, limpar, fechar no meio da revelação (nada gravado). Ciclo do modo estande com `?estande=12`: chamada, desenho, aviso, reinício com tudo apagado e chamada de novo. Portal parado volta à chamada, e sem `?estande` ela não aparece. Caderno, aviso do QR, Laboratório, Desafio, Museu e Expedição com a janela aberta por cima. Telas de 360×640, 375×812, 768×1024, 812×375 e 1280×800. Com o servidor desligado, a chamada e o desenho funcionam. Sem erros no console. A 812×375, a chamada rola 6 px. **Não testado:** dedo e teclado em aparelho real, se a tela fica mesmo acesa, o ritmo das animações ao vivo, o PDF impresso com a imagem e o botão "Baixar imagem".
 
 ### 2026-12-02 · Correção · Jogos sem "Aperte E" nas telas de toque
 **Arquivos:** `rules/expedition.lua`, `js/game.js`, `css/game.css`

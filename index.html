@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/rooms.css">
   <link rel="stylesheet" href="css/challenge.css">
   <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/mark.css">
   <script defer src="js/botany.js"></script>
   <script defer src="js/lab.js"></script>
   <script defer src="vendor/fengari-web.js"></script>
@@ -22,6 +23,7 @@
   <script defer src="js/challenge.js"></script>
   <script defer src="js/qr.js"></script>
   <script defer src="js/takeaway.js"></script>
+  <script defer src="js/mark.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -99,6 +101,23 @@
     <div class="arrival-actions">
       <button type="button" class="button button-primary" data-accept autofocus>Guardar neste aparelho</button>
       <button type="button" class="button button-secondary" data-close>Agora não</button>
+    </div>
+  </dialog>
+  <dialog id="attract" class="attract" aria-labelledby="attract-title">
+    <div class="attract-inner">
+      <p class="eyebrow">Ciência que Circula</p>
+      <h2 id="attract-title">Dá para imprimir numa folha sem usar tinta?</h2>
+      <div class="attract-leaf" aria-hidden="true">
+        <img src="assets/leaf-pothos-cut.webp" alt="" width="1004" height="643" loading="lazy">
+        <img class="attract-after" src="assets/fitotipia-example.webp" alt="" width="1004" height="643" loading="lazy">
+        <i></i>
+      </div>
+      <div class="attract-actions">
+        <button type="button" class="button button-primary" data-attract="marca" autofocus>Toque e deixe a sua marca</button>
+        <button type="button" class="button button-secondary" data-attract="desafio">Jogar o Desafio</button>
+        <button type="button" class="button button-secondary" data-attract="portal">Ver o site</button>
+      </div>
+      <small>Simulação didática</small>
     </div>
   </dialog>
   <dialog id="kiosk" class="kiosk" aria-labelledby="kiosk-title" aria-describedby="kiosk-text">

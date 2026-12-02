@@ -1,0 +1,100 @@
+/* "Sua marca na folha" (js/mark.js) e tela de chamada do modo estande (js/app.js). */
+
+.mark {
+  /* A altura da folha cede primeiro, para os botões caberem sem rolar. */
+  --mark-width: min(820px, calc(100vw - 20px), calc((100dvh - 330px) * 720 / 464 + 44px));
+  width: max(min(340px, calc(100vw - 20px)), var(--mark-width));
+  max-width: none;
+  max-height: calc(100dvh - 12px);
+  padding: 16px clamp(12px, 2.4vw, 22px) 18px;
+  border: 1px solid #9faf83;
+  border-radius: 12px;
+  background: #fffbec;
+  color: #173b29;
+  box-shadow: 0 18px 60px #14301f66;
+  overscroll-behavior: contain;
+}
+.mark::backdrop { background: #182c22d9; }
+.mark-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.mark-heading h2 { margin: 2px 0 0; font: 700 clamp(1.5rem, 4.6vw, 2.1rem)/1.05 var(--display); letter-spacing: -.045em; }
+.mark-heading h2:focus { outline: none; }
+.mark-heading .eyebrow { margin: 0; }
+.mark-lede { min-height: 2.8em; margin: 6px 0 9px; color: #42594a; font-size: .94rem; line-height: 1.4; }
+
+.mark-stage { position: relative; aspect-ratio: 720 / 464; overflow: hidden; border: 1px solid #374d40; border-radius: 9px; background: #293c31; }
+.mark-stage > img, .mark-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mark-canvas { touch-action: none; cursor: crosshair; opacity: .86; user-select: none; -webkit-user-select: none; }
+.mark-stage > img { pointer-events: none; }
+.mark-stage.is-revealed .mark-canvas { display: none; }
+.mark-beam { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 0%, #fff6c8f5 0%, #ffe990a8 42%, transparent 82%); }
+
+.mark-tools { margin-top: 10px; }
+.mark-leaves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mark-leaves button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px 6px; border: 1px solid #c6d0b4; border-radius: 7px; background: #f6f5e4; color: #2b4a39; font: 650 .8rem/1.15 var(--sans); text-align: left; cursor: pointer; }
+.mark-leaves button[aria-pressed="true"] { border-color: var(--accent); background: #e0edda; box-shadow: inset 0 0 0 1px var(--accent); }
+.mark-leaves img { width: 34px; height: 28px; object-fit: contain; }
+.mark-text { display: flex; align-items: center; gap: 9px; margin-top: 8px; font-size: .9rem; font-weight: 650; }
+.mark-text input { flex: 1; min-width: 0; min-height: 44px; padding: 6px 11px; border: 1px solid #9aa990; border-radius: 7px; background: #fff; color: inherit; font-size: 1rem; }
+.mark-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.mark-actions .button { flex: 1 1 auto; }
+.mark-actions .button-primary { flex-grow: 2; }
+.mark-credit { margin: 9px 0 0; color: #586451; font-size: .75rem; line-height: 1.35; }
+
+/* Tela de chamada */
+.attract { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: clamp(14px, 3vh, 36px) 20px; border: 0; color: #f7f3e0; background: radial-gradient(ellipse at 50% 34%, #3b5c49, #14281d 78%); text-align: center; cursor: pointer; overflow: auto; }
+.attract::backdrop { background: #14281d; }
+.attract-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2.2vh, 22px); min-height: 100%; }
+.attract .eyebrow { margin: 0; color: #cfdcae; }
+.attract h2 { max-width: 19ch; margin: 0; font: 700 clamp(1.8rem, min(6.4vw, 7.6vh), 4.4rem)/1.02 var(--display); letter-spacing: -.05em; text-wrap: balance; }
+.attract-leaf { position: relative; width: min(760px, 90vw, calc((100dvh - 340px) * 1004 / 643)); min-width: 200px; aspect-ratio: 1004 / 643; overflow: hidden; }
+.attract-leaf img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.attract-leaf i { position: absolute; top: -10%; bottom: -10%; left: 0; width: 24%; opacity: 0; background: linear-gradient(90deg, transparent, #fff3b8c9, transparent); -webkit-mask-image: linear-gradient(transparent, #000 22% 78%, transparent); mask-image: linear-gradient(transparent, #000 22% 78%, transparent); }
+.attract-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.attract-actions .button { min-height: 54px; padding-inline: 24px; font-size: 1.08rem; }
+.attract-actions .button-primary { color: #2c2409; border-color: #f3c95f; background: #f3c95f; }
+.attract-actions .button-primary:hover { background: #ffdb7d; }
+.attract-actions .button-secondary { color: #f7f3e0; border-color: #a9bd9c; background: transparent; }
+.attract-actions .button-secondary:hover { background: #ffffff1c; }
+.attract small { color: #c1ceb2; font-size: .76rem; }
+.attract small a { color: inherit; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark-stage.is-exposing .mark-beam { animation: mark-beam 1.3s ease-in-out both; }
+  .mark-stage.is-revealed .mark-print { animation: mark-develop 1.7s ease-in-out both; }
+  .attract-after { animation: attract-after 9s linear infinite; }
+  .attract-leaf i { animation: attract-light 9s linear infinite; }
+  .attract-actions .button-primary { animation: attract-call 1.8s ease-in-out infinite; }
+}
+@keyframes mark-beam { 0% { opacity: 0; } 40%, 80% { opacity: 1; } 100% { opacity: .25; } }
+@keyframes mark-develop { from { opacity: 0; } to { opacity: 1; } }
+/* A impressão aparece por onde a luz já passou, fica à vista e volta à folha original. */
+@keyframes attract-after {
+  0%, 14% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  46%, 88% { clip-path: inset(0); opacity: 1; }
+  96%, 100% { clip-path: inset(0); opacity: 0; }
+}
+@keyframes attract-light {
+  0%, 11% { transform: translateX(-100%); opacity: 0; }
+  14% { transform: translateX(-50%); opacity: 1; }
+  46% { transform: translateX(367%); opacity: 1; }
+  49%, 100% { transform: translateX(400%); opacity: 0; }
+}
+@keyframes attract-call { 50% { box-shadow: 0 0 0 9px #f3c95f3d; } }
+
+@media (max-width: 480px) {
+  .mark-lede { font-size: .87rem; }
+  .mark-leaves button { flex-direction: column; gap: 1px; font-size: .7rem; text-align: center; }
+  .mark-leaves img { width: 30px; height: 22px; }
+  .mark-actions .button { padding-inline: 9px; font-size: .86rem; }
+  .mark-actions .button-primary { flex-basis: 100%; order: -1; }
+  .attract-actions .button { flex: 1 1 100%; }
+}
+/* Tela baixa e larga (celular deitado): folha de um lado, controles do outro. */
+@media (max-height: 520px) and (min-width: 600px) {
+  .mark[open] { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 14px; width: min(860px, calc(100vw - 20px)); padding-block: 10px; }
+  .mark-stage { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
+  .mark-heading, .mark-lede, .mark-tools { grid-column: 2; }
+  .mark-lede { font-size: .82rem; margin-block: 3px; }
+  .mark-tools { margin-top: 4px; }
+  .attract-leaf { width: min(60vw, calc((100dvh - 210px) * 1004 / 643)); }
+}

@@ -101,7 +101,7 @@
         const pack = collect();
         outbox.querySelector('.takeaway-code').innerHTML = pack ? window.QR.svg(pack.url, MAX_VERSION) : '<p>Este caderno ficou grande demais para um QR code. Use “Imprimir ou salvar PDF”.</p>';
         outbox.querySelector('.takeaway-warning').textContent = !pack ? ''
-          : [pack.left ? `${pack.left === 1 ? 'A descoberta mais antiga não coube' : `As ${pack.left} descobertas mais antigas não couberam`} no código.` : '', pack.cut ? 'Os textos foram encurtados para caber.' : ''].filter(Boolean).join(' ');
+          : [pack.left ? `${pack.left === 1 ? 'A descoberta mais antiga não coube' : `As ${pack.left} descobertas mais antigas não couberam`} no código.` : '', pack.cut ? 'Os textos foram encurtados para caber.' : '', store.get('mark', null) ? 'O desenho da sua marca na folha não vai no código. Fotografe a tela.' : ''].filter(Boolean).join(' ');
         outbox.showModal();
       });
       outbox.querySelector('[data-close]').addEventListener('click', () => outbox.close());
