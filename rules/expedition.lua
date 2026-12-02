@@ -110,6 +110,7 @@ local procedures = {
 }
 local layer_actions = {"Colocar folha", "Colocar máscara", "Fechar com vidro", "Pegar prensa"}
 
+local pushes = 0 -- empurrões seguidos contra o guia
 local state, path, trail, guidance, story, story_playing, arrival, story_pose, story_light
 local museum_stops = {
   concept="A folha é a superfície da imagem. Repare no que a máscara protege.",
@@ -135,6 +136,13 @@ local function inside(x,y)
 end
 local function doorway(x,y)
   return world=="trail" and x==door[1] and y==door[2]
+end
+-- Só se entra ou sai da cabana pela porta: as laterais são parede.
+local function wall_between(ax,ay,bx,by)
+  return inside(ax,ay)~=inside(bx,by) and not doorway(ax,ay) and not doorway(bx,by)
+end
+local function guide_at(x,y)
+  return guide~=nil and guide.x==x and guide.y==y
 end
 local function standable(x,y)
   if x<0 or x>=W or y<0 or y>=H then return false end
@@ -257,7 +265,7 @@ local function near(object,x,y)
   local distance=math.abs(x-object.x)+math.abs(y-object.y)
   return distance==1 or distance==0 and object.kind=="guide"
 end
-local function find_path(object,x,y,origin,allow_visitor)
+local function find_path(object,x,y,origin,allow_visitor,pass_guide)
   local function goal(px,py)
     if object then return near(object,px,py) end
     return x==px and y==py
@@ -278,8 +286,9 @@ local function find_path(object,x,y,origin,allow_visitor)
     for _, d in ipairs(directions) do
       local nx,ny=node.x+d[1],node.y+d[2]
       local key=tile(nx,ny)
-      local allowed=not origin or not inside(nx,ny) and not doorway(nx,ny) and
-        (allow_visitor or nx~=state.x or ny~=state.y)
+      local allowed=not wall_between(node.x,node.y,nx,ny) and
+        (origin and not inside(nx,ny) and not doorway(nx,ny) and (allow_visitor or nx~=state.x or ny~=state.y) or
+        not origin and (pass_guide or not guide_at(nx,ny)))
       if allowed and standable(nx,ny) and not visited[key] then
         visited[key]=true
         queue[#queue+1]={x=nx,y=ny,dir=d[3],parent=node}
@@ -297,6 +306,19 @@ local function move_guide(step)
   guide.x,guide.y,guide.face=step.x,step.y,step.dir
   on_tile[tile(guide.x,guide.y)]=guide
 end
+-- O guia abre passagem: vai para um lado livre ou troca de lugar com quem visita.
+local function yield_guide()
+  for _, d in ipairs(directions) do
+    local x,y=guide.x+d[1],guide.y+d[2]
+    if not inside(x,y) and not doorway(x,y) and standable(x,y) and not (x==state.x and y==state.y) then
+      move_guide({x=x,y=y,dir=d[3]})
+      return true
+    end
+  end
+  if doorway(state.x,state.y) or inside(state.x,state.y) or on_tile[tile(state.x,state.y)] then return false end
+  move_guide({x=state.x,y=state.y,dir=guide.face})
+  return true
+end
 local function at_checkpoint(target)
   local prompts={guava="Coleta · Pegue uma folha da goiabeira.",door="Cabana · Entre para montar a prensa.",
     shade="Sombra · Faça a primeira exposição.",sun="Clareira · Exponha a prensa ao sol.",viewer="Mesa de luz · Compare os ensaios."}
@@ -304,8 +326,8 @@ local function at_checkpoint(target)
 end
 local function plan_escort(target)
   local journey
-  if target.kind=="door" then journey=find_path(nil,7,7)
-  else journey=find_path(target) end
+  if target.kind=="door" then journey=find_path(nil,7,7,nil,nil,true)
+  else journey=find_path(target,nil,nil,nil,nil,true) end
   if not journey then return end
   guide_goal=target.id
   if #journey==0 then
@@ -314,7 +336,7 @@ local function plan_escort(target)
     return
   end
   local first=journey[1]
-  local approach=find_path(nil,first.x,first.y,guide,true)
+  local approach=find_path(nil,first.x,first.y,guide) or find_path(nil,first.x,first.y,guide,true)
   if approach then escort={approach=approach,journey=journey,target=target} end
 end
 local function walk_escort()
@@ -403,7 +425,7 @@ local function walk_to(object,x,y,activate)
     state.face=facing(object) or state.face
     return use(object)
   end
-  local steps=find_path(object,x,y)
+  local steps=find_path(object,x,y) or find_path(object,x,y,nil,nil,true)
   if not steps then return say("Procure uma passagem livre.") end
   path,trail,arrival=steps,marks(steps),activate and destination or nil
 end
@@ -419,7 +441,15 @@ local function step(dir)
   if detail~="" then say(task()) end
   state.face=dir
   local x,y=state.x+d[1],state.y+d[2]
-  if standable(x,y) then set_position(x,y,dir) end
+  if not standable(x,y) or wall_between(state.x,state.y,x,y) then pushes=0; return end
+  if guide_at(x,y) then
+    -- Sólido, mas nunca prende ninguém: insistindo, o guia dá licença.
+    pushes=pushes+1
+    if pushes<6 or not yield_guide() then return end
+    say(guide.label.." abriu passagem.")
+  end
+  pushes=0
+  set_position(x,y,dir)
 end
 local function tick()
   if escort and detail=="" then walk_escort(); return end
@@ -428,6 +458,7 @@ local function tick()
   if #path==0 then return end
   local next_step=table.remove(path,1)
   if detail~="" then say(task()) end
+  if guide_at(next_step.x,next_step.y) and not yield_guide() then reset_route(); return end
   set_position(next_step.x,next_step.y,next_step.dir)
   trail=marks(path)
   if #path==0 then
@@ -480,7 +511,8 @@ local function init(x,y,face,stage,sample,count,held,shade,chosen_light)
     if not already then state.held=held end
   end
   x,y=math.floor(tonumber(x) or 4),math.floor(tonumber(y) or 10)
-  if standable(x,y) then state.x,state.y=x,y end
+  if standable(x,y) and not guide_at(x,y) then state.x,state.y=x,y end
+  pushes=0
   reset_route()
   say(task())
 end
@@ -489,7 +521,7 @@ local function start_indoor(name,x,y,face,seen)
   guidance, story, story_playing, story_pose = false,0,false,0
   state={x=11,y=11,face="up",stage=0,sample="",layers=0,held="",shade=false,seen={},tour_ready=false}
   local px,py=tonumber(x),tonumber(y)
-  if px and py and standable(px,py) then state.x,state.y=px,py end
+  if px and py and standable(px,py) and not guide_at(px,py) then state.x,state.y=px,py end
   if by_dir[face] then state.face=face end
   for id in (seen or ""):gmatch("[%a]+") do
     if by_id[id] and by_id[id].kind=="case" and not state.seen[id] then

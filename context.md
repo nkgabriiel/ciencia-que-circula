@@ -43,6 +43,17 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-02 · Correção · Expedição: paredes, colisão dos guias e sinais (branch `juncao-lider`)
+**Arquivos:** `rules/expedition.lua`, `css/game.css`
+
+**Motivo:** testes do responsável pelo site.
+
+1. **Paredes da cabana.** As laterais existiam só no desenho: andar até o canto levava para fora, e de fora dava para entrar. `wall_between()` só permite passar pela porta, a pé e nos caminhos calculados.
+2. **Íris e Delton sólidos.** Antes eram atravessados. Agora bloqueiam, e os caminhos os contornam. Para ninguém ficar preso (por exemplo, com o guia na ponte), após 6 empurrões seguidos o guia abre passagem (`yield_guide()`). Os guias também contornam quem visita.
+3. **Sinais de interação.** Brilho pulsando no chão em tudo que é utilizável; mais forte e com seta no próximo objetivo; anel fixo e tecla E (ponto, no toque) no que está ao alcance. Na Galeria, o brilho contorna as molduras. O que já foi visto fica apagado. Com movimento reduzido, ficam parados.
+
+**Verificação (local):** nas 176 casas alcançáveis, nenhuma passagem entre dentro e fora que não seja pela porta. Passeio de Íris até 4/4, a partir de dois pontos, e de Delton até as 8 vitrines. 9.600 jogadas ao acaso sem sobreposição e sem ninguém preso. Expedição jogada pela tela até 4/4, com as paredes testadas pelo teclado. Computador e 375 px conferidos por quadros congelados. Ritmo da animação não visto ao vivo.
+
 ### 2026-12-02 · Novo · Junção com o trabalho da líder (branch `juncao-lider`, não publicada)
 **Origem:** zip enviado pela líder do grupo, que partiu da versão `ba6d689`. O conteúdo dela, sem alterações, está na branch `lider-zip`.
 
