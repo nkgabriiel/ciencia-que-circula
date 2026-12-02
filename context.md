@@ -54,6 +54,8 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 **Teste do responsável, antes de publicar:** a câmera de um celular leu o QR do desenho gerado no PC e abriu o site publicado (modelo do aparelho não informado). A chegada do desenho e o salvamento da imagem em aparelho real serão testados com a versão no ar.
 
+**Verificação (no endereço publicado):** `sw.js` na v12; os 10 arquivos alterados idênticos aos do repositório; link de desenho aberto a 375 px mostra "Sua marca chegou!" com a folha refeita; nenhum erro no console. **Não testado:** aparelhos reais.
+
 ### 2026-12-02 · Novo · QR code do desenho: a pessoa salva a imagem no próprio celular (branch `chamada-e-desenho`)
 **Arquivos:** `js/mark.js`, `js/app.js`, `js/takeaway.js`, `README.md`
 
