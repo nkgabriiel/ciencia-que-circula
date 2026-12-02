@@ -432,7 +432,8 @@
       stage.querySelector('#challenge-final-title').focus({ preventScroll: true });
     }
 
-    root.addEventListener('click', event => {
+    // #room é compartilhado por todos os ambientes: este ouvinte precisa sair junto com o jogo.
+    function onClick(event) {
       const button = event.target.closest('button');
       if (!button || !root.contains(button) || busy) return;
       if (button.dataset.phase !== undefined) return goTo(Number(button.dataset.phase));
@@ -448,10 +449,15 @@
         return goTo(phaseIndex + 1);
       }
       if (button.hasAttribute('data-restart')) return goTo(0);
-    });
+    }
+    root.addEventListener('click', onClick);
 
     config = phaseConfig(PHASES[phaseIndex]);
     drawPhase();
-    return () => { active = false; clearTimeout(exposeTimer); };
+    return () => {
+      active = false;
+      clearTimeout(exposeTimer);
+      root.removeEventListener('click', onClick);
+    };
   };
 })();

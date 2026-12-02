@@ -214,7 +214,8 @@
           <h1 id="portal-title">Ciência que<br><em>Circula<span>.</span></em></h1>
           <p class="hero-lede">Como a luz revela uma imagem na própria folha? Observe um exemplo real, faça seu ensaio e guarde a descoberta num caderno de campo.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#laboratorio">${icon('lab')} Revelar uma imagem</a>
+            <a class="button button-primary" href="#desafio">${icon('challenge')} Jogar o Desafio</a>
+            <a class="button button-secondary" href="#laboratorio">${icon('lab')} Revelar uma imagem</a>
             <a class="button button-secondary" href="#expedicao">${icon('game')} Jogar expedição</a>
           </div>
           <button type="button" class="hero-museum" data-visit-path>Seguir o roteiro da feira</button>
@@ -292,6 +293,23 @@
     updateJourney();
   }
 
+  // Convite ao fim de cada ambiente, na ordem do menu. O último leva ao caderno.
+  function nextStop(room) {
+    const next = rooms[rooms.indexOf(room) + 1];
+    const block = document.createElement('nav');
+    block.className = 'next-stop';
+    block.setAttribute('aria-label', 'Próxima parada');
+    block.innerHTML = next
+      ? `<span class="next-stop-icon" aria-hidden="true">${icon(next.id)}</span>
+        <div><p class="eyebrow">Próxima parada</p><p class="next-stop-title">${next.title}</p><p>${next.text}</p></div>
+        <div class="next-stop-actions"><a class="button button-secondary" href="#${next.hash}">${next.action} ${icon('arrow')}</a><a class="next-stop-home" href="#portal">Ver todos os ambientes</a></div>`
+      : `<span class="next-stop-icon" aria-hidden="true">${icon('book')}</span>
+        <div><p class="eyebrow">Fim do percurso</p><p class="next-stop-title">Veja o que você registrou</p><p>O caderno de campo reúne suas observações, ensaios e estrelas.</p></div>
+        <div class="next-stop-actions"><button type="button" class="button button-secondary" data-next-journal>${icon('book')} Abrir meu caderno</button><a class="next-stop-home" href="#portal">Ver todos os ambientes</a></div>`;
+    block.querySelector('[data-next-journal]')?.addEventListener('click', openJournal);
+    return block;
+  }
+
   function render() {
     const requested = location.hash.slice(1);
     const room = rooms.find(item => item.hash === requested) || rooms[0];
@@ -319,6 +337,7 @@
     else if (window.Rooms?.[room.id]) {
       const result = window.Rooms[room.id](root, api);
       if (typeof result === 'function') cleanup = result;
+      root.append(nextStop(room));
     } else {
       root.innerHTML = '<p role="status">Este ambiente está indisponível. <a href="#portal">Voltar ao portal</a></p>';
     }
@@ -361,9 +380,10 @@
     cleanup = null;
     current = null;
     try {
-      for (let index = localStorage.length - 1; index >= 0; index--) {
-        const key = localStorage.key(index);
-        if (key?.startsWith(storagePrefix)) localStorage.removeItem(key);
+      // Lista as chaves antes de apagar: remover durante a varredura por índice faz o
+      // navegador reordenar a lista e pular algumas.
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith(storagePrefix)) localStorage.removeItem(key);
       }
     } catch {
       // Sem acesso ao localStorage: limpar a memória já basta.

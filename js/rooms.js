@@ -69,7 +69,7 @@
         ${stations.map((item) => `<button type="button" class="research-station" data-station="${item.id}" aria-pressed="${item === station}">${api.icon(item.icon)}<span>${item.label}</span></button>`).join('')}
       </nav>
       <section class="research-paper museum-station" id="museum-station" aria-labelledby="station-title"></section>
-      <div class="research-route"><p class="research-progress" aria-live="polite"></p><a class="button button-secondary" href="#laboratorio">${api.icon('lab')} Experimentar no laboratório</a></div>
+      <div class="research-route"><p class="research-progress" aria-live="polite"></p></div>
     </div>`;
     const panel = root.querySelector('#museum-station');
 

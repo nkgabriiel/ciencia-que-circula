@@ -25,7 +25,9 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 - [x] Deploy no GitHub Pages: https://nkgabriiel.github.io/ciencia-que-circula/
 - [ ] QR code para o estande apontando para o endereço publicado.
 - [ ] Antes da feira: abrir o site uma vez, com internet, em cada aparelho que for usado, para ativar o modo offline.
-- [ ] Observar: no primeiro teste do "novo visitante", a chave `expedition-v2` reapareceu depois da limpeza. Não se repetiu em 4 tentativas (ver o log de 2026-12-01). Se acontecer na feira, anotar o caminho exato.
+- [x] "Novo visitante" não apagava tudo em alguns casos. Causa encontrada e corrigida em 2026-12-02 (ver o log).
+- [ ] UI/UX, itens médios: volta automática ao início após inatividade, Laboratório longo, ícones de sol repetidos, contraste das estrelas vazias e cadeados em emoji no Desafio.
+- [ ] Animações para dar mais vida ao site (depois dos ajustes de UI/UX).
 - [ ] Expedição mais desafiadora, itens baratos se houver tempo: sorteio de perguntas a partir de um banco maior (precisa de revisão da equipe) e prensa com ordem correta das camadas.
 - [ ] Revisão dos textos das fases do Desafio por alguém da equipe (`PHASES` em `js/challenge.js`).
 - [ ] Depois da feira: dividir `js/rooms.js` (museu, observatório, galeria), separar as imagens em subpastas e migrar para ES modules nativos.
@@ -34,6 +36,40 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 ---
 
 ## Log
+
+### 2026-12-02 · Correção · "Novo visitante" não apagava tudo
+**Arquivos:** `js/app.js`, `js/challenge.js`
+
+Eram dois defeitos separados. Nos dois, dados de um visitante podiam aparecer para o próximo.
+
+**1. Chaves puladas na limpeza.** É a causa do item "em aberto" de 2026-12-01.
+- **Problema:** `resetVisitor()` apagava chaves enquanto percorria `localStorage.key(index)`. Ao remover, o navegador reordena a lista, e algumas chaves eram puladas.
+- **Como foi confirmado:** o cenário exato do primeiro teste reproduziu a falha (sobrou `expedition-v2`). Em 600 combinações aleatórias de chaves, o laço antigo falhou em 59, e listar as chaves antes de apagar falhou em 0.
+- **Por que passou antes:** as 4 repetições de 2026-12-01 usaram poucas chaves.
+- **Correção:** `for (const key of Object.keys(localStorage))`.
+
+**2. Ouvinte de clique do Desafio não era removido.**
+- **Problema:** o Desafio registrava o clique em `#room`, compartilhado por todos os ambientes, e não o removia ao sair. O código antigo continuava ativo, com as estrelas antigas na memória.
+- **Como foi confirmado:** com progresso salvo no Desafio, usar "Novo visitante" e clicar em "Expor" no Museu (que também usa `data-phase`) regravava as estrelas do visitante anterior.
+- **Correção:** a função `onClick` é removida na limpeza do ambiente.
+
+**Verificação:** 60 limpezas pela interface com combinações aleatórias: 0 falhas e chaves de outros sites intactas em 60 de 60. As estrelas antigas não voltam. Entrando e saindo do Desafio três vezes, um clique avança uma fase só.
+
+### 2026-12-02 · Melhoria · UI/UX: Desafio, portal e "Próxima parada"
+**Arquivos:** `css/challenge.css`, `css/style.css`, `js/app.js`, `js/rooms.js`
+
+**Motivo:** revisão de UI/UX feita antes das animações.
+
+**O que foi feito:**
+- **Desafio:** em telas de 1000 px ou mais, os controles ficam ao lado da folha e a trilha de fases é mais baixa. Com `scroll-margin-top`, o tabuleiro não para mais atrás do cabeçalho fixo.
+- **Portal:** "Jogar o Desafio" é o botão principal. Laboratório e Expedição viram secundários. Em até 480 px, o principal ocupa a linha e os outros dividem a de baixo.
+- **"Próxima parada":** bloco no fim de cada ambiente, criado por `nextStop()` em `js/app.js`, na ordem de `rooms`. Na Galeria, o último, ele abre o caderno. O botão "Experimentar no laboratório" do Museu saiu, porque ficou repetido.
+
+**Verificação (local):**
+- 1366×768: do topo do tabuleiro ao fim de "Expor à luz" são 500 px na fase 5 (antes eram 805 px só do alvo até o botão). As 5 fases cabem numa tela, também em 1024×768 e 768×1024.
+- Na entrada, com a página no topo, o botão da fase 5 termina em 816 px. Ele só aparece inteiro depois de rolar até o tabuleiro, o que o jogo faz ao trocar de fase.
+- Celular (375 px): nenhum dos 7 ambientes rola para os lados. O Desafio continua empilhado, com a miniatura do alvo, e não cabe numa tela só.
+- "Próxima parada" aparece uma vez em cada ambiente e nenhuma no portal. Nenhum erro no console.
 
 ### 2026-12-01 · Novo · Ambiente "Desafio da fitotipia" (jogo por fases)
 **Arquivos:** `js/challenge.js` (novo), `css/challenge.css` (novo), `js/lab.js`, `js/app.js`, `index.html`, `sw.js`, `README.md`

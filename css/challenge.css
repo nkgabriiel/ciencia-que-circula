@@ -77,6 +77,19 @@
 .challenge-final-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .7rem; border: 1px solid #e1dfc8; border-radius: .4rem; background: #f7f4e5; font-weight: 650; }
 .challenge-final-list li span:last-child { color: var(--challenge-gold); letter-spacing: .06em; }
 
+/* Computador: controles ao lado da folha, para ver alvo, bancada e "Expor à luz" na mesma tela. */
+.challenge-board, .challenge-bench { scroll-margin-top: 5.4rem; }
+@media (min-width: 1000px) {
+  .challenge-board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.62fr); }
+  .challenge-bench { display: grid; grid-template-columns: minmax(0, 1fr) 16.5rem; grid-template-rows: repeat(4, auto) 1fr; column-gap: 1.1rem; align-items: start; }
+  .challenge-bench > * { grid-column: 1; }
+  .challenge-bench > .challenge-controls { grid-column: 2; grid-row: 1 / span 5; margin-top: 0; }
+  .challenge-phases { margin-bottom: .8rem; }
+  .challenge-phases button { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; column-gap: .55rem; row-gap: 0; min-height: 3.1rem; padding: .35rem .65rem; text-align: left; }
+  .challenge-phase-number { grid-row: 1 / span 2; }
+  .challenge-room .room-lede { max-width: none; }
+}
+
 .challenge-note { margin: 1.2rem 0 0; color: var(--muted, #58645a); font-size: .85rem; }
 
 @media (max-width: 760px) {

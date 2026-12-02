@@ -222,6 +222,16 @@ figure { margin: 0; }
 .app-toast { position:fixed; z-index:30; left:50%; bottom:20px; max-width:min(420px,calc(100% - 32px)); margin:0; padding:11px 16px; border-radius:7px; background:#1f4532; color:#f8f5ea; font-size:.9rem; font-weight:600; box-shadow:0 8px 26px #1f3f2855; transform:translate(-50%,0); transition:opacity .25s, transform .25s; }
 .app-toast:empty, .app-toast:not(.is-visible) { opacity:0; transform:translate(-50%,12px); pointer-events:none; }
 @media (prefers-reduced-motion: reduce) { .app-toast { transition:none; } }
+/* Próxima parada: convite ao fim de cada ambiente */
+.next-stop { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px 16px; margin-top:clamp(24px,3.4vw,40px); padding:16px 18px; border:1px solid #c6d2ae; border-radius:10px; background:#eef2dc; }
+.next-stop p { margin:0; color:#42594a; font-size:.9rem; line-height:1.42; }
+.next-stop .eyebrow { color:#8a3a24; font:600 .72rem/1.4 var(--mono); }
+.next-stop .next-stop-title { margin:1px 0 2px; color:#173b29; font:700 1.3rem/1.15 var(--display); letter-spacing:-.03em; }
+.next-stop-icon { display:grid; place-items:center; width:46px; height:46px; border:1px solid #b4c49b; border-radius:8px; background:#fbfbef; color:#2c6244; }
+.next-stop-icon svg { width:23px; height:23px; }
+.next-stop-actions { display:grid; justify-items:center; gap:5px; }
+.next-stop-home { padding:5px; color:#2c5140; font-size:.84rem; text-underline-offset:3px; }
+@media (max-width: 700px) { .next-stop { grid-template-columns:auto minmax(0,1fr); padding:14px; } .next-stop-actions { grid-column:1 / -1; justify-items:stretch; text-align:center; } }
 .portal-map { margin-top: 20px; padding-top: 27px; border-top: 1px solid #cbd0b5; }
 .map-heading { display: flex; align-items: end; justify-content: space-between; gap: 6px 20px; margin: 0 0 17px; }
 .map-heading .eyebrow { display: flex; align-items: center; gap: 6px; }
@@ -315,6 +325,8 @@ figure { margin: 0; }
   .journal-entry { grid-template-columns:31px minmax(0,1fr); }
   .journal-thumb { grid-column:2; width:90px; }
 }
+/* Celular: o botão principal ocupa a linha e os outros dois dividem a de baixo. */
+@media (max-width: 480px) { .hero-actions { display:grid; grid-template-columns:1.15fr 1fr; } .hero-actions .button-primary { grid-column:1 / -1; } }
 @media print {
   body:has(#journal[open]) > :not(#journal) { display:none !important; }
   #journal[open] { position:static; inset:auto; width:100%; height:auto; margin:0; padding:0; overflow:visible; border:0; border-radius:0; box-shadow:none; animation:none; }
