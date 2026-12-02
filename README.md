@@ -66,6 +66,7 @@ ciencia-que-circula/
 | `js/game.js` e `css/game.css` | Mapa, personagem, missões, desafios e pontuação da expedição |
 | `js/rooms.js` e `css/rooms.css` | Museu, observatório e galeria |
 | `js/botany.js` | Identificação das espécies e créditos das fotografias |
+| `css/motion.css` | Animações: revelação da impressão, estrelas, transição entre ambientes e movimento do portal |
 | `css/fonts.css` e `assets/fonts/` | Fontes locais e licenças |
 | `sw.js` | Lista de arquivos guardados para uso offline |
 
@@ -73,6 +74,7 @@ ciencia-que-circula/
 - **Perguntas da Expedição:** lista `QUIZ`, no início de `js/game.js`. Cada pergunta tem opções, a resposta certa, uma explicação para o acerto e uma pista para o erro.
 - **Fases do Desafio:** lista `PHASES`, no início de `js/challenge.js`. Cada fase tem o alvo (`target`), a configuração inicial (`start`), o que o jogador controla (`edit`), os textos e a escala da nota (`scale`). Ao mudar um alvo, teste a fase: a escala foi calibrada para cada uma (ver `context.md`).
 - **Arquivo novo no site:** inclua-o em `FILES` no `sw.js` e aumente `VERSION`. Sem isso, ele não fica disponível offline antes de ser acessado.
+- **Animações:** `css/motion.css`. Mantenha tudo que se move dentro de `@media (prefers-reduced-motion: no-preference)`, para respeitar quem desativa animações. Retirar o `<link>` desse arquivo do `index.html` desliga a maior parte delas, mas deixa visível a camada `.motion-before`.
 - **Caminhos de imagem:** no JS, são relativos ao `index.html` (`assets/...`). No CSS, são relativos à pasta `css/` (`../assets/...`). Não use caminhos começando com `/`, porque o site roda no subcaminho `/ciencia-que-circula/`.
 - **Largura em que a Expedição empilha mapa e caderno:** 900 px, definida em `css/game.css` e na constante `STACKED` de `js/game.js`. Mude as duas juntas.
 

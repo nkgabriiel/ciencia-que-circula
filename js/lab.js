@@ -546,7 +546,7 @@
       const description = run.light && run.duration
         ? 'Folha de ' + plant.name + ' com a silhueta de ' + mask.name.toLowerCase() + ' preservada e pigmentos clareados nas áreas que receberam luz.'
         : 'Folha de ' + plant.name + ' que mantém a cor original, com exposição zero.';
-      const view = original ? specimen(run, escape) : '<img class="lab-developed" width="' + specimenWidth + '" height="' + specimenHeight +
+      const view = original ? specimen(run, escape) : '<div class="motion-before" aria-hidden="true">' + specimen(run, escape) + '</div><img class="lab-developed" width="' + specimenWidth + '" height="' + specimenHeight +
         '" data-developed-run="' + run.id + '" alt="' + escape(description) + '" hidden><p class="lab-plate-status" role="status">Revelando impressão…</p>';
       return '<figure class="lab-print"><figcaption><strong>' + label + '</strong><span>' + escape(conditions) +
         '</span></figcaption><div class="lab-plate lab-photo-plate">' + view +

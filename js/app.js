@@ -209,6 +209,7 @@
     const pothos = byId('pothos');
     root.innerHTML = `
       <section class="portal-hero" aria-labelledby="portal-title">
+        <span class="motion-leaves" aria-hidden="true"><i></i>${[[6,24,19,-3],[24,17,25,-14],[41,28,22,-8],[58,18,27,-20],[76,25,21,-11],[91,19,24,-5]].map(([x,size,time,delay]) => icon('leaf').replace('<svg ', `<svg style="--x:${x}%;--s:${size}px;--t:${time}s;--d:${delay}s" `)).join('')}</span>
         <div class="hero-content">
           <p class="eyebrow hero-eyebrow"><span></span> Laboratório virtual de fitotipia</p>
           <h1 id="portal-title">Ciência que<br><em>Circula<span>.</span></em></h1>
@@ -343,6 +344,8 @@
     }
     setMenu(false);
     if (!initial) {
+      void root.offsetWidth; // reinicia a animação de entrada (css/motion.css)
+      root.classList.add('motion-enter');
       window.scrollTo(0, 0);
       stage.focus({preventScroll:true});
     }

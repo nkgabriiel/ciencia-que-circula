@@ -60,6 +60,8 @@
 
   const stars = score => STAR_LIMITS.filter(limit => score >= limit).length;
   const starText = count => '★'.repeat(count) + '☆'.repeat(3 - count);
+  // Mesmas estrelas, uma por elemento, para entrarem em sequência (css/motion.css).
+  const starSpans = (count, from = 0) => Array.from(starText(count), (star, index) => `<i class="motion-star" style="--i:${from + index}">${star}</i>`).join('');
 
   function loadImage(src) {
     return new Promise((resolve, reject) => {
@@ -341,8 +343,8 @@
       mount.classList.add('is-exposing');
       try {
         const wait = new Promise(resolve => { exposeTimer = setTimeout(resolve, reduced ? 0 : 900); });
-        const [targetData, runData, runSrc, targetSrc] = await Promise.all([
-          pixelsFor(phase.target, phase.id), pixelsFor(run), engine.print(run), engine.print(phase.target), wait
+        const [targetData, runData, runSrc, targetSrc, beforeSrc] = await Promise.all([
+          pixelsFor(phase.target, phase.id), pixelsFor(run), engine.print(run), engine.print(phase.target), engine.print({ ...run, light: 0 }), wait
         ]);
         if (!active) return;
         const score = similarity(difference(targetData, runData), phase.scale);
@@ -350,7 +352,7 @@
         const improved = earned > best[phaseIndex];
         best[phaseIndex] = Math.max(best[phaseIndex], earned);
         persist();
-        showResult({ phase, run, score, earned, improved, runSrc, targetSrc });
+        showResult({ phase, run, score, earned, improved, runSrc, targetSrc, beforeSrc });
       } catch {
         if (active) {
           const result = stage.querySelector('.challenge-result');
@@ -369,7 +371,7 @@
       }
     }
 
-    function showResult({ phase, run, score, earned, improved, runSrc, targetSrc }) {
+    function showResult({ phase, run, score, earned, improved, runSrc, targetSrc, beforeSrc }) {
       const passed = score >= PASS;
       const last = phaseIndex === PHASES.length - 1;
       const tips = passed && earned === 3 ? [] : hints(phase, run);
@@ -378,12 +380,12 @@
       result.innerHTML = `
         <div class="challenge-result-head">
           <div><p class="challenge-kicker">Resultado da tentativa ${attempts}</p><h2 id="challenge-result-title" tabindex="-1">${verdict}</h2></div>
-          <p class="challenge-score"><span class="challenge-score-stars" aria-hidden="true">${starText(earned)}</span><span><strong>${score}%</strong> de semelhança</span></p>
+          <p class="challenge-score"><span class="challenge-score-stars" aria-hidden="true">${starSpans(earned)}</span><span><strong>${score}%</strong> de semelhança</span></p>
         </div>
         <div class="challenge-meter" role="img" aria-label="Semelhança de ${score}%, ${earned} de 3 estrelas"><i style="width:${score}%"></i>${STAR_LIMITS.map(limit => `<b style="left:${limit}%"></b>`).join('')}</div>
         <div class="challenge-compare">
           <figure><figcaption>Alvo</figcaption><div class="lab-plate lab-photo-plate"><img class="lab-developed" src="${targetSrc}" alt="Impressão-alvo"></div></figure>
-          <figure><figcaption>Sua impressão</figcaption><div class="lab-plate lab-photo-plate"><img class="lab-developed" src="${runSrc}" alt="Sua impressão: ${escape(plant(run.leaf).name)}, luz ${run.light}%, tempo ${run.duration}/100"></div></figure>
+          <figure><figcaption>Sua impressão</figcaption><div class="lab-plate lab-photo-plate"><div class="motion-before" aria-hidden="true"><img class="lab-developed" src="${beforeSrc}" alt=""></div><img class="lab-developed" src="${runSrc}" alt="Sua impressão: ${escape(plant(run.leaf).name)}, luz ${run.light}%, tempo ${run.duration}/100"></div></figure>
         </div>
         ${tips.length ? `<ul class="challenge-tips">${tips.map(tip => `<li>${tip}</li>`).join('')}</ul>` : ''}
         ${passed ? `<p class="challenge-learn"><strong>O que você aprendeu:</strong> ${phase.learn}</p>` : `<p class="challenge-learn">Você precisa de pelo menos ${PASS}% para liberar a próxima fase. Ajuste e exponha de novo.</p>`}
@@ -421,7 +423,7 @@
           <p class="challenge-kicker">Desafio concluído</p>
           <h2 id="challenge-final-title" tabindex="-1">${total} de ${max} estrelas</h2>
           <p>${message}</p>
-          <ol class="challenge-final-list">${PHASES.map((phase, index) => `<li><span>${index + 1}. ${phase.name}</span><span aria-label="${best[index]} de 3 estrelas">${starText(best[index])}</span></li>`).join('')}</ol>
+          <ol class="challenge-final-list">${PHASES.map((phase, index) => `<li><span>${index + 1}. ${phase.name}</span><span aria-label="${best[index]} de 3 estrelas">${starSpans(best[index], index * 1.5)}</span></li>`).join('')}</ol>
           <div class="challenge-actions">
             <button type="button" class="button button-primary" data-restart>${icon('reset')} Jogar de novo</button>
             <a class="button button-secondary" href="#laboratorio">${icon('lab')} Estudar no Laboratório</a>

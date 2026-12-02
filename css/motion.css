@@ -1,0 +1,44 @@
+/* Animações do site. Tudo que se move fica dentro de prefers-reduced-motion: no-preference:
+   quem desativa animações no aparelho vê o resultado final, sem movimento. */
+
+/* Folha antes da exposição, por baixo da impressão. Só existe durante a revelação. */
+.motion-before { display: none; }
+.motion-leaves { display: none; }
+.motion-star { font-style: normal; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Revelação: a impressão surge aos poucos sobre a folha original */
+  .motion-before { display: block; position: absolute; inset: 0; }
+  .motion-before > .lab-developed { display: block; }
+  .motion-before:has(+ img:not([hidden])) { animation: motion-before 1.7s linear both; }
+  .motion-before + img:not([hidden]) { animation: motion-develop 1.6s ease-in-out both; }
+
+  /* 2. Estrelas entram uma a uma, e a barra de semelhança enche */
+  .motion-star { display: inline-block; animation: motion-star .42s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(.35s + var(--i, 0) * .22s); }
+  .challenge-meter i { animation: motion-fill .9s ease-out both; transform-origin: left; }
+
+  /* 3. Transição curta entre ambientes */
+  .motion-enter { animation: motion-enter .32s ease-out backwards; }
+
+  /* 4. Portal: folhas caindo devagar e um feixe de luz, atrás do conteúdo */
+  .motion-leaves { display: block; position: absolute; z-index: -1; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+  .motion-leaves svg { position: absolute; top: -12%; left: var(--x); width: var(--s); height: var(--s); color: #5d8a5c; opacity: .34; animation: motion-fall var(--t) linear infinite; animation-delay: var(--d); }
+  @media (max-width: 760px) { .motion-leaves svg { opacity: .17; } } /* no celular passam atrás do texto */
+  .motion-leaves i { position: absolute; top: -30%; bottom: -30%; left: -35%; width: 26%; background: linear-gradient(90deg, transparent, #fff6c47a, transparent); transform: rotate(14deg); animation: motion-beam 15s ease-in-out infinite; }
+  .room-cover img { transition: transform .45s ease-out; }
+  .room-card:hover .room-cover img, .room-card:focus-visible .room-cover img { transform: scale(1.045); }
+}
+
+@keyframes motion-develop { from { opacity: 0; } to { opacity: 1; } }
+@keyframes motion-before { 0%, 98% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes motion-star { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+@keyframes motion-fill { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes motion-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes motion-fall {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(26px, 190px) rotate(55deg); }
+  50% { transform: translate(-12px, 380px) rotate(110deg); }
+  75% { transform: translate(24px, 570px) rotate(170deg); }
+  100% { transform: translate(0, 1000px) rotate(230deg); }
+}
+@keyframes motion-beam { 0%, 12% { transform: translateX(0) rotate(14deg); } 70%, 100% { transform: translateX(620%) rotate(14deg); } }

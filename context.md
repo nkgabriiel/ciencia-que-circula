@@ -27,7 +27,8 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 - [ ] Antes da feira: abrir o site uma vez, com internet, em cada aparelho que for usado, para ativar o modo offline.
 - [x] "Novo visitante" não apagava tudo em alguns casos. Causa encontrada e corrigida em 2026-12-02 (ver o log).
 - [ ] UI/UX, itens médios: volta automática ao início após inatividade, Laboratório longo, ícones de sol repetidos, contraste das estrelas vazias e cadeados em emoji no Desafio.
-- [ ] Animações para dar mais vida ao site (depois dos ajustes de UI/UX).
+- [x] Animações para dar mais vida ao site: primeiro conjunto em 2026-12-02.
+- [ ] Ver as animações num tablet e num celular reais (fluidez e gosto).
 - [ ] Expedição mais desafiadora, itens baratos se houver tempo: sorteio de perguntas a partir de um banco maior (precisa de revisão da equipe) e prensa com ordem correta das camadas.
 - [ ] Revisão dos textos das fases do Desafio por alguém da equipe (`PHASES` em `js/challenge.js`).
 - [ ] Depois da feira: dividir `js/rooms.js` (museu, observatório, galeria), separar as imagens em subpastas e migrar para ES modules nativos.
@@ -36,6 +37,27 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 ---
 
 ## Log
+
+### 2026-12-02 · Novo · Primeiro conjunto de animações
+**Arquivos:** `css/motion.css` (novo), `index.html`, `js/app.js`, `js/challenge.js`, `js/lab.js`, `sw.js`, `README.md`
+
+**Motivo:** dar mais vida ao site com movimentos que tenham significado. Ficam num arquivo próprio para reduzir conflitos com as animações que a líder pretende fazer.
+
+**O que foi feito:**
+1. **Revelação da impressão** (Desafio e Laboratório): a impressão surge em 1,6 s sobre a folha original, que fica numa camada `.motion-before` por baixo e some no fim. No Laboratório, repete também ao trocar o ensaio comparado.
+2. **Estrelas uma a uma** no resultado e na tela final do Desafio, e barra de semelhança enchendo.
+3. **Transição de 0,32 s entre ambientes** (`.motion-enter` em `#room`).
+4. **Portal:** 6 folhas caindo devagar e um feixe de luz, atrás do conteúdo e sem receber cliques. No celular, as folhas ficam mais claras. Imagens dos cards crescem de leve ao passar o mouse.
+- Tudo que se move está dentro de `@media (prefers-reduced-motion: no-preference)`.
+- `sw.js`: `css/motion.css` em `FILES`, `VERSION` v3.
+
+**Limite conhecido:** folhas e feixe do portal se repetem sem parar e não têm botão de pausa. Só param para quem desativa animações no aparelho.
+
+**Verificação (local):**
+- Animações congeladas em momentos específicos e fotografadas: portal, resultado do Desafio e resultado do Laboratório. No fim, a impressão fica com opacidade 1 e a camada antiga com 0.
+- Sem movimento, simulado desligando a regra `@media`: 0 animações, folhas ocultas, impressão e estrelas visíveis.
+- Celular (375 px): nenhum dos 7 ambientes rola para os lados. Cache v3 com `motion.css`. Nenhum erro no console.
+- Não foi medida a fluidez em aparelhos reais.
 
 ### 2026-12-02 · Correção · "Novo visitante" não apagava tudo
 **Arquivos:** `js/app.js`, `js/challenge.js`
