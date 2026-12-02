@@ -9,19 +9,12 @@
 
   const steps = [
     { title: 'Folha', text: 'A pesquisadora recolhe a folha e a coloca na bandeja.', time: 2000 },
-    { title: 'Máscara', text: 'Ela posiciona a transparência com a silhueta sobre a folha.', time: 2200 },
-    { title: 'Vidro', text: 'Uma placa transparente segura a máscara em contato com a folha.', time: 2200 },
-    { title: 'Luz', text: 'A bandeja vai para a área iluminada. As partes descobertas recebem mais luz.', time: 2500 },
-    { title: 'Revelação', text: 'A pesquisadora retira o vidro e a máscara. As áreas protegidas conservam mais cor.', time: 2400 }
+    { title: 'Máscara', text: 'O pesquisador entrega a máscara. Ela coloca a silhueta em contato com a folha.', time: 2200 },
+    { title: 'Vidro', text: 'Os dois baixam o vidro para manter a folha e a máscara juntas.', time: 2200 },
+    { title: 'Luz', text: 'Ela desloca a prensa e ele acende a lâmpada. As partes descobertas recebem mais luz.', time: 2500 },
+    { title: 'Revelação', text: 'Eles retiram o vidro e a máscara. A área protegida conserva mais cor.', time: 2650 }
   ];
 
-  const colors = { d: '#182c22', g: '#477257', w: '#f9ead0', c: '#d3e2b6', o: '#f98d53', h: '#ca7951', k: '#885741', t: '#35816e' };
-  const sprite = [
-    '..dddddd..', '.dgccccgd.', '.gggggggg.', '.ddhhhhd..',
-    '..hwhhkh..', '..hhhokh..', '...hhhh...', '..ccccc...',
-    '.dwwcwwd..', '.dwctcwd..', '.ddddcdd..', '..ctttc...',
-    '..tt.tt...', '..tt.tt...', '.ddd.ddd..', '.ddd.ddd..'
-  ];
   const defaults = { leaf: 'pothos', mask: 'mariposa', light: 86, duration: 76, x: 50, y: 50 };
   const specimenWidth = 720;
   const specimenHeight = 464;
@@ -33,14 +26,90 @@
   const number = (value, fallback, min = 0, max = 100) => typeof value === 'number' && Number.isFinite(value)
     ? Math.round(Math.min(max, Math.max(min, value))) : fallback;
 
-  function character() {
-    const pixels = [];
-    sprite.forEach((row, y) => {
-      Array.from(row).forEach((color, x) => {
-        if (colors[color]) pixels.push('calc(var(--px)*' + x + ') calc(var(--px)*' + y + ') ' + colors[color]);
-      });
+  function activityMarkup(title = 'Bancada em atividade') {
+    return `<section class="lab-demo lab-panel" aria-label="Bancada em atividade">
+              <header class="lab-panel-heading">
+                <div><p class="lab-kicker">Processo em pixel art</p><h2 tabindex="-1">${title}</h2></div>
+                <button type="button" class="lab-play" data-play>Reproduzir</button>
+              </header>
+              <div class="lab-scene" data-step="0" aria-hidden="true">
+                <div class="lab-window"><i></i><i></i><i></i></div>
+                <div class="lab-shelf"><i></i><i></i><i></i><i></i></div>
+                <div class="lab-station"><i></i><i></i><i></i></div>
+                <div class="lab-lamp"><i></i></div><div class="lab-beam"></div>
+                <div class="lab-table"><i></i><i></i><i></i><i></i></div>
+                <div class="lab-tray"><i class="lab-mini-leaf"></i><i class="lab-mini-mask"></i><i class="lab-glass"></i></div>
+                <div class="lab-actor lab-actor-a"><i class="lab-sprite"></i><i class="lab-held-leaf"></i><i class="lab-held-paper"></i><i class="lab-held-glass"></i></div>
+                <div class="lab-actor lab-actor-b"><i class="lab-sprite"></i><i class="lab-held-paper"></i><i class="lab-held-glass"></i></div>
+                <div class="lab-reveal-detail" hidden><img alt="" width="160" height="104"></div>
+              </div>
+              <div class="lab-steps" aria-label="Etapas da demonstração">
+                ${steps.map((step, index) => `<button type="button" data-demo-step="${index}" aria-pressed="${index === 0}"><span>${index + 1}</span> ${step.title}</button>`).join('')}
+              </div>
+              <p class="lab-scene-caption" data-demo-caption aria-live="polite">${steps[0].text}</p>
+            <div class="lab-activity-tail"><p class="lab-activity-run" data-activity-run hidden></p><button class="lab-text-button" type="button" data-activity-result hidden>Ver resultado</button></div>
+            </section>`;
+  }
+
+  function paintActivity(root, stage, playing) {
+    const scene=root.querySelector('.lab-scene');
+    const changed=scene.dataset.step!==String(stage);
+    scene.dataset.step=String(stage);
+    scene.toggleAttribute('data-playing',playing);
+    scene.toggleAttribute('data-perform',(playing || changed) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    root.querySelector('[data-demo-caption]').textContent=steps[stage].text;
+    for(const button of root.querySelectorAll('[data-demo-step]')) {
+      button.setAttribute('aria-pressed',String(Number(button.dataset.demoStep)===stage));
+    }
+    root.querySelector('[data-play]').textContent=playing?'Pausar':stage===steps.length-1?'Rever':'Reproduzir';
+  }
+
+  function attachActivity(root, {autoplay=false}={}) {
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let playing=false, stage=0, timer, complete;
+    const result=root.querySelector('[data-activity-result]');
+    function finish() {
+      clearTimeout(timer);
+      playing=false;
+      stage=steps.length-1;
+      paintActivity(root,stage,playing);
+      result.hidden=true;
+      const callback=complete;
+      complete=null;
+      callback?.();
+    }
+    function draw(next=stage) {
+      clearTimeout(timer);
+      stage=next;
+      paintActivity(root,stage,playing);
+      if(playing) timer=setTimeout(()=>stage===steps.length-1?finish():draw(stage+1),steps[stage].time);
+    }
+    root.addEventListener('click',event=>{
+      const button=event.target.closest('button');
+      if(!button) return;
+      if(button.hasAttribute('data-play')) {
+        playing=!playing;
+        draw(playing && stage===steps.length-1 ? 0 : stage);
+      } else if(button.hasAttribute('data-demo-step')) {
+        playing=false;
+        draw(Number(button.dataset.demoStep));
+      } else if(button===result && complete) finish();
     });
-    return '<i class="lab-sprite" style="box-shadow:' + pixels.join(',') + '"></i>';
+    function start({label='', light, onFinish}={}) {
+      complete=onFinish || null;
+      const settings=root.querySelector('[data-activity-run]');
+      settings.hidden=!label;
+      settings.textContent=label;
+      root.querySelector('.lab-scene').style.setProperty('--activity-light',Number.isFinite(light)?String(light/100):'1');
+      result.hidden=!complete;
+      stage=0;
+      playing=!reduced;
+      if(!playing && complete) return finish();
+      draw(0);
+    }
+    paintActivity(root,0,false);
+    if(autoplay) start();
+    return {start,stop(){clearTimeout(timer);}};
   }
 
   function plantList() {
@@ -186,6 +255,7 @@
   const sharedPrints = new Map();
   window.Fitotipia = {
     masks,
+    activity:{markup:activityMarkup,paint:paintActivity,attach:attachActivity,steps},
     plants: plantList,
     settings,
     // Dose relativa de luz (0 a 1) usada na simulação: depende do produto luz × tempo.
@@ -253,57 +323,8 @@
           </div>
         </div>
 
-        <section class="lab-trial" aria-labelledby="lab-trial-title">
-          <div class="lab-trial-copy">
-            <p class="lab-kicker">Ensaio guiado · modelo didático</p>
-            <h2 id="lab-trial-title">O que muda com mais luz?</h2>
-            <p>A folha de jiboia, a máscara de mariposa e o tempo são os mesmos nas duas amostras. Deslize a divisão para comparar duas intensidades de luz na escala do modelo.</p>
-          </div>
-          <div class="lab-trial-instrument">
-            <div class="lab-trial-badges"><span><b>A</b> Menos luz · ${lowLight.light}%</span><span><b>B</b> Mais luz · ${example.light}%</span></div>
-            <div class="lab-trial-image" role="group" aria-label="A mesma folha com menos luz à esquerda e mais luz à direita. A imagem da mariposa aparece com mais contraste onde a exposição é maior." aria-busy="true">
-              <img data-trial-image="low" width="${specimenWidth}" height="${specimenHeight}" alt="" draggable="false" hidden>
-              <img data-trial-image="high" width="${specimenWidth}" height="${specimenHeight}" alt="" draggable="false" hidden>
-              <span class="lab-trial-divider" aria-hidden="true"><i></i></span>
-              <p class="lab-trial-status" role="status">Preparando as amostras…</p>
-            </div>
-            <div class="lab-trial-controls">
-              <button type="button" data-trial-position="100" aria-label="Mostrar só a amostra A, com menos luz" aria-pressed="false">A</button>
-              <input type="range" min="0" max="100" value="50" data-trial-range aria-label="Posição da divisão entre as amostras A e B" aria-valuetext="Metade de cada amostra">
-              <button type="button" data-trial-position="0" aria-label="Mostrar só a amostra B, com mais luz" aria-pressed="false">B</button>
-            </div>
-            <p class="lab-credit">${credit(getPlant(example.leaf), escape, true)}</p>
-          </div>
-          <div class="lab-trial-context">
-            <p class="lab-trial-reading"><strong>Repare no contorno.</strong> Com mais luz, o fundo clareia mais e a mariposa se destaca.</p>
-            <div class="lab-trial-actions">
-              <button class="button button-primary" type="button" data-save-trial disabled>${icon('gallery')} Guardar comparação</button>
-              <button class="button button-secondary" type="button" data-open-setup>Montar outro ensaio</button>
-            </div>
-          </div>
-        </section>
-
         <div class="lab-layout">
-            <section class="lab-demo lab-panel" aria-labelledby="lab-demo-title">
-              <header class="lab-panel-heading">
-                <div><p class="lab-kicker">Processo em pixel art</p><h2 id="lab-demo-title">Bancada em atividade</h2></div>
-                <button type="button" class="lab-play" data-play>▶ Reproduzir</button>
-              </header>
-              <div class="lab-scene" data-step="0" aria-hidden="true">
-                <div class="lab-window"><i></i><i></i><i></i></div>
-                <div class="lab-shelf"><i></i><i></i><i></i><i></i></div>
-                <div class="lab-station"><i></i><i></i><i></i></div>
-                <div class="lab-lamp"><i></i></div><div class="lab-beam"></div>
-                <div class="lab-table"><i></i><i></i><i></i><i></i></div>
-                <div class="lab-tray"><i class="lab-mini-leaf"></i><i class="lab-mini-mask"></i><i class="lab-glass"></i></div>
-                <div class="lab-actor lab-actor-a">${character()}<i class="lab-held-leaf"></i><i class="lab-held-paper"></i><i class="lab-held-glass"></i></div>
-                <div class="lab-actor lab-actor-b">${character()}</div>
-              </div>
-              <div class="lab-steps" aria-label="Etapas da demonstração">
-                ${steps.map((step, index) => `<button type="button" data-demo-step="${index}" aria-pressed="${index === 0}"><span>${index + 1}</span> ${step.title}</button>`).join('')}
-              </div>
-              <p class="lab-scene-caption" data-demo-caption>${steps[0].text}</p>
-            </section>
+            ${activityMarkup()}
 
           <form class="lab-controls lab-panel" id="lab-setup">
             <header class="lab-panel-heading"><div><p class="lab-kicker">Seleção do ensaio</p><h2 id="lab-materials-title" tabindex="-1">Materiais e exposição</h2></div></header>
@@ -366,6 +387,36 @@
           </footer>
         </section>
 
+        <section class="lab-trial" aria-labelledby="lab-trial-title">
+          <div class="lab-trial-copy">
+            <p class="lab-kicker">Ensaio guiado · modelo didático</p>
+            <h2 id="lab-trial-title">O que muda com mais luz?</h2>
+            <p>A folha de jiboia, a máscara de mariposa e o tempo são os mesmos nas duas amostras. Deslize a divisão para comparar duas intensidades de luz na escala do modelo.</p>
+          </div>
+          <div class="lab-trial-instrument">
+            <div class="lab-trial-badges"><span><b>A</b> Menos luz · ${lowLight.light}%</span><span><b>B</b> Mais luz · ${example.light}%</span></div>
+            <div class="lab-trial-image" role="group" aria-label="A mesma folha com menos luz à esquerda e mais luz à direita. A imagem da mariposa aparece com mais contraste onde a exposição é maior." aria-busy="true">
+              <img data-trial-image="low" width="${specimenWidth}" height="${specimenHeight}" alt="" draggable="false" hidden>
+              <img data-trial-image="high" width="${specimenWidth}" height="${specimenHeight}" alt="" draggable="false" hidden>
+              <span class="lab-trial-divider" aria-hidden="true"><i></i></span>
+              <p class="lab-trial-status" role="status">Preparando as amostras…</p>
+            </div>
+            <div class="lab-trial-controls">
+              <button type="button" data-trial-position="100" aria-label="Mostrar só a amostra A, com menos luz" aria-pressed="false">A</button>
+              <input type="range" min="0" max="100" value="50" data-trial-range aria-label="Posição da divisão entre as amostras A e B" aria-valuetext="Metade de cada amostra">
+              <button type="button" data-trial-position="0" aria-label="Mostrar só a amostra B, com mais luz" aria-pressed="false">B</button>
+            </div>
+            <p class="lab-credit">${credit(getPlant(example.leaf), escape, true)}</p>
+          </div>
+          <div class="lab-trial-context">
+            <p class="lab-trial-reading"><strong>Repare no contorno.</strong> Com mais luz, o fundo clareia mais e a mariposa se destaca.</p>
+            <div class="lab-trial-actions">
+              <button class="button button-primary" type="button" data-save-trial disabled>${icon('gallery')} Guardar comparação</button>
+              <button class="button button-secondary" type="button" data-open-setup>Montar outro ensaio</button>
+            </div>
+          </div>
+        </section>
+
         <aside class="lab-science lab-panel">
           <div class="lab-science-copy">
             <header class="lab-panel-heading"><div><p class="lab-kicker">Fitotipia na prática</p><h2>O que a luz muda?</h2></div></header>
@@ -386,44 +437,12 @@
     const comparatorRange = find('[data-trial-range]');
     const comparatorButtons = [...root.querySelectorAll('[data-trial-position]')];
     const saveTrial = find('[data-save-trial]');
-    const scene = find('.lab-scene');
-    const play = find('[data-play]');
-    const stepButtons = Array.from(root.querySelectorAll('[data-demo-step]'));
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let playing = !reduced;
-    let stage = 0;
-    let timer;
+    const activityNode=find('.lab-demo');
+    const activity=attachActivity(activityNode);
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let active = true;
     let dragging = null;
     let trialPointer = null;
-
-    function showStep(next) {
-      clearTimeout(timer);
-      stage = next;
-      scene.dataset.step = String(stage);
-      scene.toggleAttribute('data-playing', playing);
-      find('[data-demo-caption]').textContent = steps[stage].text;
-      stepButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === stage)));
-      play.textContent = playing ? 'Ⅱ Pausar' : stage === steps.length - 1 ? '▶ Repetir' : '▶ Reproduzir';
-      if (playing) {
-        timer = setTimeout(() => {
-          if (stage < steps.length - 1) showStep(stage + 1);
-          else {
-            playing = false;
-            showStep(stage);
-          }
-        }, steps[stage].time);
-      }
-    }
-
-    play.addEventListener('click', () => {
-      playing = !playing;
-      showStep(playing && stage === steps.length - 1 ? 0 : stage);
-    });
-    stepButtons.forEach((button, index) => button.addEventListener('click', () => {
-      playing = false;
-      showStep(index);
-    }));
 
     function setComparison(position) {
       comparatorRange.value = String(position);
@@ -646,7 +665,12 @@
       save();
       store.set('lab-history-photo', history);
       drawResults();
-      focusResults();
+      activityNode.querySelector('h2').focus({preventScroll:true});
+      activityNode.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});
+      activity.start({
+        label:`${getPlant(run.leaf).name} · ${getMask(run.mask).name} · Luz ${run.light}% · Tempo ${run.duration}/100`,
+        light:run.light, onFinish:focusResults
+      });
     });
 
     for (const action of ['download', 'gallery']) {
@@ -686,10 +710,9 @@
       });
     }
 
-    showStep(0);
     drawMount();
     drawResults();
     if (receivedLight || museumPlant) save();
-    return () => { active = false; clearTimeout(timer); };
+    return () => { active = false; activity.stop(); };
   };
 })();

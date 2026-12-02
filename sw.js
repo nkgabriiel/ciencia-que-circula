@@ -4,7 +4,7 @@
 //
 // Ao adicionar arquivos novos ao site, inclua-os em FILES e aumente VERSION.
 
-const VERSION = 'v4';
+const VERSION = 'v11';
 const CACHE = `ciencia-que-circula-${VERSION}`;
 const NETWORK_TIMEOUT = 3500;
 
@@ -26,6 +26,8 @@ const FILES = [
   './js/qr.js',
   './js/takeaway.js',
   './js/app.js',
+  './rules/expedition.lua',
+  './vendor/fengari-web.js',
   './assets/mark.svg',
   './assets/fonts/font-0.woff2',
   './assets/fonts/font-1.woff2',
@@ -41,8 +43,26 @@ const FILES = [
   './assets/rooms-curation.png',
   './assets/game-cover.webp',
   './assets/game-map.png',
+  './assets/trail-map.png',
+  './assets/trail-cabin.png',
+  './assets/trail-cabin-room.png',
+  './assets/trail-player.png',
+  './assets/trail-iris.png',
+  './assets/trail-props.png',
+  './assets/trail-museum.png',
+  './assets/trail-guide.png',
+  './assets/trail-delton.png',
+  './assets/trail-delton-portrait.png',
+  './assets/trail-explorer-portrait.png',
+  './assets/trail-fossil.png',
+  './assets/trail-sky.png',
+  './assets/trail-observation-deck.png',
+  './assets/trail-assembly.png',
+  './assets/trail-gallery.png',
   './assets/game-explorer.png',
   './assets/game-biologist.png',
+  './assets/lab-character-a.png',
+  './assets/lab-character-b.png',
   './assets/lab-mask-mariposa.png',
   './assets/lab-mask-lua.png',
   './assets/lab-mask-ramo.png',

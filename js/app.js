@@ -29,10 +29,10 @@
 
   const rooms = [
     {id:'portal', hash:'portal', nav:'Portal', title:'Portal de entrada', text:'Volte ao começo e veja os ambientes do seu percurso.', action:'Você está aqui'},
-    {id:'museum', hash:'museu', nav:'Museu', title:'Museu digital', text:'Descubra como uma folha pode virar suporte fotográfico.', action:'Explorar o museu'},
+    {id:'museum', hash:'museu', nav:'Museu', title:'Museu digital', text:'Visite o acervo com o professor Delton, examine fósseis e teste o telescópio.', action:'Explorar o museu'},
     {id:'lab', hash:'laboratorio', nav:'Laboratório', title:'Laboratório virtual', text:'Monte a experiência, regule a luz e revele sua impressão.', action:'Fazer um experimento'},
     {id:'challenge', hash:'desafio', nav:'Desafio', title:'Desafio da fitotipia', text:'Reproduza impressões-alvo em cinco fases e ganhe estrelas.', action:'Aceitar o desafio'},
-    {id:'game', hash:'expedicao', nav:'Expedição', title:'Expedição botânica', text:'Percorra uma trilha em 8 bits e complete cinco missões de campo.', action:'Começar a trilha'},
+    {id:'game', hash:'expedicao', nav:'Expedição', title:'Expedição botânica', text:'Explore a trilha em pixel art, monte uma prensa e revele uma impressão.', action:'Começar a trilha'},
     {id:'observatory', hash:'observatorio', nav:'Observatório', title:'Observatório ambiental', text:'Investigue como a vegetação, o solo e a sombra se relacionam na cidade.', action:'Observar o ambiente'},
     {id:'gallery', hash:'galeria', nav:'Galeria', title:'Galeria Ciência que Circula', text:'Monte uma exposição em 8 bits e registre o que você descobriu.', action:'Montar a exposição'},
   ];
@@ -94,7 +94,7 @@
 
   // Dica exibida quando o localStorage recusa uma gravação (geralmente por falta de espaço).
   const storageHint = 'O espaço deste navegador pode estar cheio. Remova descobertas antigas do mural ou use “Novo visitante” no caderno.';
-  const api = {icon, escape, store, go, storageHint};
+  const api = {icon, escape, store, go, storageHint, openJournal};
   const specimens = Array.isArray(window.Botany) ? window.Botany : Object.values(window.Botany || {});
   const byId = id => specimens.find(specimen => specimen.id === id);
   const realPrintSource = 'https://doi.org/10.3390/jzbg6030041';
@@ -113,7 +113,6 @@
     const trials = Array.isArray(runs) ? runs.filter(run => byId(run?.leaf) && Number.isFinite(run.light) && Number.isFinite(run.duration)) : [];
     const trial = trials[0] || null;
     const discoveries = store.get('gameDiscoveries', []);
-    const gameScore = store.get('gameScore', null);
     const challenge = store.get('challenge', null);
     const challengeStars = Array.isArray(challenge?.best) ? challenge.best.filter(Number.isInteger).reduce((sum, value) => sum + Math.max(0, Math.min(3, value)), 0) : 0;
     const challengePhases = Array.isArray(challenge?.best) ? challenge.best.filter(value => value > 0).length : 0;
@@ -124,7 +123,7 @@
     const draft = store.get('draft', null);
     const printImage = dataImage(publication?.image || draft?.image);
     const done = [Boolean(plant), Boolean(trial), Boolean(publication)];
-    return {observation, plant, trial, trials, discoveries, gameScore, challengeStars, challengePhases, field, publication, publications, printImage, done};
+    return {observation, plant, trial, trials, discoveries, challengeStars, challengePhases, field, publication, publications, printImage, done};
   }
 
   // Na tela o caderno mostra o registro mais recente de cada tipo. Os anteriores entram só na impressão.
@@ -139,10 +138,8 @@
   }
 
   function drawJournal(data) {
-    const {observation, plant, trial, trials, discoveries, gameScore, challengeStars, challengePhases, field, publication, publications, printImage, done} = data;
-    const count = Array.isArray(discoveries) ? discoveries.length : 0;
-    const scoreLine = Number.isInteger(gameScore?.score) && Number.isInteger(gameScore?.total) && count >= 4
-      ? `<p>★ ${gameScore.score} de ${gameScore.total} desafios certos de primeira.</p>` : '';
+    const {observation, plant, trial, trials, discoveries, challengeStars, challengePhases, field, publication, publications, printImage, done} = data;
+    const count = Array.isArray(discoveries) ? Math.min(4, discoveries.length) : 0;
     const note = typeof field?.text === 'string' && field.text.trim();
     const masks = {mariposa:'Mariposa', lua:'Lua', ramo:'Ramo'};
     const plantThumb = plant ? `<figure class="journal-thumb"><img src="${escape(plant.cut || plant.photo)}" alt="Folha de ${escape(plant.name)}"><figcaption>${photoCredit(plant, Boolean(plant.cut))}</figcaption></figure>` : '';
@@ -164,7 +161,7 @@
         ? discoveryText(publication) + more(publications.length, 'descoberta no mural', 'descobertas no mural')
         : '<p>Conte com suas palavras o que mudou na folha.</p>', publication ? 'Ver no mural' : 'Registrar na galeria', 'galeria', 'gallery', publication, publication?.image ? printThumb : ''),
       ...publications.slice(1).map(item => printOnlyEntry('Descoberta no mural', discoveryText(item), plateThumb(dataImage(item.image), item.credit))),
-      journalEntry('Expedição botânica', count ? `<p>${count} de 5 registros na trilha${count >= 5 ? '. Expedição concluída!' : '.'}</p>${scoreLine}`
+      journalEntry('Expedição botânica', count ? `<p>${count} de 4 registros na trilha${count >= 4 ? '. Expedição concluída!' : '.'}</p>`
         : '<p>Siga a trilha e investigue a luz com Íris.</p>', count ? 'Ver registros na trilha' : 'Jogar expedição', 'expedicao', 'game', count),
       journalEntry('Desafio da fitotipia', challengePhases
         ? `<p>★ ${challengeStars} de 15 estrelas · ${challengePhases} de 5 fases vencidas${challengePhases === 5 ? '. Desafio concluído!' : '.'}</p>`
@@ -381,7 +378,8 @@
     else if (window.Rooms?.[room.id]) {
       const result = window.Rooms[room.id](root, api);
       if (typeof result === 'function') cleanup = result;
-      root.append(nextStop(room));
+      // Museu, Expedição e Galeria ocupam a tela toda e têm saídas no próprio mapa.
+      if (!root.querySelector('.trail-game')) root.append(nextStop(room));
     } else {
       root.innerHTML = '<p role="status">Este ambiente está indisponível. <a href="#portal">Voltar ao portal</a></p>';
     }

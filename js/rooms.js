@@ -12,20 +12,17 @@
     puc: 'https://tede2.pucsp.br/handle/handle/43974',
     noma: 'https://noma.org/artist-talk-with-binh-danh/',
   };
-  const plantNotes = {
-    monstera: 'Os recortes e as aberturas naturais interrompem a superfície onde a imagem pode aparecer.',
-    guava: 'As nervuras laterais e a margem inteira oferecem dois tipos de detalhe para observar.',
-    pothos: 'Quando há variegação, as áreas claras da própria folha também participam da imagem.'
-  };
   const plantFeatures = {
-    monstera: 'Recortes na borda e aberturas no limbo',
-    guava: 'Nervuras laterais quase paralelas',
-    pothos: 'Manchas claras sobre o verde'
+    monstera: {x:82, y:37, ratio:843/944, detail:'Abertura no limbo', note:'A abertura atravessa a folha. A imagem só pode se formar onde há tecido.'},
+    guava: {x:64, y:53, ratio:412/734, detail:'Nervuras laterais quase paralelas', note:'As nervuras saem da linha central e seguem em direção à borda da folha.'},
+    pothos: {x:67, y:61, ratio:1004/643, detail:'Manchas claras sobre o verde', note:'As áreas claras já existem na folha. Essa variação de cor se chama variegação.'}
   };
   const stations = [
     {id:'concept', label:'Fitotipia', icon:'lab'},
     {id:'history', label:'História', icon:'book'},
     {id:'plants', label:'Plantas', icon:'leaf'},
+    {id:'fossils', label:'Fósseis', icon:'image'},
+    {id:'sky', label:'Observação astronômica', icon:'sun'},
     {id:'light', label:'Luz', icon:'sun'},
     {id:'image', label:'Imagem', icon:'image'},
     {id:'art', label:'Arte e ciência', icon:'museum'}
@@ -49,29 +46,102 @@
     return `<img src="${source}" alt="${e(plant.alt || plant.name)}" draggable="false" width="520" height="420">`;
   }
 
-  rooms.museum = (root, api) => {
+  rooms.museumArchive = (root, api, stationId) => {
     const e = api.escape;
     const plants = window.Botany || [];
     const printPlant = plants.find((item) => item.id === 'pothos');
     const printOriginal = printPlant?.cut || 'assets/leaf-pothos-cut.webp';
     const printResult = 'assets/fitotipia-example.webp';
     const previousLeaf = api.store.get('museum-observed',null);
-    let plant = plants.find((item) => item.name === previousLeaf?.name) || plants[0];
-    let station = stations[0];
+    const specimens = plants.filter((item) => plantFeatures[item.id]);
+    let plant = specimens.find((item) => item.name === previousLeaf?.name) || specimens[0];
+    let station = stations.find(item => item.id === stationId) || stations[0];
+    let zoomed = true;
     const observed = new Set(['concept']);
-    root.innerHTML = `<div class="research-room museum-room">
-      ${heading('ACERVO INTERATIVO', 'Museu Digital da Fitotipia', 'Examine as folhas, descubra como a luz revela uma imagem e escolha o que quer testar.')}
-      <section class="museum-entry" aria-labelledby="museum-entry-title">
-        <div class="museum-entry-copy"><h2 id="museum-entry-title">A folha também faz parte da imagem</h2><p>Os recortes, as nervuras e as diferenças de cor aparecem na impressão. Comece pelo detalhe que chamar sua atenção.</p><button class="button museum-open-herbarium" type="button">${api.icon('leaf')} Examinar uma folha</button></div>
-        <figure class="museum-entry-image"><img src="${e(printResult)}" width="1004" height="643" alt="Mariposa verde em uma folha de jiboia clareada na simulação"><figcaption>Jiboia em simulação · ${photoCredit(printPlant,e)}</figcaption></figure>
+
+    function targetStyle(item) {
+      const {x,y,ratio} = plantFeatures[item.id];
+      return `--point-x:${x}%;--point-y:${y}%;--specimen-ratio:${ratio}`;
+    }
+
+    root.innerHTML = `<div class="research-room museum-room${stationId ? ' museum-exhibit-compact' : ''}">
+      ${stationId ? '' : heading('ACERVO INTERATIVO', 'Museu da Fitotipia', 'Toque numa folha para ver um detalhe de perto.')}
+      <section class="museum-entry" aria-labelledby="museum-entry-title"${stationId ? ' hidden' : ''}>
+        <h2 id="museum-entry-title">Herbário de mesa</h2>
+        ${specimens.length ? `<div class="museum-table" role="group" aria-label="Exemplares do herbário">${specimens.map((item) => `<button type="button" class="museum-slide" data-specimen="${e(item.id)}" aria-pressed="${item === plant}" aria-controls="museum-examination">
+            <span class="museum-slide-frame"><span class="museum-slide-photo" style="${targetStyle(item)}"><img src="${e(item.cut || item.photo)}" alt="" draggable="false"><span class="museum-slide-pin" aria-hidden="true">+</span></span></span>
+            <span class="museum-slide-name">${e(item.name)}</span>
+          </button>`).join('')}</div>
+        <div class="museum-examination" id="museum-examination">
+          <div class="museum-lens-photo" id="museum-lens-photo" data-zoomed="true"></div>
+          <div class="museum-examination-copy"><div class="museum-detail" aria-live="polite"></div><button type="button" class="museum-zoom" data-zoom-specimen aria-controls="museum-lens-photo">${api.icon('image')} <span>Ver folha inteira</span></button></div>
+        </div>
+        <div class="museum-entry-actions"><button type="button" class="button button-primary" data-save-observation>${api.icon('book')} Guardar no caderno</button><button type="button" class="button button-secondary" data-send-observation>${api.icon('lab')} Testar na bancada</button></div>
+        <p class="museum-entry-status" role="status"></p>
+        <details class="museum-photo-credits"><summary>Créditos das fotografias</summary><ul>${specimens.map((item) => `<li>${e(item.name)} · ${photoCredit(item,e)}</li>`).join('')}</ul></details>` : '<p>As fichas botânicas estão indisponíveis.</p>'}
       </section>
-      <nav class="research-stations" aria-label="Estações do museu">
+      <nav class="research-stations" aria-label="Estações do museu"${stationId ? ' hidden' : ''}>
         ${stations.map((item) => `<button type="button" class="research-station" data-station="${item.id}" aria-pressed="${item === station}">${api.icon(item.icon)}<span>${item.label}</span></button>`).join('')}
       </nav>
       <section class="research-paper museum-station" id="museum-station" aria-labelledby="station-title"></section>
-      <div class="research-route"><p class="research-progress" aria-live="polite"></p></div>
+      <div class="research-route"${stationId ? ' hidden' : ''}><p class="research-progress" aria-live="polite"></p></div>
     </div>`;
     const panel = root.querySelector('#museum-station');
+    const archive = root.querySelector('.museum-entry');
+
+    function saveObservation(status) {
+      if (!plant) return;
+      const saved = api.store.set('museum-observed', {
+        name:plant.name, scientific:plant.scientific, photo:plant.cut || plant.photo,
+        detail:plantFeatures[plant.id].detail
+      },{durable:true});
+      status.textContent = saved ? 'Observação guardada no caderno.' : `Não foi possível guardar a observação. ${api.storageHint || ''}`;
+    }
+
+    function sendObservation(status) {
+      if (!plant) return;
+      saveObservation(status);
+      api.store.set('museumLeaf',plant.id);
+      api.go('lab');
+    }
+
+    function showArchive() {
+      if (!plant) return;
+      const feature = plantFeatures[plant.id];
+      archive.querySelectorAll('[data-specimen]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.specimen === plant.id)));
+      const lens = archive.querySelector('.museum-lens-photo');
+      lens.style.cssText = targetStyle(plant);
+      lens.innerHTML = leafDisplay(plant,e);
+      archive.querySelector('.museum-detail').innerHTML = `<p><i>${e(plant.scientific)}</i></p><h3>${e(feature.detail)}</h3><p>${e(feature.note)}</p>`;
+      const status = archive.querySelector('.museum-entry-status');
+      status.textContent = api.store.get('museum-observed',null)?.name === plant.name ? 'Observação no caderno.' : '';
+      updateLens();
+    }
+
+    function updateLens() {
+      const lens = archive.querySelector('.museum-lens-photo');
+      lens.dataset.zoomed = String(zoomed);
+      archive.querySelector('[data-zoom-specimen] span').textContent = zoomed ? 'Ver folha inteira' : 'Ampliar detalhe';
+    }
+
+    if (plant) {
+      const status = archive.querySelector('.museum-entry-status');
+      archive.querySelectorAll('[data-specimen]').forEach((button) => button.addEventListener('click', () => {
+        plant = specimens.find((item) => item.id === button.dataset.specimen);
+        zoomed = true;
+        showArchive();
+        observed.add('plants');
+        setProgress();
+        if (station.id === 'plants') showPlants();
+      }));
+      archive.querySelector('[data-zoom-specimen]').addEventListener('click', () => {
+        zoomed = !zoomed;
+        updateLens();
+      });
+      archive.querySelector('[data-save-observation]').addEventListener('click',() => saveObservation(status));
+      archive.querySelector('[data-send-observation]').addEventListener('click',() => sendObservation(status));
+      showArchive();
+    }
 
     function setProgress() {
       root.querySelector('.research-progress').textContent = `${observed.size} de 6 estações exploradas`;
@@ -130,10 +200,10 @@
 
     function showPlants() {
       panel.innerHTML = `<div class="research-split">
-        <div class="research-copy"><p class="research-label">HERBÁRIO DIGITAL</p><h2 id="station-title" tabindex="-1">Examine um espécime</h2><p>Escolha uma folha e amplie a fotografia. Procure o detalhe da ficha e guarde-o no caderno quando o encontrar.</p>
-          <div class="museum-specimens" role="group" aria-label="Folhas do herbário">${plants.map((item) => `<button type="button" data-plant="${e(item.id)}" aria-pressed="${plant === item}"><img src="${e(item.cut || item.photo)}" alt="" draggable="false"><span>${e(item.name)}</span></button>`).join('')}</div>
+        <div class="research-copy"><p class="research-label">HERBÁRIO DIGITAL</p><h2 id="station-title" tabindex="-1">Examine um espécime</h2><p data-exhibit-intro>Escolha uma folha e amplie a fotografia. Procure o detalhe da ficha e guarde-o no caderno quando o encontrar.</p>
+          <div class="museum-specimens" role="group" aria-label="Folhas do herbário">${specimens.map((item) => `<button type="button" data-plant="${e(item.id)}" aria-pressed="${plant === item}"><img src="${e(item.cut || item.photo)}" alt="" draggable="false"><span>${e(item.name)}</span></button>`).join('')}</div>
           <div class="research-note plant-fact" aria-live="polite"></div>
-          <div class="plant-actions"${plants.length ? '' : ' hidden'}><button type="button" class="button button-primary" data-save-specimen>${api.icon('book')} Guardar observação</button><button type="button" class="button button-secondary" data-test-specimen>${api.icon('lab')} Testar esta folha</button></div>
+          <div class="plant-actions"${specimens.length ? '' : ' hidden'}><button type="button" class="button button-primary" data-save-specimen>${api.icon('book')} Guardar observação</button><button type="button" class="button button-secondary" data-test-specimen>${api.icon('lab')} Testar esta folha</button></div>
           <p class="research-minor plant-status" role="status"></p>
         </div>
         <figure class="research-figure">
@@ -153,32 +223,24 @@
         panel.querySelectorAll('[data-plant]').forEach((button) => button.setAttribute('aria-pressed', String(plant?.id === button.dataset.plant)));
         picture.innerHTML = plant ? '<span class="figure-tag">Fotografia botânica</span>' + leafDisplay(plant,e) : '';
         panel.querySelector('.plant-credit').innerHTML = photoCredit(plant,e);
-        panel.querySelector('.plant-fact').innerHTML = plant ? `<div class="specimen-taxon"><h3>${e(plant.name)}</h3><p><i>${e(plant.scientific)}</i></p></div><p class="specimen-detail"><strong>Procure na foto</strong> ${e(plantFeatures[plant.id] || plant.name)}</p><p>${plantNotes[plant.id] || ''}</p>` : '<p>As fichas botânicas estão indisponíveis.</p>';
+        const feature = plant && plantFeatures[plant.id];
+        panel.querySelector('.plant-fact').innerHTML = plant ? `<div class="specimen-taxon"><h3>${e(plant.name)}</h3><p><i>${e(plant.scientific)}</i></p></div><p class="specimen-detail"><strong>Procure na foto</strong> ${e(feature.detail)}</p><p>${e(feature.note)}</p>` : '<p>As fichas botânicas estão indisponíveis.</p>';
         const saved = api.store.get('museum-observed',null);
         status.textContent = saved?.name === plant?.name && plant ? 'Observação no caderno.' : '';
         zoom.value = '100';
         magnify();
       }
       panel.querySelectorAll('[data-plant]').forEach((button) => button.addEventListener('click', () => {
-        plant = plants.find((item) => item.id === button.dataset.plant);
+        plant = specimens.find((item) => item.id === button.dataset.plant);
+        zoomed = true;
+        showArchive();
         showPlant();
       }));
-      function saveObservation() {
-        if (!plant) return false;
-        const saved = api.store.set('museum-observed', {
-          name:plant.name, scientific:plant.scientific, photo:plant.cut || plant.photo,
-          detail:plantFeatures[plant.id] || plant.name
-        },{durable:true});
-        status.textContent = saved ? 'Observação guardada no caderno.' : `Não foi possível guardar a observação. ${api.storageHint}`;
-        return saved;
-      }
-      panel.querySelector('[data-save-specimen]').addEventListener('click',saveObservation);
-      panel.querySelector('[data-test-specimen]').addEventListener('click', () => {
-        if (!plant) return;
-        saveObservation();
-        api.store.set('museumLeaf',plant.id);
-        api.go('lab');
+      panel.querySelector('[data-save-specimen]').addEventListener('click',() => {
+        saveObservation(status);
+        showArchive();
       });
+      panel.querySelector('[data-test-specimen]').addEventListener('click',() => sendObservation(status));
       zoom.addEventListener('input',magnify);
       showPlant();
     }
@@ -246,7 +308,119 @@
       }));
     }
 
-    const modules = {concept:showConcept,history:showHistory,plants:showPlants,light:showLight,image:showImage,art:showArt};
+    function showFossils() {
+      const views=[
+        'As nervuras são marcas da parte externa da concha. Observe como elas cruzam as voltas da espiral.',
+        'O corte esquemático expõe as câmaras separadas por paredes chamadas septos.'
+      ];
+      panel.innerHTML = `<div class="research-split">
+        <div class="research-copy"><h2 id="station-title">Observe um amonite</h2>
+          <p>Amonites eram moluscos marinhos. A concha podia deixar marcas na rocha ou ser preservada como fóssil.</p>
+          <div class="research-chips" aria-label="Vista do fóssil">
+            <button type="button" data-fossil-view="0" aria-pressed="true">Concha</button>
+            <button type="button" data-fossil-view="1" aria-pressed="false">Corte</button>
+          </div>
+          <p class="research-response" data-fossil-caption aria-live="polite">${views[0]}</p>
+        </div>
+        <figure class="research-figure"><div class="museum-fossil-stage" role="img" aria-label="Diagrama da concha espiral de um amonite"></div><figcaption>Ilustração esquemática em pixels.</figcaption></figure>
+      </div>`;
+      for (const button of panel.querySelectorAll('[data-fossil-view]')) {
+        button.addEventListener('click',()=>{
+          const crossSection=button.dataset.fossilView==='1';
+          const figure=panel.querySelector('.museum-fossil-stage');
+          figure.toggleAttribute('data-section',crossSection);
+          figure.setAttribute('aria-label',crossSection?'Corte esquemático com câmaras e septos':'Diagrama da concha espiral de um amonite');
+          panel.querySelector('[data-fossil-caption]').textContent=views[Number(crossSection)];
+          for (const option of panel.querySelectorAll('[data-fossil-view]')) option.setAttribute('aria-pressed',String(option===button));
+        });
+      }
+    }
+
+    function showSky() {
+      const targets = {
+        moon: {label:'Lua', x:71, y:29, caption:'A Lua reflete a luz do Sol.'},
+        belt: {label:'Três Marias', x:29, y:35, caption:'Alnitak, Alnilam e Mintaka formam o Cinturão de Órion.'}
+      };
+      panel.innerHTML = `<div class="museum-observing">
+        <header class="scope-header"><h2 id="station-title">Terraço de observação</h2><div class="research-chips" aria-label="Alvo de observação">
+          ${Object.entries(targets).map(([id,target],i)=>`<button type="button" data-scope-target="${id}" aria-pressed="${i===0}">${target.label}</button>`).join('')}
+        </div></header>
+        <div class="scope-field" data-aim-scope tabindex="0" role="group" aria-label="Mira do telescópio. Use setas ou aponte no céu.">
+          <i class="scope-target scope-moon" aria-hidden="true"></i><i class="scope-target scope-belt" aria-hidden="true"></i>
+          <i class="scope-reticle" aria-hidden="true"></i>
+        </div>
+        <div class="scope-tools">
+          <label>Foco <input type="range" min="0" max="100" value="34" data-scope-focus></label>
+          <button type="button" class="scope-record" data-record-sky disabled>Registrar</button>
+        </div>
+        <p data-scope-feedback role="status">Aponte para a Lua.</p>
+        <p class="scope-credit">Céu esquemático. A posição dos astros varia com o local, a data e a hora.</p>
+      </div>`;
+      const scope=panel.querySelector('[data-aim-scope]');
+      const dial=panel.querySelector('[data-scope-focus]');
+      const record=panel.querySelector('[data-record-sky]');
+      const feedback=panel.querySelector('[data-scope-feedback]');
+      const known=api.store.get('museum-sky-observed',[]);
+      const observations=new Set(Array.isArray(known)?known:[]);
+      let selection='moon', x=50, y=52;
+      const bound=(value, min, max)=>Math.max(min,Math.min(max,value));
+
+      function update() {
+        const target=targets[selection];
+        const centered=Math.hypot(x-target.x,(y-target.y)*.72)<=7;
+        const sharp=Math.abs(Number(dial.value)-74)<=10;
+        scope.style.setProperty('--aim-x',x+'%');
+        scope.style.setProperty('--aim-y',y+'%');
+        scope.style.setProperty('--scope-blur',(Math.abs(Number(dial.value)-74)/24).toFixed(2)+'px');
+        scope.toggleAttribute('data-centered',centered);
+        scope.toggleAttribute('data-locked',centered && sharp);
+        record.disabled=!centered || !sharp;
+        record.textContent=observations.has(selection)?'Registrado':'Registrar';
+        feedback.textContent=!centered?`Aponte para ${selection==='moon'?'a Lua':'as Três Marias'}.`:
+          !sharp?'Alvo no centro. Ajuste o foco.':observations.has(selection)?'No diário. '+target.caption:'Imagem nítida. Registre a observação.';
+      }
+
+      function aimAt(event) {
+        const box=scope.getBoundingClientRect();
+        x=bound(Math.round((event.clientX-box.left)*100/box.width),3,97);
+        y=bound(Math.round((event.clientY-box.top)*100/box.height),4,74);
+        update();
+      }
+      scope.addEventListener('pointerdown',event=>{
+        scope.setPointerCapture?.(event.pointerId);
+        scope.focus({preventScroll:true});
+        aimAt(event);
+      });
+      scope.addEventListener('pointermove',event=>{
+        if(scope.hasPointerCapture?.(event.pointerId)) aimAt(event);
+      });
+      const movement={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]};
+      scope.addEventListener('keydown',event=>{
+        const delta=movement[event.key];
+        if(!delta) return;
+        event.preventDefault();
+        x=bound(x+delta[0],3,97);
+        y=bound(y+delta[1],4,74);
+        update();
+      });
+      dial.addEventListener('input',update);
+      for(const button of panel.querySelectorAll('[data-scope-target]')) {
+        button.addEventListener('click',()=>{
+          selection=button.dataset.scopeTarget;
+          for(const option of panel.querySelectorAll('[data-scope-target]')) option.setAttribute('aria-pressed',String(option===button));
+          update();
+          scope.focus({preventScroll:true});
+        });
+      }
+      record.addEventListener('click',()=>{
+        observations.add(selection);
+        api.store.set('museum-sky-observed',[...observations]);
+        update();
+      });
+      update();
+    }
+
+    const modules = {concept:showConcept,history:showHistory,plants:showPlants,fossils:showFossils,sky:showSky,light:showLight,image:showImage,art:showArt};
     const stationButtons = root.querySelectorAll('[data-station]');
     function openStation(id) {
       station = stations.find((item) => item.id === id);
@@ -256,10 +430,6 @@
       setProgress();
     }
     stationButtons.forEach((button) => button.addEventListener('click', () => openStation(button.dataset.station)));
-    root.querySelector('.museum-open-herbarium').addEventListener('click', () => {
-      openStation('plants');
-      panel.querySelector('#station-title').focus();
-    });
     modules[station.id]();
     setProgress();
   };
@@ -287,7 +457,7 @@
     root.innerHTML = `<div class="research-room field-room">
       ${heading('CADERNO DE CAMPO', 'Observatório Ambiental', 'Investigue uma paisagem urbana, compare condições de luz e anote uma pergunta para levar ao campo.')}
       <section class="research-paper field-atlas" aria-labelledby="field-title">
-        <header class="research-section"><div><p class="research-label">BIODIVERSIDADE URBANA</p><h2 id="field-title">Natureza e cidade na mesma cena</h2></div><span class="field-count" aria-live="polite">1 de 4 pontos</span></header>
+        <header class="research-section"><div><p class="research-label">BIODIVERSIDADE URBANA</p><h2 id="field-title">Natureza e cidade na mesma cena</h2></div><div><span class="field-count" aria-live="polite">1 de 4 pontos</span> <button class="lab-text-button" type="button" data-field-check>Fazer atividade</button></div></header>
         <div class="field-atlas-grid">
           <figure class="field-photo">
             <div class="field-photo-stage"><img src="${park.photo}" width="1280" height="797" alt="Via no Parque Ibirapuera entre árvores, com folhagem, solo exposto e sombras no pavimento.">
@@ -327,6 +497,20 @@
           </form>
         </section>
       </div>
+      <section class="research-paper field-night" aria-labelledby="field-night-title">
+        <h2 id="field-night-title">A cidade que perdeu estrelas</h2>
+        <p>Num cenário futuro, a cidade cresceu ao redor do observatório. Experimente proteger as luminárias para reduzir a luz espalhada no céu.</p>
+        <div class="field-night-scene" aria-label="Ilustração de uma cidade ao redor do observatório" role="img">
+          ${[[18,23],[24,15],[38,18],[51,12],[66,24],[81,12],[34,34],[59,30],[76,35],[88,23],[91,38],[72,17]].map(([x,y],i)=>`<i data-night-star="${i}" style="--x:${x}%;--y:${y}%"></i>`).join('')}
+        </div>
+        <label class="research-range">Proteção das luminárias <input type="range" min="0" max="100" value="20" data-night-shield><output>20%</output></label>
+        <p class="research-minor" data-night-count role="status"></p>
+      </section>
+      <section class="research-paper field-investigation" aria-labelledby="field-investigation-title">
+        <h2 id="field-investigation-title">Da luz à impressão</h2>
+        <div data-field-question></div>
+        <div class="field-activity" hidden>${window.Fitotipia.activity.markup()}</div>
+      </section>
     </div>`;
 
     const points = root.querySelectorAll('[data-point]');
@@ -390,6 +574,62 @@
     cloud.addEventListener('input',compare);
     compare();
 
+    const shield=root.querySelector('[data-night-shield]');
+    const night=root.querySelector('.field-night-scene');
+    const stars=[...night.querySelectorAll('[data-night-star]')];
+    function showNight() {
+      const protection=Number(shield.value);
+      shield.nextElementSibling.value=protection+'%';
+      const visible=3+Math.round(protection*.09);
+      night.style.setProperty('--sky-glare',(100-protection)/133);
+      stars.forEach((star,i)=>star.toggleAttribute('data-visible',i<visible));
+      root.querySelector('[data-night-count]').textContent=`${visible} de ${stars.length} estrelas visíveis neste modelo didático.`;
+    }
+    shield.addEventListener('input',showNight);
+    showNight();
+
+    const fieldPanel=root.querySelector('[data-field-question]');
+    const fieldActivity=root.querySelector('.field-activity');
+    const activity=window.Fitotipia.activity.attach(fieldActivity.querySelector('.lab-demo'));
+    const checks=[
+      {prompt:'Onde a folha costuma receber mais luz direta, mantendo o mesmo horário e o mesmo céu?',
+        answers:['Em área aberta','Sob a copa'],correct:0,hint:'Observe a sombra no pavimento. A copa intercepta parte da luz.'},
+      {prompt:'Para comparar duas exposições, o que você deve manter igual?',
+        answers:['A folha, a máscara e o tempo','Só a cor da bandeja'],correct:0,hint:'Mude uma condição por vez para investigar o efeito da luz.'},
+    ];
+    let question=0;
+    function showFieldQuestion() {
+      const item=checks[question];
+      fieldPanel.innerHTML=`<p class="field-quiz-progress">${question+1} de ${checks.length}</p>
+        <p>${item.prompt}</p><div class="field-quiz-options">${item.answers.map((label,index)=>`<button type="button" class="button button-secondary" data-field-answer="${index}">${label}</button>`).join('')}</div>
+        <p data-field-response role="status"></p>`;
+    }
+    fieldPanel.addEventListener('click',event=>{
+      const button=event.target.closest('[data-field-answer]');
+      if(!button) return;
+      const item=checks[question];
+      if(Number(button.dataset.fieldAnswer)!==item.correct) {
+        fieldPanel.querySelector('[data-field-response]').textContent=item.hint;
+        return;
+      }
+      question++;
+      if(question<checks.length) {
+        showFieldQuestion();
+        fieldPanel.querySelector('button').focus({preventScroll:true});
+        return;
+      }
+      fieldPanel.innerHTML='<p>Agora acompanhe o que acontece com a folha, da montagem à revelação.</p>';
+      fieldActivity.hidden=false;
+      fieldActivity.querySelector('h2').focus({preventScroll:true});
+      fieldActivity.scrollIntoView({block:'nearest'});
+      activity.start();
+    });
+    showFieldQuestion();
+    root.querySelector('[data-field-check]').addEventListener('click',()=>{
+      fieldPanel.closest('section').scrollIntoView({block:'start'});
+      (fieldPanel.querySelector('button') || fieldActivity.querySelector('h2')).focus({preventScroll:true});
+    });
+
     root.querySelector('.field-to-lab').addEventListener('click', () => {
       api.store.set('observatoryLight',shadeIndex);
       api.go('lab');
@@ -406,6 +646,7 @@
       if (saved) status.innerHTML = 'Nota guardada. <a href="#galeria">Abrir galeria</a>';
       else status.textContent = `Não foi possível guardar a nota. ${api.storageHint}`;
     });
+    return () => activity.stop();
   };
 
   const exhibit = [
@@ -432,97 +673,21 @@
     }
   ];
 
-  function installExhibit(root, api, draft) {
-    const game = root.querySelector('.curation-game');
-    const board = game.querySelector('.curation-board');
-    const stations = board.querySelectorAll('[data-curate]');
-    const caption = game.querySelector('.curation-feedback');
-    const label = game.querySelector('.curation-progress');
-    const curator = board.querySelector('.curator');
-    const restart = game.querySelector('.curation-replay');
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const visited = new Set();
-    let playerX = 9;
-    let timer;
-    let arriveTimer;
-
-    function displayProgress(active = -1) {
-      const next = exhibit.findIndex((_, index) => !visited.has(index));
-      label.innerHTML = `<span class="curation-segments" aria-hidden="true">${exhibit.map((_, index) => `<i class="${visited.has(index) ? 'complete' : ''}"></i>`).join('')}</span> ${visited.size} de ${exhibit.length} quadros`;
-      stations.forEach((button,index) => {
-        button.classList.toggle('is-assembled',visited.has(index));
-        button.toggleAttribute('data-next',index === next);
-        button.classList.toggle('is-current',index === active);
-        if (index === active) button.setAttribute('aria-current','step');
-        else button.removeAttribute('aria-current');
-      });
-    }
-
-    function walkTo(point) {
-      window.clearTimeout(timer);
-      window.clearTimeout(arriveTimer);
-      const duration = playerX === point.x || motion.matches ? 0 : Math.max(200,Math.min(460,Math.abs(point.x - playerX) * 9));
-      curator.style.setProperty('--step-duration', duration + 'ms');
-      curator.dataset.direction = playerX < point.x ? 'right' : 'left';
-      curator.classList.toggle('is-walking',duration > 0);
-      curator.style.setProperty('--walk',point.x + '%');
-      curator.style.setProperty('--depth','90%');
-      playerX = point.x;
-
-      function faceFrame() {
-        curator.dataset.direction = 'up';
-        curator.style.setProperty('--depth','81.5%');
-        curator.classList.toggle('is-walking', !motion.matches);
-        arriveTimer = window.setTimeout(() => curator.classList.remove('is-walking'), 160);
-      }
-      if (duration) timer = window.setTimeout(faceFrame,duration);
-      else faceFrame();
-    }
-
-    function visit(index) {
-      const point = exhibit[index];
-      visited.add(index);
-      displayProgress(index);
-      walkTo(point);
-      const finished = visited.size === exhibit.length;
-      const labDetail = index === 2 && validImage(draft?.image)
-        ? `<p class="curation-draft-note">${api.icon('check')} Sua impressão do laboratório está pronta para entrar no mural.</p>`
-        : '';
-      caption.innerHTML = `<div class="curation-response"><div class="curation-fact">
-        <p class="research-label">${finished ? 'EXPOSIÇÃO MONTADA!' : point.name}</p><h3>${point.title}</h3><p>${point.text}</p>${labDetail}
-        ${!finished ? `<button class="button button-secondary curation-advance" type="button">Próximo quadro</button>` : '<button class="button button-primary curation-reflect" type="button">Registrar minha descoberta</button>'}
-        </div><div class="curation-evidence" data-pictures="${point.pictures.length}">${point.pictures.map((picture) => `<figure><img src="assets/${picture.file}" alt="${picture.alt}" width="160" height="104"><figcaption>${picture.label}${picture.author ? `<small>${picture.author}</small>` : ''}</figcaption></figure>`).join('')}</div></div>`;
-      caption.querySelector('.curation-advance')?.addEventListener('click', () => {
-        const next = exhibit.findIndex((_, option) => !visited.has(option));
-        stations[next].focus();
-        visit(next);
-      });
-      caption.querySelector('.curation-reflect')?.addEventListener('click', () => root.querySelector('.circulation-form textarea').focus());
-      restart.hidden = !finished;
-    }
-
-    stations.forEach((button,index) => button.addEventListener('click', () => visit(index)));
-    restart.addEventListener('click', () => {
-      window.clearTimeout(timer);
-      window.clearTimeout(arriveTimer);
-      visited.clear();
-      playerX = 9;
-      curator.style.setProperty('--step-duration','0ms');
-      curator.style.setProperty('--walk','9%');
-      curator.style.setProperty('--depth','90%');
-      curator.dataset.direction = 'right';
-      curator.classList.remove('is-walking');
-      restart.hidden = true;
-      caption.innerHTML = '<p>Toque num quadro para descobrir como uma folha vira imagem.</p>';
-      displayProgress();
-      stations[0].focus();
-    });
-    displayProgress();
-    return () => {
-      window.clearTimeout(timer);
-      window.clearTimeout(arriveTimer);
-    };
-  }
+  rooms.galleryFrame = (root,api,index) => {
+    const point=exhibit[index];
+    root.innerHTML=`<div class="gallery-frame-story">
+      <div class="gallery-frame-images" data-count="${point.pictures.length}">
+        ${point.pictures.map(picture=>`<figure><img src="assets/${picture.file}" alt="${picture.alt}" width="160" height="104"><figcaption>${picture.label}${picture.author?`<small>${picture.author}</small>`:''}</figcaption></figure>`).join('')}
+      </div>
+      <div class="gallery-frame-copy"><h2>${point.title}</h2><p>${point.text}</p>
+        <details><summary>Fontes e créditos</summary>
+          <p>${external(credits.unicamp,'Pesquisa da Unicamp')} · ${external(credits.puc,'Pesquisa da PUC-SP')} · ${external(credits.noma,'Binh Danh no NOMA')}</p>
+          <p>${photoCredit(window.Botany?.find(plant=>plant.id===(index===0?'monstera':'pothos')),api.escape)}
+            ${index===2?external('https://doi.org/10.3390/jzbg6030041','Larrea Solórzano et al. (2025), fig. 1 · CC BY 4.0'):''}</p>
+        </details>
+      </div>
+    </div>`;
+  };
 
   function validImage(value) {
     return typeof value === 'string' && /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value);
@@ -532,7 +697,78 @@
     return typeof value === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(value);
   }
 
-  rooms.gallery = (root, api) => {
+  const curatorialWorks = {
+    city:{title:'Parque Ibirapuera', type:'Fotografia de campo', image:'assets/rooms-ibirapuera.webp', credit:'Wilfredor · CC0', source:park.source},
+    print:{title:'Músico Salasaka', type:'Fitotipia real', image:'assets/real-fitotipia.webp', credit:'Larrea Solórzano et al. · CC BY 4.0', source:'https://doi.org/10.3390/jzbg6030041'},
+    sky:{title:'Terraço de observação', type:'Ilustração didática', image:'assets/trail-observation-deck.png', credit:'Arte em pixels do projeto'}
+  };
+  const exhibitionKey='gallery-mini-exhibit';
+
+  function mountCurator(container, wall, api) {
+    const saved=api.store.get(exhibitionKey,[]);
+    const hanging=[null,null,null];
+    if (Array.isArray(saved)) saved.slice(0,3).forEach((id,i)=>{ if (Object.hasOwn(curatorialWorks,id)) hanging[i]=id; });
+    const frameNames=['Entrada','Centro','Saída'];
+    const filmStrip=pieces=>pieces.map((id,i)=>{
+      const piece=curatorialWorks[id];
+      return piece ? `<figure><img src="${piece.image}" width="108" height="72" alt="${piece.title}"><figcaption><strong>${piece.title}</strong><span>${piece.type}</span>
+        <small>${piece.source?external(piece.source,piece.credit):piece.credit}</small></figcaption></figure>`:
+        `<div class="curator-empty">${frameNames[i]}</div>`;
+    }).join('');
+
+    if (wall && hanging.some(Boolean)) {
+      wall.innerHTML='<h3>Parede montada por você</h3><div class="curator-wall">'+filmStrip(hanging)+'</div>';
+    }
+    if (!container) return;
+    container.innerHTML=`<div class="curator-intro"><h2 id="curator-title">Monte uma exposição</h2>
+      <p>Escolha uma peça e pendure em uma moldura. A ordem muda o caminho de quem visita.</p></div>
+      <div class="curator-works" aria-label="Peças disponíveis">${Object.entries(curatorialWorks).map(([id,piece])=>`<button type="button" data-curator-work="${id}" aria-pressed="false"><img src="${piece.image}" alt="" width="92" height="52"><span>${piece.type}</span></button>`).join('')}</div>
+      <div class="curator-wall curator-slots">${frameNames.map((label,i)=>`<button type="button" aria-label="Moldura ${label.toLowerCase()}" data-curator-slot="${i}"></button>`).join('')}</div>
+      <div class="curator-footer"><button type="button" class="button button-primary" data-curator-publish>Expor no mural</button><p data-curator-status role="status"></p></div>`;
+    let choice=null;
+    const slots=[...container.querySelectorAll('[data-curator-slot]')];
+    const works=[...container.querySelectorAll('[data-curator-work]')];
+    const status=container.querySelector('[data-curator-status]');
+    const publish=container.querySelector('[data-curator-publish]');
+    function update() {
+      slots.forEach((slot,i)=>{
+        const piece=curatorialWorks[hanging[i]];
+        slot.innerHTML=piece ? `<img src="${piece.image}" width="100" height="70" alt=""><span>${piece.title}</span>`:
+          `<span class="curator-empty">${frameNames[i]}</span>`;
+        slot.setAttribute('aria-label',`${frameNames[i]} · ${piece?piece.title:'moldura vazia'}`);
+      });
+      works.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.curatorWork===choice)));
+      publish.disabled=hanging.filter(Boolean).length<2;
+    }
+    container.addEventListener('click',event=>{
+      const button=event.target.closest('button');
+      if(!button) return;
+      if(button.dataset.curatorWork) {
+        choice=button.dataset.curatorWork;
+        status.textContent='Escolha a moldura.';
+      } else if(button.hasAttribute('data-curator-slot')) {
+        const index=Number(button.dataset.curatorSlot);
+        if(!choice) {
+          choice=hanging[index];
+          status.textContent=choice?'Escolha outra moldura para mover esta peça.':'Escolha uma peça primeiro.';
+          update();
+          return;
+        }
+        const previous=hanging.indexOf(choice);
+        if(previous>=0) hanging[previous]=hanging[index];
+        hanging[index]=choice;
+        status.textContent=curatorialWorks[choice].title+' · '+frameNames[index]+'.';
+        choice=null;
+      } else if(button===publish) {
+        status.textContent=api.store.set(exhibitionKey,[...hanging],{durable:true})?
+          'Exposição montada. Visite o mural para ver seu percurso.':'O navegador não conseguiu salvar a exposição.';
+      }
+      update();
+    });
+    update();
+  }
+
+  rooms.galleryArchive = (root, api, station) => {
     const e = api.escape;
     const draft = api.store.get('draft',null);
     const canUseDraft = validImage(draft?.image);
@@ -541,27 +777,16 @@
     let fieldPoint = null;
     let deletedItem = null;
 
-    root.innerHTML = `<div class="research-room gallery-room">
-      ${heading('RESULTADOS E PARTICIPAÇÃO', 'Galeria Ciência que Circula', 'Monte uma exposição em 8 bits e registre o que a sua investigação levantou.')}
-      <section class="research-paper curation-game" aria-labelledby="curation-title">
-        <header class="research-section"><div><p class="research-label">MICROJOGO DE CURADORIA</p><h2 id="curation-title">Monte a exposição</h2></div><span class="curation-progress" aria-live="polite"></span></header>
-        <div class="curation-board">
-          <img class="curation-scene" src="assets/rooms-curation.png" width="440" height="202" alt="" draggable="false">
-          ${exhibit.map((point,index) => `<button class="curation-station" type="button" data-curate="${index}" style="--pos:${point.x}%"><span class="curation-plaque"><i aria-hidden="true">${index+1}</i> ${point.name}</span></button>`).join('')}
-          <div class="curator" data-direction="right" aria-hidden="true"><span class="curator-sprite"></span></div>
-        </div>
-        <div class="curation-bottom"><div class="curation-feedback" aria-live="polite"><p>Toque num quadro para descobrir como uma folha vira imagem.</p></div>
-        <div class="curation-tools"><details><summary>Fontes e créditos</summary><p>${external(credits.unicamp,'Fitotipia na Unicamp')} · ${external(credits.puc,'Pesquisa da PUC-SP')} · ${external(credits.noma,'Binh Danh no NOMA')}</p>
-        <p>${photoCredit(window.Botany?.find((plant) => plant.id === 'monstera'),e)} · ${photoCredit(window.Botany?.find((plant) => plant.id === 'pothos'),e)}. A comparação de luz aplica simulação digital à fotografia de jiboia.</p><p>${external('https://doi.org/10.3390/jzbg6030041','Fitotipia real · Larrea Solórzano et al. (2025), fig. 1 · CC BY 4.0')}</p></details>
-        <button class="button button-secondary curation-replay" type="button" hidden>${api.icon('reset')} Jogar novamente</button></div></div>
-      </section>
+    root.innerHTML = `<div class="research-room gallery-room gallery-compact" data-station="${station}">
       <div class="circulation-layout">
-        <section class="research-paper circulation-wall" aria-labelledby="wall-title">
+        <section class="research-paper circulation-wall" aria-labelledby="wall-title"${station==='mural'?'':' hidden'}>
           <header class="research-section"><div><p class="research-label">EXPOSIÇÃO DIGITAL</p><h2 id="wall-title">Mural de descobertas</h2></div></header>
           <p id="gallery-count" class="research-minor"></p>
+          <div data-curator-wall></div>
           <div class="circulation-cards" id="gallery-cards"></div>
         </section>
-        <section class="research-paper circulation-workbench" aria-labelledby="reflection-title">
+        <section class="research-paper circulation-workbench" aria-labelledby="reflection-title"${station==='legenda'?'':' hidden'}>
+          ${station==='legenda'?'<section class="curator-board" data-curator-board data-room-input aria-labelledby="curator-title"></section>':''}
           <p class="research-label">PARTICIPE</p><h2 id="reflection-title">O que você descobriu?</h2>
           <p>Dê um título à descoberta e descreva o que você observou. O registro vira uma ficha para apresentar ou imprimir.</p>
           <form class="circulation-form">
@@ -575,11 +800,11 @@
           </form>
         </section>
       </div>
-      <section class="research-paper caipora-card" aria-labelledby="caipora-title">
+      <details class="research-paper caipora-card"${station==='mural'?'':' hidden'}><summary>Projeto Caipora</summary>
         <span class="research-figure-icon">${api.icon('leaf')}</span><div><p class="research-label">PARTICIPAÇÃO E RETORNO SOCIAL</p><h2 id="caipora-title">Projeto Caipora</h2>
         <p>Ciência que Circula aproxima estudantes da natureza por meio da fotografia, da experimentação e da observação ambiental. A continuidade da proposta se liga à participação comunitária e às ações sociais do Projeto Caipora.</p>
         <p>Quando você comunica o que observou, a pergunta que surgiu e como investigou, outras pessoas podem discutir a descoberta e dar continuidade ao trabalho na comunidade.</p></div>
-      </section>
+      </details>
       <dialog class="discovery-dialog" aria-labelledby="discovery-title"></dialog>
     </div>`;
 
@@ -588,6 +813,7 @@
     const form = root.querySelector('.circulation-form');
     const status = root.querySelector('.circulation-status');
     const presentation = root.querySelector('.discovery-dialog');
+    mountCurator(root.querySelector('[data-curator-board]'),root.querySelector('[data-curator-wall]'),api);
 
     function entries() {
       const saved = api.store.get('galleryEntries',[]);
@@ -611,7 +837,7 @@
         <p class="discovery-note">${e(item.note || '')}</p></div>
         <div class="discovery-controls"><button class="button button-primary" type="button" data-print-discovery>Imprimir ficha</button></div>
       </article>`;
-      presentation.showModal();
+      presentation.show();
     }
 
     function display() {
@@ -700,10 +926,8 @@
       form.elements.note.focus();
     });
     display();
-    const cleanup = installExhibit(root,api,draft);
     return () => {
       if (presentation.open) presentation.close();
-      cleanup();
     };
   };
 })();

@@ -43,6 +43,29 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-02 · Novo · Junção com o trabalho da líder (branch `juncao-lider`, não publicada)
+**Origem:** zip enviado pela líder do grupo, que partiu da versão `ba6d689`. O conteúdo dela, sem alterações, está na branch `lider-zip`.
+
+**O que ela trouxe:** Expedição, Museu e Galeria em cenários por onde se anda, com regras em Lua (`rules/expedition.lua`) executadas no navegador pelo Fengari 0.1.4 (`vendor/`), guias Íris e professor Delton, bancada com dois pesquisadores e atividade no Observatório. A Expedição passou de 5 para 4 registros, e saíram os desafios do Mirante e a pontuação.
+
+**Delton:** o responsável pelo site confirmou que é uma pessoa real e que autorizou o uso.
+
+**Conflitos resolvidos:** `js/app.js` (linha da Expedição no caderno), `js/rooms.js` (fim do Museu) e `sw.js` (versão v11).
+
+**Adaptações feitas na junção:**
+- Botão "Caderno" no topo das telas de jogo. O cabeçalho do site some nelas, e o Caderno, "Levar no celular" e "Novo visitante" só eram alcançados pelo portal. O botão da faixa virou "Guia".
+- As teclas do jogo não agem com uma janela aberta.
+- A "Próxima parada" não aparece nessas telas, que têm saídas no mapa.
+- A transição entre ambientes só esmaece nas telas de jogo, porque elas são `position: fixed`.
+- QR code: 4 registros, e a posição salva da trilha vai junto (`expedition-lua`). Sem ela, abrir a Expedição no celular zeraria os registros. O progresso da versão publicada é convertido.
+- Setas do celular de 38×32 para 50×44 px.
+
+**Erro corrigido na versão dela:** "Imprimir ficha", na Galeria, imprimia a tela do jogo. Agora imprime só a ficha (conferido em PDF gerado pelo Edge).
+
+**Verificação (local):** Expedição jogada até 4/4; as 8 vitrines do Museu abertas; 3 quadros, exposição montada e ficha publicada na Galeria; caderno, QR ida e volta, modo estande e "Novo visitante" a partir dos jogos; Desafio e Laboratório; 375 px (667 e 812 de altura), 768 px e 1366 px sem rolagem lateral; offline com o servidor desligado; sem erros novos no console. **Não testado:** os passeios guiados de Íris e Delton até o fim, o telescópio, a atividade do Observatório com respostas, leitores de tela e aparelhos reais. Os scripts de `art/` não foram executados.
+
+**Pendências:** revisão científica dos textos novos (fósseis, astronomia, atividade) e confirmação, com a líder, da origem das imagens de referência citadas no README.
+
 ### 2026-12-02 · Melhoria · PDF do caderno com todos os registros
 **Arquivos:** `js/app.js`, `css/style.css`
 

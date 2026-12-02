@@ -19,6 +19,8 @@
 
   /* 3. Transição curta entre ambientes */
   .motion-enter { animation: motion-enter .32s ease-out backwards; }
+  /* Telas de jogo são position: fixed: um transform em #room as deslocaria. Só esmaece. */
+  .motion-enter:has(.trail-game) { animation-name: motion-develop; }
 
   /* 4. Portal: folhas caindo devagar e um feixe de luz, atrás do conteúdo */
   .motion-leaves { display: block; container-type: size; position: absolute; z-index: -1; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }

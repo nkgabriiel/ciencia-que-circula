@@ -9,7 +9,7 @@
   const PREFIX = 'caderno=';
   const FORMAT = 1;
   const MAX_VERSION = 25; // acima disso o código fica denso demais para ler numa tela
-  const STATIONS = ['guava', 'bancada', 'exposicao', 'contraste', 'microambiente'];
+  const STATIONS = ['folha', 'prensa', 'luz', 'impressao']; // iguais a `records` em js/game.js
 
   const list = value => Array.isArray(value) ? value : [];
   const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -45,8 +45,9 @@
       const result = {
         observation: plant ? { name: plant.name, scientific: plant.scientific, photo: plant.cut || plant.photo, detail: text(leaf[1], 120) || plant.name } : null,
         runs: list(runs).slice(0, 3).map(unpackRun).filter(Boolean),
-        stations: whole(game?.[0], 0, 5),
-        score: whole(game?.[1], 0, 4),
+        stations: whole(game?.[0], 0, 4),
+        sample: ['guava', 'monstera'].includes(game?.[1]) ? game[1] : '',
+        trailLight: game?.[2] === 'shade' ? 'shade' : 'sun',
         best: Array.from({ length: 5 }, (_, index) => whole(list(best)[index], 0, 3)),
         field: text(field?.[0], 320) ? { text: text(field[0], 320), point: text(field[1], 60) } : null,
         gallery: list(gallery).slice(0, 12).map(item => ({
@@ -79,7 +80,7 @@
           FORMAT,
           plant ? [plant.id, text(observation.detail, 120)] : 0,
           list(store.get('lab-history-photo', [])).map(cleanRun).filter(Boolean).slice(0, 3).map(packRun),
-          [list(store.get('gameDiscoveries', [])).length, whole(store.get('gameScore', null)?.score, 0, 4)],
+          [whole(list(store.get('gameDiscoveries', [])).length, 0, 4), text(list(store.get('expedition-lua', []))[4], 12), text(list(store.get('expedition-lua', []))[8], 8)],
           list(store.get('challenge', null)?.best).map(value => whole(value, 0, 3)),
           text(field?.text, limit) ? [text(field.text, limit), text(field.point, 60)] : 0,
           entries.slice(0, count).map(item => [text(item.title, 60), text(item.note, limit), text(item.fieldPoint, 60), cleanRun(item.run) ? packRun(cleanRun(item.run)) : 0])
@@ -122,7 +123,7 @@
         inbox.querySelector('.arrival-list').innerHTML = [
           observation && `Folha observada: ${escape(observation.name)}`,
           runs.length && `${runs.length === 1 ? '1 ensaio' : `${runs.length} ensaios`} de fitotipia`,
-          stations && `${stations} de 5 registros da Expedição`,
+          stations && `${stations} de 4 registros da Expedição`,
           starCount && `${starCount} de 15 estrelas no Desafio`,
           field && `Nota ambiental: “${escape(field.text.slice(0, 70))}${field.text.length > 70 ? '…' : ''}”`,
           gallery.length && `${gallery.length === 1 ? '1 descoberta' : `${gallery.length} descobertas`} no mural`
@@ -132,7 +133,7 @@
       }
 
       async function save() {
-        const { observation, runs, stations, score, best, field, gallery } = received;
+        const { observation, runs, stations, sample, trailLight, best, field, gallery } = received;
         let saved = true;
         const keep = (key, value) => { saved = store.set(key, value, { durable: true }) && saved; };
         if (observation) keep('museum-observed', observation);
@@ -140,8 +141,9 @@
         if (field) keep('fieldNote', field);
         if (stations > list(store.get('gameDiscoveries', [])).length) {
           keep('gameDiscoveries', STATIONS.slice(0, stations));
-          keep('gameCompleted', stations === 5);
-          if (stations >= 4) keep('gameScore', { score, total: 4 });
+          keep('gameCompleted', stations === STATIONS.length);
+          // Posição salva da trilha: sem ela, abrir a Expedição zeraria os registros recebidos.
+          if (sample) keep('expedition-lua', [4, 10, 'right', stations, sample, stations >= 2 ? 3 : 0, '', stations >= 3 ? '1' : '0', trailLight]);
         }
         if (best.some(Boolean)) {
           const mine = list(store.get('challenge', null)?.best);
