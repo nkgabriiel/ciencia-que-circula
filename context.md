@@ -47,6 +47,13 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-02 · Publicação · Tela de chamada, desenho na folha e QR code do desenho
+**O que foi feito:** com o ok do responsável pelo site, a `chamada-e-desenho` entrou na `master` (avanço direto, a partir de `f708bb0`) e foi publicada. As entradas abaixo marcadas com essa branch estão no ar. `sw.js` na v12.
+
+**Para voltar à versão anterior:** restaurar os arquivos de `f708bb0` num commit novo (`git rm -rq .`, `git checkout f708bb0 -- .`, commit e push) e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Teste do responsável, antes de publicar:** a câmera de um celular leu o QR do desenho gerado no PC e abriu o site publicado (modelo do aparelho não informado). A chegada do desenho e o salvamento da imagem em aparelho real serão testados com a versão no ar.
+
 ### 2026-12-02 · Novo · QR code do desenho: a pessoa salva a imagem no próprio celular (branch `chamada-e-desenho`)
 **Arquivos:** `js/mark.js`, `js/app.js`, `js/takeaway.js`, `README.md`
 
