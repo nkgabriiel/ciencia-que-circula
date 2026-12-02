@@ -21,7 +21,7 @@ local door = {7,6}
 local directions = {{0,-1,"up"},{-1,0,"left"},{1,0,"right"},{0,1,"down"}}
 local by_dir = {}
 for _, d in ipairs(directions) do by_dir[d[3]] = d end
--- Diagonais, só na Galeria. O personagem olha para o lado, porque os sprites têm quatro vistas.
+-- Diagonais. O personagem olha para o lado, porque os sprites têm quatro vistas.
 local diagonals = {["up-left"]={-1,-1,"left"},["up-right"]={1,-1,"right"},["down-left"]={-1,1,"left"},["down-right"]={1,1,"right"}}
 local eight_ways = {}
 for _, d in ipairs(directions) do eight_ways[#eight_ways+1]=d end
@@ -309,7 +309,7 @@ local function find_path(object,x,y,origin,allow_visitor,pass_guide)
       end
       return steps
     end
-    for _, d in ipairs(world=="gallery" and eight_ways or directions) do
+    for _, d in ipairs(eight_ways) do
       local nx,ny=node.x+d[1],node.y+d[2]
       local key=tile(nx,ny)
       local allowed=not wall_between(node.x,node.y,nx,ny) and corner_free(node.x,node.y,d) and
@@ -462,13 +462,17 @@ local function step(dir)
     state.tour_ready=true
   end
   reset_route()
-  local d=by_dir[dir] or world=="gallery" and diagonals[dir]
+  local d=by_dir[dir] or diagonals[dir]
   if not d then return end
   if detail~="" then say(task()) end
-  if d[1]~=0 and d[2]~=0 and not (standable(state.x+d[1],state.y+d[2]) and corner_free(state.x,state.y,d)) then
+  local function open(dx,dy)
+    return standable(state.x+dx,state.y+dy) and not wall_between(state.x,state.y,state.x+dx,state.y+dy)
+  end
+  if d[1]~=0 and d[2]~=0 and not (open(d[1],d[2]) and corner_free(state.x,state.y,d)) then
     -- Diagonal bloqueada: desliza junto da parede pelo lado que estiver livre.
-    if standable(state.x+d[1],state.y) then d={d[1],0,d[3]}
-    elseif standable(state.x,state.y+d[2]) then d={0,d[2],d[2]<0 and "up" or "down"} end
+    if open(d[1],0) then d={d[1],0,d[3]}
+    elseif open(0,d[2]) then d={0,d[2],d[2]<0 and "up" or "down"}
+    else state.face=d[3]; pushes=0; return end
   end
   dir=d[3]
   state.face=dir

@@ -43,6 +43,18 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-02 · Aprimoramento · Diagonal nos três jogos e direcional firme no celular (branch `juncao-lider`)
+**Arquivos:** `rules/expedition.lua`, `js/game.js`, `css/game.css`, `README.md`
+
+**Motivo:** pedido do responsável pelo site, depois da diagonal na Galeria.
+
+1. **Diagonal na Expedição e no Museu.** Teclado (duas setas), clique no chão e direcional do celular, com as mesmas regras da Galeria. O deslizamento junto da parede agora também respeita as paredes da cabana.
+2. **Quina cortada.** Com os dois lados da quina bloqueados, a diagonal passava assim mesmo (por exemplo, entre a placa do Museu e as árvores, na Expedição). Agora o personagem só vira.
+3. **Direcional que se mexia no celular.** A caixa de aviso mudava de altura com o texto e deslocava o direcional uns 19 px, o que podia trocar a direção sob o dedo. Em pé, a caixa tem altura mínima de 122 px, e a direção é calculada pela posição que o direcional tinha quando o dedo encostou.
+4. **Celular baixo (até 700 px de altura).** Os nomes dos registros, abaixo do mapa, somem para o direcional caber inteiro. A contagem continua na faixa do alto.
+
+**Verificação (local):** nas regras, todas as diagonais a partir de cada casa livre dos três mapas (1.332 passos): nenhuma quina cortada e nenhuma parede da cabana atravessada. 90 partidas ao acaso sem prender ninguém e sem sobreposição com os guias. Passeio de Delton até as 8 vitrines e de Íris até 4/4, a partir de dois pontos. Na tela: 150 a 152 ms em linha reta e 212 a 214 ms na diagonal, nos três jogos. Expedição por clique até 4/4 e passeio de Delton até 8/8. Direcional com eventos simulados a 375×812 (canto, deslizar, soltar, toque curto); posição dele medida também a 360×640. Sem erros novos no console. Não testado com dedo num aparelho real.
+
 ### 2026-12-02 · Correção · Galeria: colisão, diagonal e velocidade (branch `juncao-lider`)
 **Arquivos:** `rules/expedition.lua`, `js/game.js`, `css/game.css`
 

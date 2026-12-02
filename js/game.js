@@ -148,6 +148,7 @@
     let nextMove = 0; // quando o próximo passo pode começar
     let tapped = ''; // toque curto que ainda espera a vez
     let padHeld = false;
+    let padBox; // posição do direcional quando o dedo encostou
     const dpad = game.querySelector('.trail-dpad');
     let phase = 0;
     let answer = 0;
@@ -459,11 +460,11 @@
       } else send('tile',Math.floor(x*columns),Math.floor(y*rows));
     }
 
-    // Duas setas perpendiculares juntas dão uma diagonal (só na Galeria).
+    // Duas setas perpendiculares juntas dão uma diagonal.
     function heldDirection() {
       const held=[...heldKeys.values()];
       const last=held.at(-1);
-      if (!gallery || !last || last.includes('-')) return last;
+      if (!last || last.includes('-')) return last;
       const vertical=held.findLast(dir=>dir==='up' || dir==='down');
       const horizontal=held.findLast(dir=>dir==='left' || dir==='right');
       return vertical && horizontal ? `${vertical}-${horizontal}` : last;
@@ -528,10 +529,9 @@
       padHeld=false;
       heldPointer=null;
     }
-    // Na Galeria, o direcional em cruz funciona como alavanca: os cantos são diagonais e dá para deslizar o dedo.
+    // O direcional em cruz funciona como alavanca: os cantos são diagonais e dá para deslizar o dedo.
     function padDirection(event) {
-      const box=dpad.getBoundingClientRect();
-      const dx=event.clientX-box.left-box.width/2, dy=event.clientY-box.top-box.height/2;
+      const dx=event.clientX-padBox.left-padBox.width/2, dy=event.clientY-padBox.top-padBox.height/2;
       if (Math.hypot(dx,dy)<14) return '';
       return compass[(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8];
     }
@@ -544,7 +544,7 @@
     }
     function pointerDown(event) {
       const direction=event.target.closest('[data-trail-direction]');
-      const pad=gallery && event.target.closest('.trail-dpad') && getComputedStyle(dpad).display==='grid';
+      const pad=event.target.closest('.trail-dpad') && getComputedStyle(dpad).display==='grid';
       const control=pad ? dpad : direction;
       if (!control || event.button!==0) return;
       event.preventDefault();
@@ -552,6 +552,7 @@
       heldPointer=event.pointerId;
       control.setPointerCapture?.(heldPointer);
       padHeld=Boolean(pad);
+      padBox=dpad.getBoundingClientRect();
       const dir=pad ? padDirection(event) : direction.dataset.trailDirection;
       if (dir) startDirection('touch',dir);
     }

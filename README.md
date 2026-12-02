@@ -40,6 +40,7 @@ O projeto usa HTML, CSS e JavaScript e roda sem etapa de build. O Museu, a Galer
 
 Na Expedição e no Museu, use as setas ou WASD para andar e E para interagir. Uma segunda pressão em E aceita o convite de Íris ou do professor Delton.
 
+- Duas setas juntas andam na diagonal. No celular, use os cantos do direcional ou deslize o dedo sobre ele.
 - Na Expedição, sua personagem segue Íris até cada parada. A coleta tira a folha do cenário e a guarda no inventário. Dentro da cabana, a personagem posiciona as três camadas na bancada. Esc interrompe a caminhada guiada. No celular, os comandos da faixa de diálogo e os objetos no mapa respondem ao toque.
 - No Museu, Delton acompanha sua caminhada e espera você acionar a próxima vitrine. No terraço do projeto de observação astronômica, use o ponteiro, o toque ou as setas para apontar. Ajuste o foco e depois registre Lua e Três Marias no diário didático.
 - Os dois ensaios da mesa de luz levam à Bancada em Atividade. A iluminação e o resultado na animação acompanham a escolha feita.
