@@ -47,6 +47,13 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Melhoria · Capa nova da Expedição no Portal (branch `capa-expedicao`)
+**Arquivos:** `assets/game-cover.png` (novo, substitui `assets/game-cover.webp`), `art/game-cover.ps1` (novo), `js/app.js`, `sw.js`
+
+**O que foi feito:** a capa do card da Expedição ainda mostrava o mapa antigo, com uma ponte só. A nova é montada a partir das peças do próprio jogo: `trail-map.png` (duas pontes), a cabana vista de fora na mesma posição do jogo e os quadros parados de Íris e da exploradora, uma de frente para a outra. O script `art/game-cover.ps1` (Windows PowerShell, System.Drawing) refaz a imagem se o mapa mudar. `sw.js` na v21, com o arquivo novo em `FILES`.
+
+**Verificação (servidor local):** o card mostra a capa nova e os personagens não ficam sob o ícone; o script refaz um arquivo idêntico. Nenhum erro no console.
+
 ### 2026-12-04 · Publicação · Álbum de achados
 **O que foi feito:** com o ok do responsável pelo site, a `album` entrou na `master` (avanço direto, a partir de `27d1506`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v20.
 

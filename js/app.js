@@ -234,7 +234,8 @@
     if (room.id === 'lab') {
       return '<div class="preview-lab"><img src="assets/fitotipia-example.webp" alt="" loading="lazy"></div>';
     }
-    if (room.id === 'game') return '<img class="pixel-preview" src="assets/game-cover.webp" alt="" loading="lazy">';
+    // Capa da Expedição: o mapa atual (duas pontes) com a cabana, Íris e a exploradora, montada a partir das peças do jogo.
+    if (room.id === 'game') return '<img class="pixel-preview" src="assets/game-cover.png" alt="" loading="lazy">';
     if (room.id === 'challenge') return '<img src="assets/fitotipia-shade.webp" alt="" loading="lazy">';
     if (room.id === 'museum') return `<img src="assets/specimen-dried.webp" alt="" loading="lazy">`;
     if (room.id === 'observatory') return '<img src="assets/rooms-ibirapuera.webp" alt="" loading="lazy">';

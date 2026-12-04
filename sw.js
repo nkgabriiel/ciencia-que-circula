@@ -4,7 +4,7 @@
 //
 // Ao adicionar arquivos novos ao site, inclua-os em FILES e aumente VERSION.
 
-const VERSION = 'v20';
+const VERSION = 'v21';
 const CACHE = `ciencia-que-circula-${VERSION}`;
 const NETWORK_TIMEOUT = 3500;
 
@@ -46,7 +46,7 @@ const FILES = [
   './assets/specimen-dried.webp',
   './assets/rooms-ibirapuera.webp',
   './assets/rooms-curation.png',
-  './assets/game-cover.webp',
+  './assets/game-cover.png',
   './assets/game-map.png',
   './assets/trail-map.png',
   './assets/trail-cabin.png',
