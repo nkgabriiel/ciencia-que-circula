@@ -47,6 +47,15 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Publicação · Folha queimada e níveis do Desafio
+**O que foi feito:** com o ok do responsável pelo site, a `folha-e-desafio` entrou na `master` (avanço direto, a partir de `bdf7058`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v18.
+
+**Para voltar à versão anterior:** restaurar os arquivos de `bdf7058` num commit novo e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Verificação (no endereço publicado):** `sw.js`, `js/lab.js`, `js/challenge.js`, `css/challenge.css` e `context.md` idênticos aos do repositório. O Desafio mostra os três níveis, e o Júnior abre a fase 1. Nenhum erro no console. A primeira abertura mostrou a versão antiga guardada no navegador; depois de recarregar, a nova.
+
+**Não testado:** aparelhos reais.
+
 ### 2026-12-04 · Melhoria · Folha queimada e níveis do Desafio (branch `folha-e-desafio`)
 **Arquivos:** `js/lab.js`, `js/challenge.js`, `css/challenge.css`, `sw.js`
 
