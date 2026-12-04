@@ -47,6 +47,26 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Melhoria · Folha queimada e níveis do Desafio (branch `folha-e-desafio`)
+**Arquivos:** `js/lab.js`, `js/challenge.js`, `css/challenge.css`, `sw.js`
+
+**Origem:** ideias 3 e 4 da lista para deixar o site mais desafiador para o público mais jovem, aprovadas pelo responsável pelo site. O site deve ficar parado depois da feira, então nada fica "para depois".
+
+**1. Folha queimada (motor da simulação, `js/lab.js`):** quando luz × tempo passa de 0,82 (por exemplo, luz e tempo perto de 100), a folha inteira puxa para um marrom seco, inclusive sob a máscara, e o desenho some. Quanto mais exagero, mais queima (`Fitotipia.scorch`). O limite fica acima de todos os ensaios fixos do site (Expedição 91×78, desenho na folha 92×86), que continuam iguais.
+- Laboratório: o ensaio queimado mostra "A folha queimou! …", com a explicação e a sugestão de usar menos luz ou menos tempo. A descrição da imagem também avisa.
+- Desafio: a primeira dica passa a ser "A folha queimou: …". Nas fases 1, 3 e 4 o tempo é fixo e não dá para queimar; nas fases 2 e 5, dá.
+
+**2. Níveis do Desafio:** três botões acima das fases: Júnior, Normal e Mestre. As cinco fases são as mesmas, e cada nível guarda as próprias estrelas (`challenge-junior`, `challenge` e `challenge-mestre`). O último nível escolhido fica salvo (`challenge-level`). O Caderno e o QR continuam lendo só o Normal.
+- **Júnior:** mais tolerante (escala 1,5×, estrelas a partir de 60, 75 e 88%), controles de 10 em 10, resultado só com estrelas e uma frase ("Igualzinho ao alvo", "Muito parecido", "Parecido", "Ainda diferente"), sem porcentagem. Na fase 5, o tempo e a posição já vêm certos.
+- **Normal:** como antes.
+- **Mestre:** alvo sorteado a cada fase (luz e tempo de 25 a 85, posição, folha e transparência, conforme a fase), controles sem números, sem dicas (só o aviso de folha queimada) e mais exigente (80, 90 e 97%). Ao passar, mostra o gabarito: "O alvo era: …".
+
+`sw.js` foi para a v18.
+
+**Verificação (local):** Júnior, fase 1 com a luz certa: "Perfeito!", 3 estrelas e "Igualzinho ao alvo", salvo em `challenge-junior`. Júnior, fase 5: só Folha, Transparência e Exposição, com "Tempo 70/100" fixo. Normal, fase 2 com luz e tempo em 100: folha marrom, 0% e a dica de folha queimada. Mestre: sem números, sem caixa de dicas, gabarito ao passar. Laboratório com luz e tempo em 100: folha queimada e aviso. A 375 px os três botões cabem, sem rolagem lateral. Nenhum erro no console.
+
+**Não testado:** aparelhos reais.
+
 ### 2026-12-04 · Publicação · Espaçamento da "A cidade que perdeu estrelas"
 **O que foi feito:** com o ok do responsável pelo site, a `cidade-padding` entrou na `master` (avanço direto, a partir de `f6e89d9`) e foi publicada. `sw.js` na v17.
 

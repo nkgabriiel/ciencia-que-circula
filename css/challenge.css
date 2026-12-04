@@ -10,6 +10,18 @@
 .challenge-room .eyebrow { display: flex; align-items: center; gap: 6px; }
 .challenge-room .eyebrow svg { width: 1rem; height: 1rem; }
 
+/* Níveis: Júnior, Normal e Mestre */
+.challenge-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: 0 0 .8rem; }
+.challenge-levels button {
+  display: grid; gap: .15rem; min-height: 3.2rem; padding: .5rem .7rem;
+  border: 1px solid #d5decc; border-radius: .6rem; background: #f6f5ea; color: #385143;
+  font: 650 .9rem/1.2 var(--sans, system-ui, sans-serif); text-align: left; cursor: pointer;
+}
+.challenge-levels button span { color: #5d6b5f; font-size: .76rem; font-weight: 500; }
+.challenge-levels button:hover { border-color: #609175; background: #eef3e4; }
+.challenge-levels button[aria-pressed=true] { border-color: var(--accent, #28634c); background: #e0edda; color: #143e2c; box-shadow: inset 0 0 0 1px #28634c55; }
+@media (max-width: 540px) { .challenge-levels button { text-align: center; } .challenge-levels button span { display: none; } }
+
 /* Trilha de fases */
 .challenge-phases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 .challenge-phases button {

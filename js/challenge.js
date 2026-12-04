@@ -54,11 +54,38 @@
 
   // Nota de semelhança (0 a 100) e estrelas. Cada fase tem uma escala (scale): a diferença
   // média de cor que leva a nota a zero. Valores calibrados em testes, ver context.md.
-  const STAR_LIMITS = [70, 85, 95];
-  const PASS = STAR_LIMITS[0];
   const SAMPLE = { width: 180, height: 116 };
 
-  const stars = score => STAR_LIMITS.filter(limit => score >= limit).length;
+  // Três níveis com as mesmas cinco fases. Cada nível guarda as próprias estrelas;
+  // o Normal continua na chave 'challenge', que o Caderno e o QR leem.
+  const LEVELS = {
+    junior: {
+      name: 'Júnior', note: 'Menos controles, mais tolerância, só estrelas.', key: 'challenge-junior',
+      limits: [60, 75, 88], tolerance: 1.5, step: 10, numbers: true, percent: false, hints: true, random: false,
+      edit: { mestre: ['leaf', 'mask', 'light'] }
+    },
+    normal: {
+      name: 'Normal', note: 'O desafio como foi pensado.', key: 'challenge',
+      limits: [70, 85, 95], tolerance: 1, step: 1, numbers: true, percent: true, hints: true, random: false, edit: {}
+    },
+    mestre: {
+      name: 'Mestre', note: 'Alvo sorteado, sem números e sem dicas.', key: 'challenge-mestre',
+      limits: [80, 90, 97], tolerance: .85, step: 1, numbers: false, percent: true, hints: false, random: true, edit: {}
+    }
+  };
+
+  // Alvo sorteado do nível Mestre: muda as variáveis que a pessoa controla, sem queimar a folha.
+  function randomTarget(phase, plants, masks) {
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+    const range = (min, max, step) => min + step * Math.floor(Math.random() * ((max - min) / step + 1));
+    const target = { ...phase.target };
+    if (phase.edit.includes('light')) target.light = range(25, 85, 5);
+    if (phase.edit.includes('duration')) target.duration = range(25, 85, 5);
+    if (phase.edit.includes('position')) { target.x = range(32, 68, 2); target.y = range(32, 68, 2); }
+    if (phase.edit.includes('leaf')) target.leaf = pick(plants).id;
+    if (phase.edit.includes('mask')) target.mask = pick(masks).id;
+    return target;
+  }
   const starText = count => '★'.repeat(count) + '☆'.repeat(3 - count);
   // Mesmas estrelas, uma por elemento, para entrarem em sequência (css/motion.css).
   const starSpans = (count, from = 0) => Array.from(starText(count), (star, index) => `<i class="motion-star" style="--i:${from + index}">${star}</i>`).join('');
@@ -111,11 +138,18 @@
       return;
     }
 
-    const saved = store.get('challenge', null);
-    const best = PHASES.map((_, index) => {
-      const value = saved?.best?.[index];
-      return Number.isInteger(value) && value >= 0 && value <= 3 ? value : 0;
-    });
+    let levelId = LEVELS[store.get('challenge-level', 'normal')] ? store.get('challenge-level', 'normal') : 'normal';
+    let level = LEVELS[levelId];
+    const loadBest = () => {
+      const saved = store.get(level.key, null);
+      return { saved, best: PHASES.map((_, index) => {
+        const value = saved?.best?.[index];
+        return Number.isInteger(value) && value >= 0 && value <= 3 ? value : 0;
+      }) };
+    };
+    let { saved, best } = loadBest();
+    const stars = score => level.limits.filter(limit => score >= limit).length;
+    let current = null; // fase com os ajustes do nível (e o alvo sorteado no Mestre)
     // Fases liberadas: a primeira e cada uma depois de uma fase vencida.
     const unlocked = () => {
       const firstOpen = best.findIndex(value => value === 0);
@@ -134,7 +168,15 @@
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function persist() {
-      store.set('challenge', { phase: phaseIndex, best: [...best], total: best.reduce((sum, value) => sum + value, 0) });
+      store.set(level.key, { phase: phaseIndex, best: [...best], total: best.reduce((sum, value) => sum + value, 0) });
+    }
+
+    function prepare(index) {
+      const base = PHASES[index];
+      const phase = { ...base, edit: level.edit[base.id] || base.edit, scale: base.scale * level.tolerance };
+      if (level.random) phase.target = randomTarget(phase, engine.plants(), engine.masks);
+      phase.key = `${levelId}:${base.id}:${JSON.stringify(phase.target)}`;
+      return phase;
     }
 
     function plant(id) {
@@ -147,7 +189,13 @@
     }
 
     function phaseConfig(phase) {
-      return engine.settings({ ...phase.target, ...phase.start });
+      const start = { ...phase.start };
+      // Sem controle sobre uma variável, ela começa igual à do alvo (ex.: tempo na fase 5 do Júnior).
+      for (const key of ['light', 'duration']) if (!phase.edit.includes(key)) delete start[key];
+      if (!phase.edit.includes('position')) { delete start.x; delete start.y; }
+      if (!phase.edit.includes('leaf')) delete start.leaf;
+      if (!phase.edit.includes('mask')) delete start.mask;
+      return engine.settings({ ...phase.target, ...start });
     }
 
     root.innerHTML = `
@@ -157,6 +205,9 @@
           <h1>Desafio da fitotipia</h1>
           <p class="room-lede">Reproduza cada impressão-alvo montando o ensaio na bancada. Quanto mais parecida, mais estrelas.</p>
         </header>
+        <div class="challenge-levels" role="group" aria-label="Nível do desafio">
+          ${Object.entries(LEVELS).map(([id, item]) => `<button type="button" data-level="${id}"><strong>${item.name}</strong><span>${item.note}</span></button>`).join('')}
+        </div>
         <ol class="challenge-phases" aria-label="Fases do desafio"></ol>
         <div class="challenge-stage" aria-live="polite"></div>
         <p class="challenge-note">Simulação didática: os valores de luz e tempo são relativos. Para estudar cada etapa com calma, use o <a href="#laboratorio">Laboratório</a>.</p>
@@ -165,7 +216,12 @@
     const phaseList = root.querySelector('.challenge-phases');
     const stage = root.querySelector('.challenge-stage');
 
+    function drawLevels() {
+      for (const button of root.querySelectorAll('[data-level]')) button.setAttribute('aria-pressed', String(button.dataset.level === levelId));
+    }
+
     function drawPhaseList() {
+      drawLevels();
       const open = unlocked();
       phaseList.innerHTML = PHASES.map((phase, index) => {
         const locked = index > open;
@@ -188,24 +244,24 @@
       }
       const sliders = [['light', 'Intensidade da luz', '%'], ['duration', 'Tempo de exposição', '/100']].filter(([key]) => phase.edit.includes(key));
       if (sliders.length) {
-        parts.push(`<fieldset class="lab-fieldset lab-light"><legend>Exposição</legend>${sliders.map(([key, label, unit]) => `<label for="challenge-${key}">${label} <output id="challenge-${key}-value" for="challenge-${key}">${config[key]}${unit}</output></label><input type="range" id="challenge-${key}" data-slider="${key}" data-unit="${unit}" min="0" max="100" value="${config[key]}">`).join('')}</fieldset>`);
+        parts.push(`<fieldset class="lab-fieldset lab-light"><legend>Exposição</legend>${sliders.map(([key, label, unit]) => `<label for="challenge-${key}">${label} <output id="challenge-${key}-value" for="challenge-${key}"${level.numbers ? '' : ' hidden'}>${config[key]}${unit}</output></label><input type="range" id="challenge-${key}" data-slider="${key}" data-unit="${unit}" min="0" max="100" step="${level.step}" value="${config[key]}"${level.numbers ? '' : ` aria-valuetext="${key === 'light' ? 'Luz' : 'Tempo'} sem número no nível Mestre"`}>`).join('')}</fieldset>`);
       }
       const fixed = [];
-      if (!phase.edit.includes('light')) fixed.push(`Luz ${config.light}%`);
-      if (!phase.edit.includes('duration')) fixed.push(`Tempo ${config.duration}/100`);
+      if (!phase.edit.includes('light')) fixed.push(level.numbers ? `Luz ${config.light}%` : 'Luz');
+      if (!phase.edit.includes('duration')) fixed.push(level.numbers ? `Tempo ${config.duration}/100` : 'Tempo');
       if (fixed.length) parts.push(`<p class="challenge-fixed">${icon('check')} Já iguais ao alvo: ${fixed.join(' · ')}</p>`);
       return parts.join('');
     }
 
     function drawPhase(focusTitle = false) {
-      const phase = PHASES[phaseIndex];
+      const phase = current;
       const movable = phase.edit.includes('position');
       stage.innerHTML = `
         <div class="challenge-board">
           <section class="challenge-card challenge-target" aria-labelledby="challenge-phase-title">
-            <p class="challenge-kicker">Fase ${phaseIndex + 1} de ${PHASES.length} · ${phase.name}</p>
+            <p class="challenge-kicker">${level.name} · Fase ${phaseIndex + 1} de ${PHASES.length} · ${phase.name}</p>
             <h2 id="challenge-phase-title" tabindex="-1">${phase.goal}</h2>
-            <p>${phase.text}</p>
+            <p>${level.random ? 'Alvo sorteado: compare as cores e o desenho e descubra como ele foi feito. Aqui não há números nem dicas.' : level.edit[phase.id] ? 'No nível Júnior, o tempo e a posição já estão certos. Escolha a folha, a transparência e a luz.' : phase.text}</p>
             <figure class="challenge-figure">
               <figcaption><span class="challenge-tag">Alvo</span></figcaption>
               <div class="lab-plate lab-photo-plate"><img class="lab-developed" data-target-image width="${engine.size.width}" height="${engine.size.height}" alt="Impressão-alvo da fase ${phaseIndex + 1}" hidden><p class="lab-plate-status" role="status">Preparando o alvo…</p></div>
@@ -305,6 +361,7 @@
     function hints(phase, run) {
       const target = engine.settings(phase.target);
       const list = [];
+      if (engine.scorch(run) > 0) list.push(`A folha queimou: luz e tempo demais escureceram até a parte protegida. Use ${phase.edit.includes('duration') && phase.edit.includes('light') ? 'menos luz ou menos tempo' : phase.edit.includes('duration') ? 'menos tempo' : 'menos luz'}.`);
       if (run.leaf !== target.leaf) list.push('A folha não é a mesma do alvo. Compare o contorno, os recortes e as nervuras.');
       if (run.mask !== target.mask) list.push('A silhueta protegida é outra. Olhe com atenção o desenho que ficou mais verde no alvo.');
       const dx = target.x - run.x;
@@ -314,7 +371,7 @@
         list.push(`Mova a transparência ${where}.`);
       }
       const doseGap = engine.dose(run) - engine.dose(target);
-      if (Math.abs(doseGap) > .025) {
+      if (Math.abs(doseGap) > .025 && !engine.scorch(run)) {
         const both = phase.edit.includes('light') && phase.edit.includes('duration');
         const onlyTime = !phase.edit.includes('light') && phase.edit.includes('duration');
         list.push(doseGap > 0
@@ -335,7 +392,7 @@
       if (busy) return;
       busy = true;
       attempts++;
-      const phase = PHASES[phaseIndex];
+      const phase = current;
       const run = engine.settings(config);
       const button = stage.querySelector('.challenge-expose');
       const mount = stage.querySelector('.challenge-mount');
@@ -345,7 +402,7 @@
       try {
         const wait = new Promise(resolve => { exposeTimer = setTimeout(resolve, reduced ? 0 : 900); });
         const [targetData, runData, runSrc, targetSrc, beforeSrc] = await Promise.all([
-          pixelsFor(phase.target, phase.id), pixelsFor(run), engine.print(run), engine.print(phase.target), engine.print({ ...run, light: 0 }), wait
+          pixelsFor(phase.target, phase.key), pixelsFor(run), engine.print(run), engine.print(phase.target), engine.print({ ...run, light: 0 }), wait
         ]);
         if (!active) return;
         const score = similarity(difference(targetData, runData), phase.scale);
@@ -374,24 +431,29 @@
     }
 
     function showResult({ phase, run, score, earned, improved, opened, runSrc, targetSrc, beforeSrc }) {
-      const passed = score >= PASS;
+      const pass = level.limits[0];
+      const passed = score >= pass;
       const last = phaseIndex === PHASES.length - 1;
-      const tips = passed && earned === 3 ? [] : hints(phase, run);
+      const burned = engine.scorch(run) > 0;
+      // Mestre: sem dicas, exceto quando a folha queima (consequência visível, não pista).
+      const tips = passed && earned === 3 ? [] : level.hints ? hints(phase, run) : burned ? hints(phase, run).slice(0, 1) : [];
+      const closeness = earned === 3 ? 'Igualzinho ao alvo' : earned === 2 ? 'Muito parecido' : earned === 1 ? 'Parecido' : 'Ainda diferente';
+      const answer = level.random && passed ? ` O alvo era: ${escape(plant(phase.target.leaf).name)}, luz ${phase.target.light}%, tempo ${phase.target.duration}/100.` : '';
       const verdict = earned === 3 ? 'Perfeito!' : passed ? 'Fase concluída!' : score >= 50 ? 'Quase lá' : 'Ainda longe';
       const result = stage.querySelector('.challenge-result');
       result.innerHTML = `
         <div class="challenge-result-head">
           <div><p class="challenge-kicker">Resultado da tentativa ${attempts}</p><h2 id="challenge-result-title" tabindex="-1">${verdict}</h2></div>
-          <p class="challenge-score"><span class="challenge-score-stars" aria-hidden="true">${starSpans(earned)}</span><span><strong>${score}%</strong> de semelhança</span></p>
+          <p class="challenge-score"><span class="challenge-score-stars" aria-hidden="true">${starSpans(earned)}</span><span>${level.percent ? `<strong>${score}%</strong> de semelhança` : `<strong>${closeness}</strong>`}</span></p>
         </div>
-        <div class="challenge-meter" role="img" aria-label="Semelhança de ${score}%, ${earned} de 3 estrelas"><i style="width:${score}%"></i>${STAR_LIMITS.map(limit => `<b style="left:${limit}%"></b>`).join('')}</div>
+        <div class="challenge-meter" role="img" aria-label="${level.percent ? `Semelhança de ${score}%, ` : ''}${earned} de 3 estrelas"><i style="width:${score}%"></i>${level.limits.map(limit => `<b style="left:${limit}%"></b>`).join('')}</div>
         <div class="challenge-compare">
           <figure><figcaption>Alvo</figcaption><div class="lab-plate lab-photo-plate"><img class="lab-developed" src="${targetSrc}" alt="Impressão-alvo"></div></figure>
           <figure><figcaption>Sua impressão</figcaption><div class="lab-plate lab-photo-plate"><div class="motion-before" aria-hidden="true"><img class="lab-developed" src="${beforeSrc}" alt=""></div><img class="lab-developed" src="${runSrc}" alt="Sua impressão: ${escape(plant(run.leaf).name)}, luz ${run.light}%, tempo ${run.duration}/100"></div></figure>
         </div>
-        ${earned < 3 ? `<div class="challenge-diagnosis"><p class="challenge-diagnosis-title">${passed ? 'Para chegar às 3 estrelas' : 'O que ajustar'}</p>
+        ${earned < 3 && (level.hints || tips.length) ? `<div class="challenge-diagnosis"><p class="challenge-diagnosis-title">${passed ? 'Para chegar às 3 estrelas' : 'O que ajustar'}</p>
           ${tips.length ? `<ul class="challenge-tips">${tips.map(tip => `<li>${tip}</li>`).join('')}</ul>` : '<p class="challenge-tips-close">Está bem perto do alvo. Faça um ajuste fino e exponha de novo.</p>'}</div>` : ''}
-        ${passed ? `<p class="challenge-learn"><strong>O que você aprendeu:</strong> ${phase.learn}</p>` : `<p class="challenge-learn">Você precisa de pelo menos ${PASS}% para liberar a próxima fase. Ajuste e exponha de novo.</p>`}
+        ${passed ? `<p class="challenge-learn"><strong>O que você aprendeu:</strong> ${phase.learn}${answer}</p>` : `<p class="challenge-learn">${level.percent ? `Você precisa de pelo menos ${pass}%` : 'Você precisa de pelo menos 1 estrela'} para liberar a próxima fase. Ajuste e exponha de novo.</p>`}
         ${improved && earned ? `<p class="challenge-record">Novo recorde nesta fase: ${starText(earned)}</p>` : ''}
         <div class="challenge-actions">
           ${passed ? `<button type="button" class="button button-primary" data-next>${last ? `${icon('check')} Ver resultado final` : `Próxima fase ${icon('arrow')}`}</button>` : ''}
@@ -427,7 +489,8 @@
       phaseIndex = index;
       finished = false;
       attempts = 0;
-      config = phaseConfig(PHASES[phaseIndex]);
+      current = prepare(phaseIndex);
+      config = phaseConfig(current);
       persist();
       drawPhase(true);
       stage.querySelector('.challenge-board').scrollIntoView({ block: 'start', behavior: reduced ? 'instant' : 'smooth' });
@@ -442,7 +505,7 @@
         : 'Bom trabalho! Volte às fases com menos estrelas e tente melhorar.';
       stage.innerHTML = `
         <section class="challenge-card challenge-final" aria-labelledby="challenge-final-title">
-          <p class="challenge-kicker">Desafio concluído</p>
+          <p class="challenge-kicker">Desafio concluído · nível ${level.name}</p>
           <h2 id="challenge-final-title" tabindex="-1">${total} de ${max} estrelas</h2>
           <p>${message}</p>
           <ol class="challenge-final-list">${PHASES.map((phase, index) => `<li><span>${index + 1}. ${phase.name}</span><span aria-label="${best[index]} de 3 estrelas">${starSpans(best[index], index * 1.5)}</span></li>`).join('')}</ol>
@@ -473,10 +536,18 @@
         return goTo(phaseIndex + 1);
       }
       if (button.hasAttribute('data-restart')) return goTo(0);
+      if (button.dataset.level && button.dataset.level !== levelId) {
+        levelId = button.dataset.level;
+        level = LEVELS[levelId];
+        store.set('challenge-level', levelId);
+        ({ saved, best } = loadBest());
+        return goTo(Math.min(Number.isInteger(saved?.phase) ? saved.phase : 0, unlocked()));
+      }
     }
     root.addEventListener('click', onClick);
 
-    config = phaseConfig(PHASES[phaseIndex]);
+    current = prepare(phaseIndex);
+    config = phaseConfig(current);
     drawPhase();
     return () => {
       active = false;

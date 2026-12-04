@@ -129,6 +129,15 @@
     return { width, height: width * (specimenWidth / specimenHeight) / maskAspect };
   }
 
+  // Exposição exagerada: com luz e tempo perto do máximo, a folha seca e escurece,
+  // até sob a máscara, e o desenho some. 0 = nada; 1 = folha toda queimada.
+  // O limite fica acima de todos os ensaios fixos do site (Expedição 91×78, desenho 92×86).
+  const BURN_FROM = .82;
+  function scorch(run) {
+    const amount = (run.light * run.duration / 10000 - BURN_FROM) / (1 - BURN_FROM);
+    return amount > 0 ? Math.min(1, amount) : 0;
+  }
+
   function settings(config) {
     return {
       leaf: getPlant(config?.leaf || defaults.leaf)?.id,
@@ -195,6 +204,7 @@
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(leaf, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
     const dose = 1 - Math.exp(-4.8 * run.light * run.duration / 10000);
+    const burn = scorch(run);
     let covered = 0; // pixels da folha protegidos
 
     if (dose > 0) {
@@ -214,13 +224,23 @@
       const coverage = patternCtx.getImageData(0, 0, canvas.width, canvas.height).data;
       for (let i = 0; i < pixels.length; i += 4) {
         if (pixels[i + 3] > 127 && coverage[i + 3] > 127) covered++;
-        if (pixels[i + 3] === 0 || coverage[i + 3] === 255) continue;
-        const exposure = dose * (1 - coverage[i + 3] / 255);
-        // Keep the leaf's original alpha and its light/dark texture as pigments fade.
-        const tone = .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2] - 110;
-        pixels[i] += exposure * (229 + .38 * tone - pixels[i]);
-        pixels[i + 1] += exposure * (196 + .51 * tone - pixels[i + 1]);
-        pixels[i + 2] += exposure * (132 + .5 * tone - pixels[i + 2]);
+        if (pixels[i + 3] === 0) continue;
+        if (coverage[i + 3] < 255) {
+          const exposure = dose * (1 - coverage[i + 3] / 255);
+          // Keep the leaf's original alpha and its light/dark texture as pigments fade.
+          const tone = .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2] - 110;
+          pixels[i] += exposure * (229 + .38 * tone - pixels[i]);
+          pixels[i + 1] += exposure * (196 + .51 * tone - pixels[i + 1]);
+          pixels[i + 2] += exposure * (132 + .5 * tone - pixels[i + 2]);
+        }
+        if (burn) {
+          // Queimada: a folha inteira puxa para um marrom seco, e o contraste do desenho some.
+          const tone = .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2] - 110;
+          const amount = burn * (coverage[i + 3] > 127 ? .9 : 1);
+          pixels[i] += amount * (122 + .3 * tone - pixels[i]);
+          pixels[i + 1] += amount * (84 + .26 * tone - pixels[i + 1]);
+          pixels[i + 2] += amount * (48 + .18 * tone - pixels[i + 2]);
+        }
       }
       ctx.putImageData(original, 0, 0);
     }
@@ -264,6 +284,8 @@
     settings,
     // Dose relativa de luz (0 a 1) usada na simulação: depende do produto luz × tempo.
     dose: run => 1 - Math.exp(-4.8 * run.light * run.duration / 10000),
+    // Quanto a folha queimou por excesso de exposição (0 a 1).
+    scorch: config => scorch(settings(config)),
     // Folha com a transparência posicionada, antes da exposição (mesmo visual da bancada).
     mount: (config, escape) => specimen(settings(config), escape, true),
     size: { width: specimenWidth, height: specimenHeight },
@@ -576,7 +598,9 @@
       const mask = getMask(run.mask);
       const label = original ? 'Antes · folha original' : sample ? 'Depois · impressão revelada' : 'Ensaio ' + run.id + ' · impressão revelada';
       const conditions = original ? plant.name : plant.name + ' · ' + mask.name + ' · Luz ' + run.light + '% · Tempo ' + run.duration + '/100';
-      const description = run.light && run.duration
+      const description = scorch(run)
+        ? 'Folha de ' + plant.name + ' queimada pelo excesso de luz e tempo: escureceu inteira e a silhueta de ' + mask.name.toLowerCase() + ' quase sumiu.'
+        : run.light && run.duration
         ? 'Folha de ' + plant.name + ' com a silhueta de ' + mask.name.toLowerCase() + ' preservada e pigmentos clareados nas áreas que receberam luz.'
         : 'Folha de ' + plant.name + ' que mantém a cor original, com exposição zero.';
       const view = original ? specimen(run, escape) : '<div class="motion-before" aria-hidden="true">' + specimen(run, escape) + '</div><img class="lab-developed" width="' + specimenWidth + '" height="' + specimenHeight +
@@ -610,7 +634,9 @@
       const result = find('[data-result]');
       find('[data-result-kicker]').textContent = sample ? 'Exemplo do modelo didático' : 'Histórico de até 3 ensaios';
       const controlled = other && run.light !== other.light && ['leaf', 'mask', 'duration', 'x', 'y'].every(key => run[key] === other[key]);
-      find('[data-result-note]').textContent = controlled
+      find('[data-result-note]').textContent = scorch(run)
+        ? 'A folha queimou! Com luz e tempo perto do máximo, ela secou e escureceu até sob a máscara, e o desenho quase sumiu. Na fitotipia real, exposição demais também estraga a folha. Tente com menos luz ou menos tempo.'
+        : controlled
         ? 'Neste par, só a intensidade da luz muda. Compare o contraste entre a figura protegida e a área exposta.'
         : run.light && run.duration
           ? 'A luz clareia a superfície exposta. Onde a máscara protegeu a folha, o desenho conserva a cor e as nervuras.'
