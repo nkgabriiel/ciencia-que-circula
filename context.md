@@ -47,6 +47,18 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Correção · Espaçamento da "A cidade que perdeu estrelas" (branch `cidade-padding`)
+**Arquivos:** `css/rooms.css`, `sw.js`
+
+**Problema:** no Observatório, a seção "A cidade que perdeu estrelas" não tinha espaçamento interno: título, ilustração e controle encostavam na borda do cartão. Notado pelo responsável pelo site.
+**Correção:** a seção ganhou o mesmo espaçamento da seção de baixo ("Da luz à impressão"): `padding:clamp(.8rem,2.1vw,1.5rem)`.
+
+`sw.js` foi para a v17.
+
+**Verificação (local):** a 1280×800, espaçamento de 24 px, igual ao da seção de baixo; a 375×812, 12,8 px e nenhuma rolagem lateral.
+
+**Não testado:** aparelhos reais.
+
 ### 2026-12-03 · Publicação · Quatro sugestões do PDF da líder
 **O que foi feito:** com o ok do responsável pelo site, a `melhorias-pdf` entrou na `master` (avanço direto, a partir de `503fcd2`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v16.
 

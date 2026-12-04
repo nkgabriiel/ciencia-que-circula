@@ -1552,7 +1552,7 @@
 .field-quiz-options { display:flex; gap:6px; flex-wrap:wrap; }
 .field-quiz-options + [data-field-response]:empty { display:none; }
 
-.field-night { margin:1rem 0; }
+.field-night { margin:1rem 0; padding:clamp(.8rem,2.1vw,1.5rem); }
 .field-night h2 { margin:.2rem 0 .4rem; }
 .field-night p { margin:.4rem 0; }
 .field-night-scene {
