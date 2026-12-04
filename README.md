@@ -13,9 +13,9 @@ Funciona no computador, no celular e no tablet. Depois da primeira visita, tamb�
 | Ambiente | O que o visitante faz |
 |---|---|
 | **Portal** | Vê uma fitotipia real, compara antes e depois e segue o roteiro da feira |
-| **Museu** | Caminha pelo acervo em pixel art e abre seis vitrines com fotos, demonstrações, lupa e transferência de uma ficha para a bancada |
+| **Museu** | Caminha pelo acervo em pixel art e abre oito vitrines com fotos, demonstrações, lupa e transferência de uma ficha para a bancada |
 | **Laboratório** | Escolhe folha e imagem, posiciona a máscara, ajusta luz e tempo, simula a exposição e compara até três ensaios |
-| **Desafio** | Joga cinco fases curtas: reproduz uma impressão-alvo montando o ensaio e ganha até 3 estrelas por fase, conforme a semelhança |
+| **Desafio** | Joga cinco fases curtas: reproduz uma impressão-alvo montando o ensaio e ganha até 3 estrelas por fase, conforme a semelhança. Há três níveis: Júnior, Normal e Mestre |
 | **Expedição** | Explora uma trilha em pixel art, observa folhas, monta a prensa e compara a luz |
 | **Observatório** | Investiga uma paisagem urbana, compara ambientes, responde à atividade e vê a sequência de exposição |
 | **Galeria** | Percorre quadros em pixel art, examina as imagens no mapa e registra uma ficha no estúdio ou no mural |
@@ -48,6 +48,9 @@ Na Expedição e no Museu, use as setas ou WASD para andar e E para interagir. U
 
 ## Publicação
 
+O passo a passo para quem for cuidar do site (fazer uma mudança, testar, publicar e voltar atrás) está no **[GUIA.md](GUIA.md)**.
+
+
 O site é publicado pelo **GitHub Pages** a partir da branch `master`, na raiz do repositório. **Cada push na `master` atualiza o site** em um ou dois minutos, e o endereço continua o mesmo.
 
 - Teste localmente antes do push, porque ele vai direto ao ar.
@@ -60,9 +63,14 @@ O site é publicado pelo **GitHub Pages** a partir da branch `master`, na raiz d
 ciencia-que-circula/
 ├─ index.html     Estrutura da página, barra de navegação e caderno
 ├─ sw.js          Service worker do modo offline
+├─ GUIA.md        Guia de passagem: como mudar, testar e publicar
 ├─ context.md     Registro de mudanças, correções e verificações
+├─ context-arquivo.md  Registros mais antigos do context.md
 ├─ css/           Estilos de cada ambiente e fontes locais
 ├─ js/            Lógica de cada ambiente
+├─ rules/         Regras dos jogos em mapa, em Lua
+├─ art/           Scripts que geram a pixel art
+├─ vendor/        Fengari (Lua no navegador) e sua licença
 └─ assets/        Fotografias, pixel art e peças da bancada
    └─ fonts/      Fontes locais e suas licenças
 ```
@@ -90,7 +98,7 @@ ciencia-que-circula/
 
 **Edições comuns:**
 - **Mapa da Expedição:** edite as linhas do terreno em `rules/expedition.lua`. Rode `python art/expedition.py` com Pillow para gerar as imagens do mapa a partir do terreno.
-- **Fases do Desafio:** lista `PHASES`, no início de `js/challenge.js`. Cada fase tem o alvo (`target`), a configuração inicial (`start`), o que o jogador controla (`edit`), os textos e a escala da nota (`scale`). Ao mudar um alvo, teste a fase: a escala foi calibrada para cada uma (ver `context.md`).
+- **Fases do Desafio:** lista `PHASES`, no início de `js/challenge.js`. Cada fase tem o alvo (`target`), a configuração inicial (`start`), o que o jogador controla (`edit`), os textos e a escala da nota (`scale`). Ao mudar um alvo, teste a fase: a escala foi calibrada para cada uma (ver a entrada do Desafio, de 2026-12-01, no `context-arquivo.md`).
 - **Arquivo novo no site:** inclua-o em `FILES` no `sw.js` e aumente `VERSION`. Sem isso, ele não fica disponível offline antes de ser acessado.
 - **Animações:** `css/motion.css`. Mantenha tudo que se move dentro de `@media (prefers-reduced-motion: no-preference)`, para respeitar quem desativa animações. Retirar o `<link>` desse arquivo do `index.html` desliga a maior parte delas, mas deixa visível a camada `.motion-before`.
 - **Caminhos de imagem:** no JS, são relativos ao `index.html` (`assets/...`). No CSS, são relativos à pasta `css/` (`../assets/...`). Não use caminhos começando com `/`, porque o site roda no subcaminho `/ciencia-que-circula/`.
@@ -105,7 +113,7 @@ ciencia-que-circula/
 - A prancha com o painel “Observação do Céu” sugeriu alvos concretos, Lua e Três Marias. A estação trata suas posições como um esquema didático.
 - A folha de sprites isolados mostra como o jaleco e a mochila se mantêm legíveis em ângulos intermediários. A cúpula, o tripé e o poste de luz também funcionam como referências de escala.
 
-Toda mudança é registrada no [context.md](context.md), com o problema, a correção e como foi verificada.
+Toda mudança é registrada no [context.md](context.md), com o problema, a correção e como foi verificada. Os registros de 1º e 2 de dezembro estão no [context-arquivo.md](context-arquivo.md).
 
 ## Créditos e licenças
 
