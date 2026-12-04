@@ -47,6 +47,15 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-03 · Publicação · Retrato de quem fala e resposta de sol e sombra
+**O que foi feito:** com o ok do responsável pelo site, a `retrato-e-nitidez` entrou na `master` (avanço direto, a partir de `786a9d9`) e foi publicada. `sw.js` na v14.
+
+**Para voltar à versão anterior:** restaurar os arquivos de `786a9d9` num commit novo e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Verificação (no endereço publicado):** `js/game.js`, `rules/expedition.lua` e `sw.js` idênticos aos do repositório. Perto de Delton, o título mostra "EXPLORE O ACERVO" com o retrato da exploradora. Na comparação, "Sombra" mantém a pergunta aberta com o pedido de nova olhada, e "Sol" leva a 4/4. Nenhum erro no console e nenhum pedido com erro.
+
+**Não testado:** aparelhos reais.
+
 ### 2026-12-03 · Correção · Retrato de quem fala e resposta de sol e sombra (branch `retrato-e-nitidez`)
 **Arquivos:** `js/game.js`, `rules/expedition.lua`, `sw.js`
 
