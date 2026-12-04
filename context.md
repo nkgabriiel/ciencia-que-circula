@@ -47,6 +47,15 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Publicação · Álbum de achados
+**O que foi feito:** com o ok do responsável pelo site, a `album` entrou na `master` (avanço direto, a partir de `27d1506`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v20.
+
+**Para voltar à versão anterior:** restaurar os arquivos de `27d1506` num commit novo (e apagar `js/album.js`) e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Verificação (no endereço publicado):** `sw.js`, `index.html`, `js/album.js`, `js/app.js`, `css/style.css`, `context.md` e `README.md` idênticos aos do repositório. O caderno mostra "Álbum de achados · 0 de 16", e o aviso do site está como popover. Nenhum erro no console.
+
+**Não testado:** aparelhos reais e impressão.
+
 ### 2026-12-04 · Melhoria · Álbum de achados no caderno (branch `album`)
 **Arquivos:** `js/album.js` (novo), `js/app.js`, `css/style.css`, `index.html`, `sw.js`, `README.md` (tabela de arquivos)
 
