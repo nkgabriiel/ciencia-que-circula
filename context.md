@@ -47,6 +47,23 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Melhoria · Álbum de achados no caderno (branch `album`)
+**Arquivos:** `js/album.js` (novo), `js/app.js`, `css/style.css`, `index.html`, `sw.js`, `README.md` (tabela de arquivos)
+
+**Origem:** ideia 1 da lista para o público mais jovem, aprovada pelo responsável pelo site. Foi escolhida a opção (a): só imagens que já estavam no site, sem baixar nada.
+
+**O que foi feito:**
+- Seção "Álbum de achados" no topo do Caderno de campo, com 16 figurinhas: as três folhas, os três fósseis, a Lua, as Três Marias, as três máscaras reveladas, a Expedição concluída, a fase 5 do Desafio (qualquer nível), 5 pontos na rodada relâmpago, a marca na folha e a nota do Observatório.
+- Tocar numa figurinha ganha mostra o que ela ensina. Tocar numa vazia mostra onde encontrá-la, com link para o ambiente (o caderno fecha).
+- Os ambientes não mudaram: o álbum lê o que cada um já guarda (lista `KEYS` em `js/album.js`). Quando uma dessas chaves muda, `checkAlbum` em `js/app.js` guarda as figurinhas novas na chave `album` (para não sumirem se o registro for trocado) e avisa "Figurinha nova: …". Ao abrir o site com registros antigos, guarda sem aviso. O "Novo visitante" apaga o álbum.
+- O aviso do site (`#app-toast`) virou popover: agora aparece também por cima de janelas abertas (jogos, desenho, caderno). Antes ficava escondido atrás delas. Em navegador sem popover, continua como era.
+- Na impressão do caderno, o álbum sai sem o texto de detalhe.
+- `sw.js` na v20, com `js/album.js` em `FILES`.
+
+**Verificação (servidor local, computador e celular 375×812):** registros antigos entram no álbum sem aviso; 5 pontos na prensa e um ensaio no Laboratório dão figurinhas com aviso visível por cima da janela; a grade mostra 8 de 16 com registros de teste; o detalhe e o link levam ao Desafio e fecham o caderno; o "Novo visitante" volta a 0 de 16. Nenhum erro no console.
+
+**Não testado:** aparelhos reais, leitor de tela e impressão.
+
 ### 2026-12-04 · Publicação · Rodada relâmpago
 **O que foi feito:** com o ok do responsável pelo site, a `minijogos` entrou na `master` (avanço direto, a partir de `e107abf`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v19.
 

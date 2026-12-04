@@ -46,7 +46,7 @@
   const desktop = window.matchMedia('(min-width: 891px)');
   const memory = Object.create(null);
   const storagePrefix = 'ciencia-circula:';
-  const journalKeys = new Set(['museum-observed', 'lab-history-photo', 'fieldNote', 'galleryEntries', 'draft', 'gameDiscoveries', 'gameCompleted', 'gameScore', 'challenge', 'mark']);
+  const journalKeys = new Set(['museum-observed', 'lab-history-photo', 'fieldNote', 'galleryEntries', 'draft', 'gameDiscoveries', 'gameCompleted', 'gameScore', 'challenge', 'mark', 'album']);
   const visitSteps = [
     {key:'museu', icon:'leaf', title:'Observe uma folha', cue:'Escolha um detalhe no herbário e anote o que viu.'},
     {key:'laboratorio', icon:'lab', title:'Teste a luz', cue:'Compare duas exposições mantendo a mesma folha e máscara.'},
@@ -82,6 +82,7 @@
         saved = false;
       }
       if (saved || !durable) memory[key] = value;
+      if (window.Album?.KEYS.has(key)) checkAlbum();
       if (key === 'visited' || journalKeys.has(key)) updateJourney();
       return saved;
     },
@@ -171,6 +172,9 @@
         : '<p>Reproduza impressões-alvo em cinco fases e ganhe estrelas.</p>', challengePhases ? 'Voltar ao desafio' : 'Jogar o desafio', 'desafio', 'challenge', challengePhases),
       journalEntry('Nota ambiental', note ? `<p>${escape(field.text)}</p>` : '<p>Veja onde a sombra muda numa paisagem urbana.</p>', note ? 'Voltar ao observatório' : 'Observar a paisagem', 'observatorio', 'observatory', note),
     ].join('');
+    const album = document.querySelector('#journal-album');
+    if (window.Album) window.Album.draw(album, store, {icon, escape});
+    else album.hidden = true;
     document.querySelector('#journal-progress').textContent = `${done.filter(Boolean).length} de ${visitSteps.length} ações do roteiro`;
     const portable = done.some(Boolean) || note || count || challengePhases;
     document.querySelector('#journal-takeaway').disabled = !portable; // o desenho tem um QR code só dele, em js/mark.js
@@ -186,7 +190,7 @@
     const records = {
       texts: [store.get('museum-observed', null)?.scientific || '', store.get('fieldNote', null)?.text || '', store.get('mark', null)?.id || ''],
       counts: [size(runs) ? Number(runs[0]?.id) || 0 : 0, size(store.get('gameDiscoveries', [])), size(store.get('galleryEntries', [])),
-        size(best) ? best.reduce((sum, value) => sum + (Number(value) || 0), 0) : 0],
+        size(best) ? best.reduce((sum, value) => sum + (Number(value) || 0), 0) : 0, size(store.get('album', []))],
     };
     const added = lastRecords && (records.texts.some((text, index) => text && text !== lastRecords.texts[index])
       || records.counts.some((count, index) => count > lastRecords.counts[index]));
@@ -444,9 +448,29 @@
   let toastTimer = 0;
   function notify(text) {
     clearTimeout(toastTimer);
+    // Como popover, o aviso sobe para a camada de cima e aparece também sobre janelas abertas
+    // (jogos, desenho, caderno). Reabrir o põe acima da janela mais recente.
+    try {
+      if (toast.matches(':popover-open')) toast.hidePopover();
+      toast.showPopover();
+    } catch {
+      // Navegador sem popover: o aviso aparece só fora das janelas.
+    }
     toast.textContent = text;
     toast.classList.add('is-visible');
     toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 4500);
+  }
+
+  // Álbum de achados (js/album.js): confere as figurinhas quando muda um registro que pode dar uma.
+  // quiet: só guarda, sem aviso (ao abrir o site com registros antigos).
+  function checkAlbum(quiet = false) {
+    const saved = store.get('album', []);
+    const before = Array.isArray(saved) ? saved : [];
+    const now = window.Album.earned(store);
+    const fresh = now.filter(id => !before.includes(id));
+    if (!fresh.length) return;
+    store.set('album', now);
+    if (!quiet) notify(fresh.length === 1 ? `Figurinha nova: ${window.Album.name(fresh[0])}! Veja o álbum no caderno.` : `${fresh.length} figurinhas novas! Veja o álbum no caderno.`);
   }
 
   // "Novo visitante": apaga tudo o que o site guardou neste aparelho.
@@ -494,7 +518,7 @@
 
   journalOpen.addEventListener('click', openJournal);
   journal.addEventListener('click', event => {
-    if (event.target.closest('.journal-entry a[href^="#"]')) journal.close();
+    if (event.target.closest('.journal-entry a[href^="#"], .journal-album a[href^="#"]')) journal.close();
   });
   document.querySelector('#journal-print').addEventListener('click', () => window.print());
   document.querySelector('#credits-list').innerHTML = [
@@ -525,6 +549,7 @@
   const openMark = window.Marca?.setup({...api, notify});
   api.openQuick = window.Quick?.setup(api) || null;
   window.addEventListener('hashchange', render);
+  if (window.Album) checkAlbum(true);
   render();
 
   window.Takeaway?.setup({store, escape, notify, openJournal});

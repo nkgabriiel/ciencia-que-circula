@@ -195,6 +195,29 @@ figure { margin: 0; }
 .journal #journey-track { margin-top:7px; }
 .journal #journey-track span { width:24px; height:4px; }
 .journal-entries { display:grid; gap:7px; margin-top:14px; }
+/* Álbum de achados (js/album.js) */
+.journal-album { margin-top:14px; padding:11px 10px 10px; border:1px solid #e3cf8f; border-radius:8px; background:#fff5d6; }
+.album-heading { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:8px; }
+.album-heading h3 { margin:0; font:700 1.08rem/1.1 var(--display); letter-spacing:-.03em; color:#3b2a0c; }
+.album-heading output { color:#7a5a12; font:600 .74rem/1 var(--mono); }
+.album-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(48px,1fr)); gap:6px; margin:0; padding:0; list-style:none; }
+.album-sticker { position:relative; display:grid; place-items:center; width:100%; aspect-ratio:1; padding:4px; overflow:hidden; border:1px dashed #d4bd78; border-radius:7px; background:#fffbec; color:#7a5a12; cursor:pointer; }
+.album-sticker img { width:100%; height:100%; object-fit:contain; filter:brightness(0); opacity:.14; }
+.album-sticker svg { width:62%; height:62%; opacity:.18; }
+.album-sticker b { position:absolute; inset:0; display:grid; place-items:center; color:#a07f2a; font:700 1.05rem/1 var(--display); }
+.album-sticker.is-photo:not(.is-earned) img { display:none; }
+.album-sticker.is-earned { border:2px solid #fff; background:#f1f4dc; box-shadow:0 1px 4px #6b571f40, 0 0 0 1px #d9c27a; transform:rotate(-2deg); }
+.album-grid li:nth-child(even) .album-sticker.is-earned { transform:rotate(2deg); }
+.album-sticker.is-earned img { filter:none; opacity:1; }
+.album-sticker.is-earned svg { opacity:1; }
+.album-sticker.is-earned.is-icon { background:#f3c95f; color:#3b2a0c; }
+.album-sticker.is-earned.is-sky { background:#1d2c45; }
+.album-sticker.is-pixel img, .album-sticker.is-sky img { image-rendering:pixelated; }
+.album-sticker.is-earned.is-photo, .album-sticker.is-earned.is-pixel { padding:0; }
+.album-sticker.is-earned.is-photo img, .album-sticker.is-earned.is-pixel img { object-fit:cover; }
+.album-sticker[aria-pressed="true"] { outline:3px solid var(--accent); outline-offset:1px; }
+.album-detail { min-height:2.7em; margin:9px 0 0; color:#4d3f17; font-size:.86rem; line-height:1.35; }
+.album-detail a { color:var(--accent); font-weight:650; }
 .journal-entry { display:grid; grid-template-columns:36px minmax(0,1fr) auto; align-items:start; gap:9px; padding:10px 9px; border:1px solid #ded9bd; border-radius:6px; background:#faf7e8; }
 .journal-entry.is-recorded { border-color:#acbe93; background:#eef0d6; }
 .journal-entry-icon { display:grid; place-items:center; width:33px; height:33px; border:1px solid #bdc8a4; border-radius:5px; background:#e6eacf; color:#386348; }
@@ -220,6 +243,7 @@ figure { margin: 0; }
 .button-danger { color:#fff8ef; background:#a3391f; border-color:#a3391f; }
 .button-danger:hover { background:#86301a; border-color:#86301a; }
 .app-toast { position:fixed; z-index:30; left:50%; bottom:20px; max-width:min(420px,calc(100% - 32px)); margin:0; padding:11px 16px; border-radius:7px; background:#1f4532; color:#f8f5ea; font-size:.9rem; font-weight:600; box-shadow:0 8px 26px #1f3f2855; transform:translate(-50%,0); transition:opacity .25s, transform .25s; }
+.app-toast[popover] { top:auto; right:auto; width:auto; height:auto; overflow:visible; border:0; }
 .app-toast:empty, .app-toast:not(.is-visible) { opacity:0; transform:translate(-50%,12px); pointer-events:none; }
 @media (prefers-reduced-motion: reduce) { .app-toast { transition:none; } }
 /* Só na impressão do caderno: registros anteriores e detalhes */
@@ -364,6 +388,8 @@ figure { margin: 0; }
   #journal[open] p.journal-paper { display:block; }
   #journal[open] span.journal-paper { display:inline; }
   #journal[open] .journal-more { display:none; }
+  #journal[open] .album-detail { display:none; }
+  #journal[open] .journal-album { break-inside:avoid; }
   #journal[open] .journal-print-image { width:170px; }
   #journal[open] .journal-print-image img { height:auto; }
 }

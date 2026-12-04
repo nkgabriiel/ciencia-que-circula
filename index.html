@@ -26,6 +26,7 @@
   <script defer src="js/takeaway.js"></script>
   <script defer src="js/mark.js"></script>
   <script defer src="js/quick.js"></script>
+  <script defer src="js/album.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -63,6 +64,7 @@
       </header>
       <div class="journal-status"><span id="journal-progress"></span><span id="journey-count" aria-label="Ambientes visitados"></span></div>
       <div id="journey-track" aria-hidden="true"></div>
+      <section id="journal-album" class="journal-album" aria-label="Álbum de achados"></section>
       <div id="journal-entries" class="journal-entries"></div>
       <footer class="journal-footer">
         <p>Seus registros ficam neste navegador.</p>
@@ -129,7 +131,7 @@
     <p class="kiosk-count" aria-hidden="true"></p>
     <button type="button" class="button button-primary" autofocus>Continuar explorando</button>
   </dialog>
-  <p class="app-toast" id="app-toast" role="status" aria-live="polite"></p>
+  <p class="app-toast" id="app-toast" role="status" aria-live="polite" popover="manual"></p>
   <noscript>Ative o JavaScript para explorar os sete ambientes.</noscript>
 </body>
 </html>
