@@ -43,7 +43,7 @@
 
   function previousRun(store) {
     const saved=store.get(saveKey,null);
-    if (Array.isArray(saved)) return saved.slice(0,10);
+    if (Array.isArray(saved)) return saved.slice(0,11);
     const legacy=store.get('expedition-v2',null);
     const sample=Array.isArray(legacy?.leaves) ? legacy.leaves.at(-1) : '';
     if (!sample || !legacy.stage) return [];
@@ -53,10 +53,10 @@
   }
 
   function readState(packet) {
-    const [x,y,face,stage,sample,layers,held,shade,inside,moving,goal,notice,detail,effect,route,objects,nearby,door,seen,film,playing,guidance,pose,guided,guideMoving,tourReady,light,sun] = packet.split('\x1e');
+    const [x,y,face,stage,sample,layers,held,shade,inside,moving,goal,notice,detail,effect,route,objects,nearby,door,seen,film,playing,guidance,pose,guided,guideMoving,tourReady,light,sun,guess] = packet.split('\x1e');
     return {x:+x,y:+y,face,stage:+stage,sample,layers:+layers,held,shade:shade==='1',inside:inside==='1',moving:moving==='1',
       goal,notice,detail,effect,route,objects,nearby,door:door==='1',seen,film:+film,playing:playing==='1',guidance:guidance==='1',
-      pose:+pose,guided:guided==='1',escort:guideMoving==='escort',guideMoving:['walk','escort'].includes(guideMoving),tourReady:tourReady==='1',light,sun:sun==='1'};
+      pose:+pose,guided:guided==='1',escort:guideMoving==='escort',guideMoving:['walk','escort'].includes(guideMoving),tourReady:tourReady==='1',light,sun:sun==='1',guess:guess || ''};
   }
 
   function position(x,y,room=false) {
@@ -132,6 +132,7 @@
     const game = root.querySelector('.trail-game');
     const map = game.querySelector('.trail-map');
     const player = map.querySelector('.trail-player');
+    const screen = game.querySelector('.trail-screen');
     const objects = map.querySelector('.trail-objects');
     const route = map.querySelector('.trail-route');
     const location = map.querySelector('[data-trail-location]');
@@ -163,6 +164,9 @@
     function caption(plant) {
       return `<a href="${escape(plant.source)}" target="_blank" rel="noopener noreferrer">${escape(plant.author)} · ${escape(plant.license)}</a>`;
     }
+
+    // Painéis em que a pessoa escolhe entre sombra e sol: a previsão e a comparação.
+    const choosing = s => s?.detail==='compare' || s?.detail==='predict';
 
     function selectAnswer(index) {
       answer=index;
@@ -250,6 +254,17 @@
           .then(src=>{ reveal.querySelector('img').src=src; reveal.hidden=false; },()=>{});
         return;
       }
+      if (s.detail==='predict') {
+        notes.innerHTML = `<div class="trail-card-label">PREVISÃO · ANTES DO TESTE ${dismiss}</div>
+          <p class="trail-card-text">Você vai expor a prensa à sombra e ao sol. Em qual dos dois o contorno da borboleta vai ficar mais nítido?</p>
+          <div class="trail-predict" role="group" aria-label="Sua previsão">
+            <button type="button" data-trail-answer="shade">${icon('leaf')}<span>Sombra</span></button>
+            <button type="button" data-trail-answer="sun">${icon('sun')}<span>Sol</span></button>
+          </div>
+          <div class="trail-print-footer"><span class="trail-keys trail-answer-keys"><kbd>← →</kbd> Escolher <kbd>E</kbd> Confirmar</span><span class="trail-predict-note">Aqui não há resposta errada: o teste vai conferir.</span></div>`;
+        selectAnswer(-1);
+        return;
+      }
       const specimen = window.Botany?.find(item => item.id === s.detail);
       const chosen = window.Botany?.find(item => item.id === s.sample);
       if (specimen) {
@@ -266,8 +281,19 @@
       }
       const comparing=s.detail==='compare';
       const samples = s.detail==='print' || comparing ? ['shade','sun'] : [s.detail];
-      notes.innerHTML = `<div class="trail-card-label">FITOTIPIA · SIMULAÇÃO DIDÁTICA ${dismiss}</div>
-        <div class="trail-prints">${samples.map(id=>`<figure><img data-trail-print="${id}" src="${escape(chosen.cut)}" width="720" height="464" alt="Folha de ${escape(chosen.name)} após exposição ${id==='sun'?'no sol':'à sombra'}"><figcaption>${id==='sun'?'Sol':'Sombra'}${comparing?` <button type="button" data-trail-answer="${id}">Escolher</button>`:''}</figcaption></figure>`).join('')}</div>
+      const finished = s.detail==='print' && s.stage===4;
+      const checked = s.guess==='sun' ? 'Sua previsão, o sol, se confirmou no teste.' :
+        s.guess==='shade' ? 'Você previu a sombra e o teste mostrou o sol. Rever uma ideia diante do resultado também é fazer ciência.' :
+        'Você comparou sombra e sol mantendo a mesma folha e a mesma máscara.';
+      const finale = finished ? `<section class="trail-finale" aria-label="Expedição concluída"${s.effect==='celebrate'?' data-new':''}>
+          <span class="trail-finale-leaves" aria-hidden="true">${'<i></i>'.repeat(8)}</span>
+          <p class="trail-finale-kicker">Expedição concluída · 4 de 4 registros</p>
+          <ol class="trail-finale-stamps">${['Folha','Prensa','Luz','Impressão'].map(label=>`<li>✓ ${label}</li>`).join('')}</ol>
+          <p class="trail-finale-text">${checked}</p>
+          <div class="trail-finale-actions"><button type="button" data-open-journal>${icon('book')} Abrir o caderno</button><a href="#galeria">${icon('gallery')} Levar à Galeria</a></div>
+        </section>` : '';
+      notes.innerHTML = `<div class="trail-card-label">${finished?'RESULTADO DA EXPEDIÇÃO':'FITOTIPIA · SIMULAÇÃO DIDÁTICA'} ${dismiss}</div>
+        ${finale}<div class="trail-prints">${samples.map(id=>`<figure><img data-trail-print="${id}" src="${escape(chosen.cut)}" width="720" height="464" alt="Folha de ${escape(chosen.name)} após exposição ${id==='sun'?'no sol':'à sombra'}"><figcaption>${id==='sun'?'Sol':'Sombra'}${comparing?` <button type="button" data-trail-answer="${id}">Escolher</button>`:''}</figcaption></figure>`).join('')}</div>
         <div class="trail-print-footer">${comparing?'<span class="trail-keys trail-answer-keys"><kbd>← →</kbd> Escolher <kbd>E</kbd> Confirmar</span>':''}${caption(chosen)}${s.stage===4?'<button type="button" data-trail-action="film-replay">Rever etapas</button><button type="button" data-trail-action="restart">Recomeçar</button>':'<button type="button" data-trail-action="close">Continuar</button>'}</div>`;
       if (comparing) selectAnswer(-1);
       for (const img of notes.querySelectorAll('[data-trail-print]')) {
@@ -407,6 +433,7 @@
       player.dataset.gridX=String(s.x);
       player.dataset.gridY=String(s.y);
       player.style.cssText=position(s.x,s.y,s.inside)+`;--stance:${phase*100/6}%;--move:${stepTime}ms`;
+      updateCamera(s);
       if (s.stage!==prev?.stage) updateRecords(s);
       if (s.objects!==prev?.objects || s.goal!==prev?.goal || s.layers!==prev?.layers || s.nearby!==prev?.nearby || s.guided!==prev?.guided || s.inside!==prev?.inside || gallery && s.detail!==prev?.detail) drawObjects(s);
       if (s.route!==prev?.route || s.inside!==prev?.inside) route.innerHTML=s.route && !s.inside ? s.route.split(';').map(point=>`<i style="${position(...point.split(','))}"></i>`).join('') : '';
@@ -417,14 +444,14 @@
       }
       const closeObject=[...objects.children].find(button=>button.dataset.trailObject===s.nearby);
       const closeName=closeObject?.getAttribute('aria-label');
-      interact.hidden=s.escort || touch && s.detail==='compare' || !(closeName || s.detail || s.tourReady);
+      interact.hidden=s.escort || touch && choosing(s) || !(closeName || s.detail || s.tourReady);
       const talking=guideDialog(s.detail);
       const actionLabel=s.nearby==='iris'?'Falar com Íris':s.nearby==='delton'?'Falar com o professor':
         s.nearby==='door'?(s.inside?'Sair':'Entrar'):s.nearby==='press'?closeName:
         ['guava','monstera'].includes(s.nearby)?(s.stage===0?'Coletar folha':'Ver folha'):
         ['shade','sun'].includes(s.nearby)?'Expor':s.nearby==='viewer'?'Ver ensaios':
         closeObject?.dataset.kind==='case'?'Abrir vitrine':closeName || '';
-      useLabel.textContent = s.detail==='story' ? 'Avançar' : s.detail==='compare' ? 'Confirmar' :
+      useLabel.textContent = s.detail==='story' ? 'Avançar' : choosing(s) ? 'Confirmar' :
         talking ? (s.guided?'Encerrar':museum?'Visita guiada':'Acompanhar') : s.detail ? 'Continuar' :
         s.tourReady?'Próxima vitrine':actionLabel;
       const destination=[...objects.children].find(button=>button.dataset.trailObject===s.goal)?.getAttribute('aria-label');
@@ -454,8 +481,8 @@
         void effect.offsetWidth;
         effect.dataset.effect=s.effect;
       }
-      const save=indoors ? [s.x,s.y,s.face,s.seen] : [s.x,s.y,s.face,s.stage,s.sample,s.layers,s.held,s.shade ? '1':'0',s.light,s.sun ? '1':'0'];
-      if (!prev || s.x!==prev.x || s.y!==prev.y || s.face!==prev.face || s.stage!==prev.stage || s.held!==prev.held || s.layers!==prev.layers || s.shade!==prev.shade || s.sun!==prev.sun || s.seen!==prev.seen) {
+      const save=indoors ? [s.x,s.y,s.face,s.seen] : [s.x,s.y,s.face,s.stage,s.sample,s.layers,s.held,s.shade ? '1':'0',s.light,s.sun ? '1':'0',s.guess];
+      if (!prev || s.x!==prev.x || s.y!==prev.y || s.face!==prev.face || s.stage!==prev.stage || s.held!==prev.held || s.layers!==prev.layers || s.shade!==prev.shade || s.sun!==prev.sun || s.guess!==prev.guess || s.seen!==prev.seen) {
         store.set(trackKey,save);
       }
     }
@@ -494,6 +521,18 @@
       }
     }
 
+    // No celular em pé o mapa fica mais largo que a tela (css/game.css): a câmera segue a exploradora.
+    // A posição vem da casa do mapa, e não da tela, porque o passo ainda está animando.
+    function updateCamera(s=state) {
+      const wide=map.offsetWidth, view=screen.clientWidth;
+      if (!s || wide<=view+1) { map.style.removeProperty('--camera'); return; }
+      const share=s.inside ? (50+(s.x-7)*15.75)/100 : (s.x+.5)/columns;
+      const shift=Math.max(view-wide,Math.min(0,view/2-share*wide));
+      map.style.setProperty('--camera',Math.round(shift)+'px');
+    }
+
+    function resizeCamera() { updateCamera(); }
+
     function steer(dir) { send('step',dir); }
 
     function act() {
@@ -502,9 +541,9 @@
         if (choice) return chooseVisit(choice.dataset.museumChoice);
       }
       if (state?.tourReady && !state?.detail) return send('tour-next');
-      if (state?.detail!=='compare') return send('use');
+      if (!choosing(state)) return send('use');
       const option=notes.querySelectorAll('[data-trail-answer]')[answer];
-      if (option) send('contrast',option.dataset.trailAnswer);
+      if (option) send(state.detail==='predict'?'predict':'contrast',option.dataset.trailAnswer);
       else notes.querySelector('[data-trail-answer]')?.focus();
     }
 
@@ -519,7 +558,7 @@
         if (button.hasAttribute('data-open-journal')) { stopHold(); api.openJournal(); return; }
         if (button.hasAttribute('data-play')) { send('film-play'); return; }
         if (button.hasAttribute('data-demo-step')) { send('film-go',Number(button.dataset.demoStep)+1); return; }
-        if (button.dataset.trailAnswer) { send('contrast',button.dataset.trailAnswer); return; }
+        if (button.dataset.trailAnswer) { send(state?.detail==='predict'?'predict':'contrast',button.dataset.trailAnswer); return; }
         if (button.dataset.museumChoice) { chooseVisit(button.dataset.museumChoice); return; }
         if (button.dataset.trailDirection && event.detail===0) { tapped=button.dataset.trailDirection; requestMove(); }
         if (button.dataset.trailObject) send('inspect',button.dataset.trailObject);
@@ -594,7 +633,7 @@
         if (!event.repeat) selectVisit(tourSelection+(dir==='up' || dir==='left'?-1:1),true);
         return;
       }
-      if (state?.detail==='compare' && (dir || key==='1' || key==='2')) {
+      if (choosing(state) && (dir || key==='1' || key==='2')) {
         event.preventDefault();
         if (!event.repeat) selectAnswer(dir ? (dir==='left' || dir==='up' ? 0 : 1) : Number(key)-1);
         return;
@@ -604,7 +643,7 @@
         event.preventDefault();
         startDirection(key,dir);
       } else if (key==='e' || (event.target===map && ['Enter',' '].includes(key)) ||
-        (state?.detail==='compare' && key==='Enter' && !event.target.closest?.('button,a'))) {
+        (choosing(state) && key==='Enter' && !event.target.closest?.('button,a'))) {
         event.preventDefault();
         if (!event.repeat) act();
       }
@@ -683,6 +722,7 @@
     document.addEventListener('keydown',keydown);
     document.addEventListener('keyup',keyup);
     window.addEventListener('blur',stopHold);
+    window.addEventListener('resize',resizeCamera);
     start();
     return () => {
       disposed=true;
@@ -695,6 +735,7 @@
       document.removeEventListener('keydown',keydown);
       document.removeEventListener('keyup',keyup);
       window.removeEventListener('blur',stopHold);
+      window.removeEventListener('resize',resizeCamera);
     };
   }
   rooms.game = (root,api) => mount(root,api);

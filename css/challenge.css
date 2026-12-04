@@ -65,6 +65,10 @@
 .challenge-compare figcaption { margin-bottom: .35rem; color: #385143; font: 700 .78rem/1.2 var(--mono, monospace); text-transform: uppercase; letter-spacing: .06em; }
 .challenge-tips { display: grid; gap: .35rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .challenge-tips li { padding: .55rem .7rem; border-left: 3px solid #e9a15f; border-radius: .3rem; background: #fbf1e3; color: #5b3f22; font-size: .9rem; font-weight: 600; }
+.challenge-diagnosis { margin-top: 1rem; }
+.challenge-diagnosis-title { margin: 0; color: #7a4a1c; font-size: .78rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.challenge-diagnosis .challenge-tips { margin-top: .35rem; }
+.challenge-tips-close { margin: .35rem 0 0; padding: .55rem .7rem; border-left: 3px solid #e9a15f; border-radius: .3rem; background: #fbf1e3; color: #5b3f22; font-size: .9rem; font-weight: 600; }
 .challenge-learn { margin: 1rem 0 0; padding: .7rem .8rem; border-left: 3px solid var(--accent, #28634c); border-radius: .3rem; background: #eef3e4; color: #234633; font-size: .9rem; line-height: 1.45; }
 .challenge-record { margin: .6rem 0 0; color: #8a5a10; font-weight: 700; font-size: .88rem; }
 .challenge-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }

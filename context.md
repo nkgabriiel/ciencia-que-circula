@@ -47,6 +47,25 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-03 · Melhoria · Quatro sugestões do PDF da líder (branch `melhorias-pdf`)
+**Arquivos:** `rules/expedition.lua`, `js/game.js`, `css/game.css`, `js/challenge.js`, `css/challenge.css`, `sw.js`
+
+**Origem:** do PDF "Análise integral do chat", feito pela IA da líder, o responsável pelo site escolheu quatro sugestões pequenas para antes da feira. As maiores (mochila, herbário colecionável, som, mundo conectado, alas do Museu) ficaram para depois.
+
+**1. Previsão antes do teste de sol e sombra (Expedição):** quando a prensa fica pronta, abre o painel "Previsão · antes do teste" com a pergunta "Em qual dos dois o contorno da borboleta vai ficar mais nítido?" e as opções Sombra e Sol. Funciona por toque, clique ou ← → e E. A previsão fica salva (11º item de `expedition-lua`; salvamentos antigos continuam valendo, sem previsão). Na comparação, ao acertar "Sol", a fala diz "Bateu com a sua previsão." ou "Você tinha previsto a sombra: o teste corrigiu a ideia." O painel pode ser fechado sem escolher.
+
+**2. Explicação do erro no Desafio:** o Desafio já dizia o que mudar (folha, transparência, luz ou tempo). Essas dicas agora vêm sob o título "O que ajustar" (ou "Para chegar às 3 estrelas", quando a fase já passou). Se faltar só um ajuste fino, aparece "Está bem perto do alvo. Faça um ajuste fino e exponha de novo."
+
+**3. Fechamento da Expedição:** ao fim do filme, o painel passa a se chamar "Resultado da expedição" e mostra o quadro "Expedição concluída · 4 de 4 registros", os selos Folha, Prensa, Luz e Impressão, uma frase sobre a previsão e os botões "Abrir o caderno" e "Levar à Galeria". Na primeira vez, os selos entram em sequência e caem folhinhas (desligado com movimento reduzido).
+
+**4. Mapa no celular em pé:** confirmado o que o PDF mediu: a 390×844 o mapa tinha 360×210 px, com espaço vazio embaixo. Em celular em pé (até 600 px de largura e pelo menos 720 px de altura), o mapa fica 1,5 vez maior (540×315 px) e a câmera acompanha a exploradora na horizontal. O nome do lugar fica sempre no canto visível. Toques no mapa continuam caindo no lugar certo. No computador, em tablet, em paisagem e em celular baixo, nada muda.
+
+`sw.js` foi para a v16.
+
+**Verificação (local, navegador do app):** previsão "Sombra" e previsão "Sol", cada uma até o fechamento, com as frases certas e a previsão salva; previsão só pelo teclado; "Abrir o caderno" abre o caderno. Desafio errando a luz mostra "O que ajustar". A 390×844: mapa 540×315, câmera de 0 a −180 px, toque no Sol leva a exploradora até ele, página sem rolagem. Museu e Galeria com o mapa maior e painéis normais. A 1280×800, tudo como antes. Nenhum erro novo no console.
+
+**Não testado:** aparelhos reais (principalmente a câmera com o dedo).
+
 ### 2026-12-03 · Publicação · Pente-fino
 **O que foi feito:** com o ok do responsável pelo site, a `pente-fino` entrou na `master` (avanço direto, a partir de `1187a91`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v15.
 

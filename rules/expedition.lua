@@ -292,7 +292,8 @@ local function use(object)
     if id=="press" then
       if state.layers==3 then
         state.stage=2
-        return say("Prensa montada! Saia pela porta e leve-a à luz.",nil,"pack")
+        -- Antes do teste, a pessoa registra o que espera ver (previsão).
+        return say("Prensa montada! Antes de sair, faça sua previsão.","predict","pack")
       end
       local item = state.held
       if item=="" then return say("Pegue uma peça na prateleira. "..procedures[state.layers+1]) end
@@ -581,14 +582,15 @@ local function act()
   end
   say("Aproxime-se de um ponto do mapa para interagir.")
 end
-local function init(x,y,face,stage,sample,count,held,shade,chosen_light,sun)
+local function init(x,y,face,stage,sample,count,held,shade,chosen_light,sun,guess)
   select_world("trail")
   guidance, story, story_playing, story_pose, story_light = false,0,false,0,chosen_light=="shade" and "shade" or "sun"
   local chosen=sample=="guava" or sample=="monstera"
   local progress=chosen and math.max(0,math.min(4,math.floor(tonumber(stage) or 0))) or 0
   state={x=4,y=10,face=by_dir[face] and face or "right",stage=progress,
     sample=chosen and sample or "",layers=progress>=2 and 3 or progress==1 and math.max(0,math.min(3,math.floor(tonumber(count) or 0))) or 0,
-    held="",shade=shade=="1" or progress>=3,sun=sun=="1" or progress>=3}
+    held="",shade=shade=="1" or progress>=3,sun=sun=="1" or progress>=3,
+    guess=progress>=2 and (guess=="sun" or guess=="shade") and guess or ""}
   if state.sample~="" then
     local selected=by_id[state.sample]
     on_tile[tile(selected.x,selected.y)]=nil
@@ -607,7 +609,7 @@ end
 local function start_indoor(name,x,y,face,seen)
   select_world(name)
   guidance, story, story_playing, story_pose = false,0,false,0
-  state={x=11,y=11,face="up",stage=0,sample="",layers=0,held="",shade=false,seen={},tour_ready=false}
+  state={x=11,y=11,face="up",stage=0,sample="",layers=0,held="",shade=false,guess="",seen={},tour_ready=false}
   local px,py=tonumber(x),tonumber(y)
   if px and py and standable(px,py) and not guide_at(px,py) then state.x,state.y=px,py end
   if by_dir[face] then state.face=face end
@@ -665,13 +667,13 @@ local function view()
     local_target and local_target.id or "", doorway(state.x,state.y) and 1 or 0, table.concat(seen,","),story,story_playing and 1 or 0,
     guidance and 1 or 0, story_pose, guided and 1 or 0,
     detail=="" and (escort and "escort" or companion and "walk") or "",
-    state.tour_ready and guided and 1 or 0, story_light or "sun", state.sun and 1 or 0
+    state.tour_ready and guided and 1 or 0, story_light or "sun", state.sun and 1 or 0, state.guess or ""
   },string.char(30))
 end
 local function advance_story(tick)
   if tick and story_pose<2 then story_pose=story_pose+1
   elseif story<5 then story,story_pose=story+1,story_playing and 0 or 2
-  else story_playing=false; say("O desenho aparece pelo contraste no tecido da folha.", "print") end
+  else story_playing=false; say("O desenho aparece pelo contraste no tecido da folha.", "print", "celebrate") end
 end
 
 local sky_targets={
@@ -722,13 +724,13 @@ local function observe_sky(action, a,b)
   },string.char(30))
 end
 -- Fengari passa o contexto JavaScript como primeiro argumento.
-return function(_, event, a,b,c,d,e,f,g,h,i,j)
+return function(_, event, a,b,c,d,e,f,g,h,i,j,k)
   if event=="sky" then
     if world=="museum" and detail=="sky" then return observe_sky(a,b,c) end
     return ""
   end
   effect=""
-  if event=="init" then init(a,b,c,d,e,f,g,h,i,j)
+  if event=="init" then init(a,b,c,d,e,f,g,h,i,j,k)
   elseif event=="museum" or event=="gallery" then start_indoor(event,a,b,c,d)
   elseif event=="tick" then tick()
   elseif event=="step" then step(a)
@@ -781,7 +783,15 @@ return function(_, event, a,b,c,d,e,f,g,h,i,j)
       state.stage=4
       story_light=a
       story,story_playing,story_pose=1,true,0
-      say("Isso. No modelo, o sol deixou o contorno mais nítido. Veja como o ensaio foi feito.","story","finish")
+      local checked=""
+      if state.guess=="sun" then checked=" Bateu com a sua previsão."
+      elseif state.guess=="shade" then checked=" Você tinha previsto a sombra: o teste corrigiu a ideia." end
+      say("Isso. No modelo, o sol deixou o contorno mais nítido."..checked.." Veja como o ensaio foi feito.","story","finish")
+    end
+  elseif event=="predict" and world=="trail" and detail=="predict" then
+    if a=="sun" or a=="shade" then
+      state.guess=a
+      say("Previsão anotada: "..(a=="sun" and "sol" or "sombra")..". Saia pela porta e teste nos dois lugares para conferir.")
     end
   elseif event=="film-go" and detail=="story" then
     local step=tonumber(a)

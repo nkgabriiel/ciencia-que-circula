@@ -389,7 +389,8 @@
           <figure><figcaption>Alvo</figcaption><div class="lab-plate lab-photo-plate"><img class="lab-developed" src="${targetSrc}" alt="Impressão-alvo"></div></figure>
           <figure><figcaption>Sua impressão</figcaption><div class="lab-plate lab-photo-plate"><div class="motion-before" aria-hidden="true"><img class="lab-developed" src="${beforeSrc}" alt=""></div><img class="lab-developed" src="${runSrc}" alt="Sua impressão: ${escape(plant(run.leaf).name)}, luz ${run.light}%, tempo ${run.duration}/100"></div></figure>
         </div>
-        ${tips.length ? `<ul class="challenge-tips">${tips.map(tip => `<li>${tip}</li>`).join('')}</ul>` : ''}
+        ${earned < 3 ? `<div class="challenge-diagnosis"><p class="challenge-diagnosis-title">${passed ? 'Para chegar às 3 estrelas' : 'O que ajustar'}</p>
+          ${tips.length ? `<ul class="challenge-tips">${tips.map(tip => `<li>${tip}</li>`).join('')}</ul>` : '<p class="challenge-tips-close">Está bem perto do alvo. Faça um ajuste fino e exponha de novo.</p>'}</div>` : ''}
         ${passed ? `<p class="challenge-learn"><strong>O que você aprendeu:</strong> ${phase.learn}</p>` : `<p class="challenge-learn">Você precisa de pelo menos ${PASS}% para liberar a próxima fase. Ajuste e exponha de novo.</p>`}
         ${improved && earned ? `<p class="challenge-record">Novo recorde nesta fase: ${starText(earned)}</p>` : ''}
         <div class="challenge-actions">
