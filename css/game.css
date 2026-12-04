@@ -570,7 +570,7 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
   animation:trail-open .19s ease-out both;
 }
 .trail-card[data-side=left] { left:9px; right:auto; }
-@keyframes trail-open { from { opacity:.15; transform:translateY(7px); } }
+@keyframes trail-open { from { transform:translateY(4px); } }
 .trail-map[data-doorway]:not([data-inside]) .trail-cabin::after {
   position:absolute;
   left:40%;
@@ -740,14 +740,6 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
 }
 .trail-objects button[data-taken]::after { display:none; }
 .trail-world-label { pointer-events:none; }
-.trail-dialogue-text .trail-local-target {
-  display:inline-block;
-  margin-top:3px;
-  padding:2px 4px 1px;
-  border-inline-start:2px solid #a95338;
-  color:#704e38;
-  font:650 .78rem/1.15 var(--mono,monospace);
-}
 .trail-route i { width:clamp(2px,.42cqw,5px); border-radius:50%; outline:0; opacity:.85; }
 .trail-game[data-world=gallery] { background:radial-gradient(ellipse at center,#f8eee2,#ebe1cd 90%); }
 .trail-game[data-world=gallery] .trail-shell { border-color:#425267; background:#435467; box-shadow:inset 0 -4px #2f3c53,0 6px 0 #aea38b,0 13px 26px #24392a20; }
@@ -777,7 +769,6 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
   color:#fff0cc;
   background:#82432e;
 }
-.trail-dialogue-text .trail-local-target[hidden] { display:none; }
 @media (pointer:fine) {
   .trail-controls .trail-dpad { display:none; }
   .trail-controls .trail-input { width:auto; gap:10px; padding:0; }
@@ -790,7 +781,11 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
   gap:5px;
 }
 .gallery-frame-images figure { padding:4px; background:#ede8ce; border:1px solid #c7bd95; border-radius:4px; }
-.gallery-frame-images img { display:block; width:100%; height:clamp(60px,19cqw,170px); object-fit:contain; background:#dee7cb; }
+.gallery-frame-images img { display:block; width:100%; height:clamp(140px,32vw,310px); object-fit:contain; background:#dee7cb; transition:transform .25s; }
+.gallery-frame-zoom { display:block; position:relative; width:100%; overflow:hidden; padding:0; border:0; border-radius:3px; text-align:left; cursor:zoom-in; }
+.gallery-frame-zoom span { position:absolute; right:5px; bottom:5px; display:grid; place-items:center; width:28px; height:28px; border-radius:4px; background:#345752; color:#fff3d4; font:700 1.2rem/1 var(--mono,monospace); }
+.gallery-frame-zoom[aria-pressed=true] { cursor:zoom-out; }
+.gallery-frame-zoom[aria-pressed=true] img { transform:scale(1.6); }
 .gallery-frame-images figcaption { margin-top:3px; font-weight:650; }
 .gallery-frame-images figcaption small { display:block; font-weight:400; }
 .gallery-frame-copy h2 { margin:7px 0 2px; color:#263d37; font:700 clamp(.86rem,2.3cqw,1.3rem)/1.1 var(--sans,system-ui); }
@@ -885,25 +880,8 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
   box-shadow:0 1px #8e6b54;
   transform:translateY(-3.4cqw);
 }
-.trail-game[data-world=museum] .trail-objects [data-trail-object=fossils] .trail-object-art {
-  background:url('../assets/trail-fossil.png') left center / 200% auto;
-}
-[data-trail-object=fossils] .exhibit-thumb { visibility:hidden; }
+.trail-game[data-world=museum] .trail-objects [data-trail-object=fossils] .exhibit-thumb { object-fit:contain; image-rendering:pixelated; background:#394956; }
 .trail-game[data-world=museum] .trail-objects [data-trail-object=sky] .exhibit-thumb { background:#2c465e; }
-.museum-fossil-stage {
-  position:relative;
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-  width:100%;
-  min-height:72px;
-  aspect-ratio:62/44;
-  border:2px solid #8a775f;
-  border-radius:4px;
-  image-rendering:pixelated;
-}
-.museum-fossil-stage { background:url('../assets/trail-fossil.png') left center / 200% 100% no-repeat; }
-.museum-fossil-stage[data-section] { background-position:right center; }
 
 .trail-game[data-world=gallery] .trail-objects button[data-kind=case] {
   transform:translate(-50%,calc(-50% - 8.35cqw));
@@ -1046,45 +1024,195 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
   100% { transform:translate(-16%,-155%) scale(.45); opacity:0; }
 }
 
-.museum-observing { color:#31444f; }
-.scope-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:5px; margin:0 0 4px; }
-.scope-header h2 { margin:0; font:700 clamp(.9rem,2.2cqw,1.34rem)/1.12 var(--sans,system-ui,sans-serif); }
-.scope-header .research-chips { margin:0; flex-wrap:wrap; }
-.scope-header button { min-height:27px; padding:3px 6px; }
-.scope-field {
-  position:relative; isolation:isolate; overflow:hidden;
-  width:100%; height:clamp(82px,24cqw,211px);
-  border:2px solid #768c92; border-radius:4px;
-  background:#303c68 url('../assets/trail-observation-deck.png') center / 100% 100% no-repeat;
-  aspect-ratio:256/114; cursor:crosshair; touch-action:none; image-rendering:pixelated;
+.museum-observing {
+  display:grid;
+  gap:7px;
+  width:min(100%,820px);
+  margin-inline:auto;
+  color:#ebebdf;
 }
-.scope-field:focus-visible { outline:2px solid #887340; outline-offset:1px; }
-.scope-target { position:absolute; top:var(--target-y); left:var(--target-x); transform:translate(-50%,-50%); filter:blur(var(--scope-blur,1px)); }
+.scope-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; }
+.scope-header h2 {
+  margin:0;
+  color:#f6ead4;
+  font:600 clamp(1.17rem,3vw,1.8rem)/1.15 var(--display,Georgia,serif);
+}
+.scope-header output {
+  color:#d4dccc;
+  font:700 .75rem/1.2 var(--mono,monospace);
+  font-variant-numeric:tabular-nums;
+}
+.scope-targets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.scope-targets button {
+  position:relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:7px;
+  min-height:41px;
+  padding:4px 8px;
+  border:1px solid #718087;
+  border-radius:4px;
+  background:#293d4d;
+  color:#e7e8e2;
+  font:700 .9rem/1.18 var(--sans,system-ui,sans-serif);
+  cursor:pointer;
+}
+.scope-targets button::before {
+  content:"";
+  flex:none;
+  width:20px;
+  height:20px;
+  image-rendering:pixelated;
+  background:url('../assets/scope-moon.png') center / contain no-repeat;
+}
+.scope-targets [data-scope-target=belt]::before { background-image:url('../assets/scope-belt.png'); }
+.scope-targets button[aria-pressed=true] {
+  border-color:#d0bc96;
+  color:#fff1d1;
+  background:#455163;
+  box-shadow:inset 0 -2px #caa97b;
+}
+.scope-targets button[data-recorded]::after { content:"✓"; color:#b9e0c7; }
+.scope-field {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  width:100%;
+  aspect-ratio:448/236;
+  border:1px solid #a7957b;
+  border-radius:4px;
+  background:#283955 url('../assets/trail-terrace.png') center / 100% 100% no-repeat;
+  image-rendering:pixelated;
+  cursor:crosshair;
+  touch-action:none;
+}
+.scope-field:focus-visible { outline:2px solid #f0d7a5; outline-offset:2px; }
+.scope-field > * { pointer-events:none; }
+.scope-target {
+  position:absolute;
+  top:var(--target-y);
+  left:var(--target-x);
+  transform:translate(-50%,-50%);
+  background:center / contain no-repeat;
+}
 .scope-moon {
-  --target-x:71%; --target-y:29%; width:12%; aspect-ratio:1; border-radius:50%;
-  background:radial-gradient(ellipse at 33% 35%,#d9c695 0 9%,transparent 10%),radial-gradient(ellipse at 63% 65%,#c7bbae 0 11%,transparent 13%),radial-gradient(ellipse at 71% 42%,#d7c19b 0 6%,transparent 8%),#f4e5b5;
-  box-shadow:0 0 8px #ffe4a46e;
+  width:8.9%;
+  aspect-ratio:1;
+  background-image:url('../assets/scope-moon.png');
+  filter:drop-shadow(0 0 7px #f5d9a566);
 }
 .scope-belt {
-  --target-x:29%; --target-y:35%; width:10%; height:13%;
-  background:radial-gradient(circle at 13% 13%,#ececff 0 6%,transparent 14%),radial-gradient(circle at 50% 51%,#ffe9ae 0 8%,transparent 15%),radial-gradient(circle at 88% 88%,#e5e7f9 0 7%,transparent 15%);
+  width:13%;
+  aspect-ratio:88/38;
+  background-image:url('../assets/scope-belt.png');
+}
+.scope-instrument {
+  position:absolute;
+  left:44.642857%;
+  top:41.101695%;
+  width:29.464286%;
+  height:48.728814%;
+  background:url('../assets/scope-telescope.png') var(--frame,50%) 0 / 1100% 100% no-repeat;
 }
 .scope-reticle {
-  position:absolute; top:var(--aim-y); left:var(--aim-x); transform:translate(-50%,-50%);
-  width:14%; aspect-ratio:1; border:1px dashed #f1c48b; border-radius:50%;
-  box-shadow:0 0 0 1px #262e52;
+  position:absolute;
+  z-index:1;
+  top:var(--aim-y);
+  left:var(--aim-x);
+  transform:translate(-50%,-50%);
+  width:clamp(26px,7vw,48px);
+  aspect-ratio:1;
+  border:1px solid #f4d69d;
+  border-radius:50%;
+  box-shadow:0 0 0 1px #252d4980;
 }
-.scope-reticle::before,.scope-reticle::after { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:45%; height:1px; background:#f9dfaa; content:""; }
-.scope-reticle::after { width:1px; height:45%; }
-.scope-field[data-centered] .scope-reticle { border-style:solid; }
-.scope-field[data-locked] .scope-reticle { border:2px solid #d5eabe; box-shadow:0 0 5px #d5eabe; }
-.scope-tools { display:flex; justify-content:space-between; align-items:center; gap:9px; margin-top:4px; }
-.scope-tools label { display:flex; align-items:center; gap:5px; font-size:.82rem; }
-.scope-tools input { width:clamp(75px,24cqw,180px); accent-color:#666e60; }
-.scope-record { border:1px solid #556f63; border-radius:4px; background:#3b6455; padding:4px 7px; color:#fff1c7; min-height:27px; font-weight:700; }
-.scope-record:disabled { opacity:.55; }
-.museum-observing :is([data-scope-feedback],.scope-credit) { font-size:clamp(.65rem,1.65cqw,.85rem); margin:3px 0; }
-.scope-credit { color:#566264; }
+.scope-reticle::before,.scope-reticle::after {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:55%;
+  height:1px;
+  background:#f9e6b8;
+  content:"";
+}
+.scope-reticle::after { width:1px; height:55%; }
+.scope-field[data-centered] .scope-reticle { border-color:#ffeab7; border-width:2px; }
+.scope-field[data-locked] .scope-reticle { border-color:#c4eed1; box-shadow:0 0 0 1px #31594b,0 0 9px #c4eed187; }
+.scope-eyepiece {
+  position:absolute;
+  right:3%;
+  bottom:6%;
+  display:grid;
+  place-items:center;
+  width:clamp(48px,14%,112px);
+  aspect-ratio:1;
+  border:3px solid #b0a58f;
+  border-radius:50%;
+  box-shadow:0 0 0 3px #223445,0 5px 12px #1d293c70;
+  background:radial-gradient(circle at 40% 40%,#32486b,#141c32 85%);
+  overflow:hidden;
+}
+.scope-eyepiece[hidden] { display:none; }
+.scope-eyepiece i {
+  display:block;
+  width:69%;
+  aspect-ratio:1;
+  background:url('../assets/scope-moon.png') center / contain no-repeat;
+  filter:blur(var(--lens-blur));
+}
+.scope-eyepiece[data-target=belt] i { width:90%; background-image:url('../assets/scope-belt.png'); }
+.scope-console {
+  display:grid;
+  gap:5px;
+  border:1px solid #536675;
+  border-radius:4px;
+  padding:7px 9px;
+  background:#283c4c;
+}
+.museum-observing [data-scope-feedback] {
+  min-height:1.3em;
+  margin:0;
+  color:#f6e4bc;
+  font:600 .9rem/1.25 var(--sans,system-ui,sans-serif);
+}
+.scope-tools { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:9px; align-items:center; }
+.scope-tools label { font:700 .83rem/1.25 var(--sans,system-ui,sans-serif); }
+.scope-tools input { min-width:0; width:100%; accent-color:#e6c98f; }
+.scope-record {
+  min-height:40px;
+  padding:5px 11px;
+  border:1px solid #b8cdb4;
+  border-radius:4px;
+  background:#cadbbd;
+  color:#233e3e;
+  font:700 .84rem/1.12 var(--sans,system-ui,sans-serif);
+  cursor:pointer;
+}
+.scope-record:disabled { border-color:#839291; background:#374e59; color:#e2e8de; cursor:default; }
+.scope-credit { margin:0; color:#c4cec9; font:.72rem/1.3 var(--sans,system-ui,sans-serif); }
+@media (min-width:760px) {
+  .museum-observing {
+    width:min(100%,890px);
+    grid-template-columns:minmax(0,1fr) minmax(184px,24%);
+    grid-template-rows:auto auto auto 1fr;
+    column-gap:12px;
+    align-items:start;
+  }
+  .scope-header { grid-column:1/-1; }
+  .scope-field { grid-column:1; grid-row:2/5; }
+  .scope-targets { grid-column:2; grid-row:2; grid-template-columns:1fr; }
+  .scope-targets button { justify-content:flex-start; padding-inline:10px; }
+  .scope-console { grid-column:2; grid-row:3; }
+  .scope-tools { grid-template-columns:auto minmax(0,1fr); }
+  .scope-record { grid-column:1/-1; }
+  .scope-credit { grid-column:2; grid-row:4; }
+}
+@media (max-width:520px) {
+  .scope-targets button,.scope-record { min-height:44px; }
+  .scope-record { padding-inline:7px; }
+}
 
 .curator-board {
   margin:0 0 10px;
@@ -1187,4 +1315,320 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
     aspect-ratio:auto !important; margin:0 !important; padding:0 !important; border:0 !important; background:#fff !important; box-shadow:none !important;
     opacity:1 !important; transform:none !important; animation:none !important; clip-path:none !important;
   }
+}
+
+.trail-card { opacity:1; }
+.trail-objects button:not([data-object-active],[data-optional],[data-near],[data-seen])::after { content:none; }
+.trail-objects button[data-optional]:not([data-near])::after {
+  animation:none;
+  opacity:.86;
+  background:radial-gradient(ellipse,#ffe6aa80,transparent 72%);
+  border:1px solid #ffe9ab;
+}
+.trail-objects button[data-seen][data-kind=sun]::after,
+.trail-objects button[data-seen][data-kind=shade]::after { border-color:#b9d2a0; animation:none; }
+.trail-map[inert] .trail-world-label { visibility:hidden; }
+.trail-game[data-panel] .trail-input { visibility:hidden; }
+.trail-game[data-activity] .trail-map,
+.trail-game[data-activity] .trail-dialogue,
+.trail-game[data-activity] .trail-controls { display:none; }
+.trail-game[data-activity] .trail-layout { width:min(100%,960px); justify-content:flex-start; padding-bottom:10px; }
+.trail-game[data-activity] .trail-shell { max-width:100%; }
+.trail-game[data-activity] .trail-card {
+  position:relative;
+  inset:auto;
+  width:100%;
+  max-height:none;
+  overflow:visible;
+  border:0;
+  animation:none;
+}
+.trail-game[data-activity] .trail-card-label {
+  position:static;
+  min-height:40px;
+  padding:4px 8px;
+  background:#e6dfc7;
+  color:#34444b;
+  letter-spacing:.04em;
+}
+.trail-back {
+  min-height:36px;
+  border:1px solid #7b8271;
+  border-radius:4px;
+  background:#f6edd4;
+  color:#3b4d46;
+  padding:4px 9px;
+  font:700 clamp(.73rem,1.7vw,.88rem)/1.1 var(--sans,system-ui,sans-serif);
+  cursor:pointer;
+}
+.trail-game[data-activity=sky] {
+  background:radial-gradient(ellipse at 40% -5%,#80949d,#414e66 80%);
+}
+.trail-game[data-activity=sky] .trail-header {
+  background:#eee6d4;
+  border-radius:7px;
+  padding:6px 8px;
+}
+.trail-game[data-activity=sky] .trail-screen { border-color:#2d3a51; }
+.trail-game[data-activity=sky] .trail-card-label {
+  background:#38475d;
+  color:#f9e9c9;
+}
+.trail-game[data-activity=sky] .museum-station {
+  background:#222d48;
+  border-radius:0;
+  padding:clamp(6px,1.25vw,14px);
+}
+.trail-game[data-activity=legenda] .curator-board {
+  padding:clamp(8px,2.2vw,19px);
+  background:#ded1b5;
+  border-color:#a77e65;
+}
+.trail-game[data-activity=legenda] .curator-wall {
+  border:5px solid #584443;
+  background:repeating-linear-gradient(0deg,#5f4d50 0 11px,#675358 11px 12px);
+  padding:clamp(5px,2vw,22px);
+  border-radius:4px;
+}
+.trail-game[data-activity=legenda] .curator-works img,
+.trail-game[data-activity=legenda] .curator-wall img,
+.trail-game[data-activity=mural] .curator-wall img { height:clamp(43px,11vw,110px); }
+.trail-game[data-activity=legenda] .curator-footer .button { min-height:42px; font-size:.86rem; }
+.trail-game[data-activity] .circulation-workbench { overflow:visible; background:#fbefd5; }
+.curator-note summary { cursor:pointer; padding:8px 0 4px; font-weight:700; }
+@media (max-width:600px) and (orientation:portrait) {
+  .trail-header { gap:5px; }
+  .trail-brand { gap:5px; min-width:0; }
+  .trail-brand h1 { font-size:clamp(1.14rem,4.5vw,1.38rem); }
+  .trail-brand p { display:none; }
+  .trail-brand-icon { width:29px; height:29px; }
+  .trail-links { gap:4px; }
+  .trail-links .trail-portal { font-size:.8rem; min-height:34px; }
+  .trail-dialogue { min-height:91px; }
+  .trail-game[data-activity] .trail-layout { gap:7px; padding-bottom:0; }
+  .trail-back { min-height:40px; }
+}
+
+.trail-game[data-world=gallery] .trail-objects button > .trail-mural-previews:not([hidden]) {
+  position:absolute;
+  bottom:105%;
+  left:50%;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:3px;
+  width:clamp(45px,15cqw,160px);
+  padding:3px;
+  border:1px solid #a6815e;
+  border-radius:3px;
+  background:#5c4a46;
+  transform:translateX(-50%);
+  pointer-events:none;
+}
+.trail-mural-previews i { aspect-ratio:1.3; background:#ac926f; border:1px solid #e1ba78; }
+.trail-mural-previews img { display:block; width:100%; height:100%; object-fit:cover; }
+
+.delton-meet {
+  padding:clamp(12px,3vw,28px);
+  color:#273f46;
+  background:#f3e6ca;
+}
+.delton-intro {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:clamp(10px,2.8vw,23px);
+  align-items:start;
+  margin-bottom:14px;
+}
+.delton-intro h2 {
+  color:#263d49;
+  margin:0 0 4px;
+  font:600 clamp(1.35rem,3.6vw,2.15rem)/1.04 var(--display,Georgia,serif);
+}
+.delton-intro p {
+  margin:6px 0 0;
+  font:550 clamp(.86rem,2vw,1.04rem)/1.38 var(--sans,system-ui,sans-serif);
+}
+.delton-portrait {
+  display:block;
+  width:clamp(53px,13vw,98px);
+  height:auto;
+  border:2px solid #647b7d;
+  border-radius:6px;
+  box-shadow:0 3px #b7a68b;
+  image-rendering:pixelated;
+}
+.delton-choices { display:grid; gap:7px; }
+.delton-choices button {
+  display:grid;
+  gap:2px;
+  min-height:49px;
+  padding:8px 10px;
+  border:1px solid #a5aa8f;
+  border-radius:5px;
+  background:#fbf0d6;
+  color:#284954;
+  text-align:left;
+  cursor:pointer;
+}
+.delton-choices strong { font:700 .96rem/1.12 var(--sans,system-ui,sans-serif); }
+.delton-choices span { font:500 .8rem/1.23 var(--sans,system-ui,sans-serif); }
+.delton-choices button[aria-pressed=true] { border-color:#718c88; background:#e1ecda; }
+.delton-choices button:focus-visible { outline:2px solid #395e6a; outline-offset:1px; }
+.delton-keys { margin:10px 0 0; font:.8rem/1.2 var(--mono,monospace); }
+.delton-keys kbd { padding:2px 4px; border:1px solid #859089; border-radius:3px; background:#fff4db; }
+.delton-note {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:9px;
+  padding:9px clamp(8px,2vw,15px);
+  align-items:start;
+  background:#e8e6ce;
+  color:#2a4349;
+  border-bottom:1px solid #c7c5a6;
+}
+.delton-note img {
+  display:block;
+  width:36px;
+  height:36px;
+  image-rendering:pixelated;
+  border:1px solid #889a92;
+  border-radius:4px;
+}
+.delton-note strong { display:block; margin:0 0 2px; font:700 .73rem/1.16 var(--mono,monospace); }
+.delton-note p { margin:0; font:500 clamp(.79rem,1.7vw,.93rem)/1.31 var(--sans,system-ui,sans-serif); }
+.delton-note details { margin-top:4px; }
+.delton-note summary { color:#315857; font-weight:700; font-size:.78rem; cursor:pointer; }
+.delton-note details p { margin-top:4px; max-width:75ch; }
+.delton-footer { display:flex; justify-content:flex-end; padding:7px 10px; background:#fbefd6; }
+.delton-footer .button { min-height:38px; }
+.trail-game[data-world=museum][data-activity]:not([data-activity=sky]) .museum-station { padding:clamp(10px,2vw,17px); }
+.trail-game[data-world=museum][data-activity] .research-split { gap:12px; }
+.trail-game[data-world=museum][data-activity] .museum-exhibit-compact .research-copy h2 {
+  font-size:clamp(1rem,2.1vw,1.36rem);
+}
+.trail-game[data-world=museum][data-activity] .museum-exhibit-compact .research-copy p {
+  font-size:clamp(.82rem,1.6vw,.95rem);
+}
+@media (max-width:600px) {
+  .delton-meet { padding:10px; }
+  .delton-intro { gap:9px; margin-bottom:10px; }
+  .delton-choices button { min-height:52px; }
+  .trail-game[data-world=museum][data-activity] .museum-exhibit-compact .research-split { grid-template-columns:minmax(0,1fr); }
+}
+
+.museum-photo-study > img {
+  display:block;
+  width:100%;
+  height:clamp(185px,34vw,350px);
+  object-fit:contain;
+  background:#e1e5ca;
+  border:1px solid #b4b58f;
+  border-radius:6px;
+}
+.fossil-desk {
+  display:grid;
+  gap:10px;
+  color:#32382e;
+  font:500 .92rem/1.4 var(--sans,system-ui,sans-serif);
+}
+.fossil-heading,.fossil-docent { display:flex; align-items:center; gap:9px; }
+.fossil-heading { justify-content:space-between; flex-wrap:wrap; }
+.fossil-heading h2 { margin:0; font-size:clamp(1.25rem,3vw,1.8rem); }
+.fossil-heading output { font:700 .78rem/1.3 var(--mono,monospace); color:#4a655b; }
+.fossil-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.fossil-tabs button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  gap:6px;
+  min-height:45px;
+  border:1px solid #aa9b7d;
+  border-radius:5px;
+  padding:4px;
+  background:#ede0c4;
+  color:#3b4e48;
+  font:700 .81rem/1 var(--sans,system-ui,sans-serif);
+  cursor:pointer;
+}
+.fossil-tabs button[aria-pressed=true] { border-color:#48685d; background:#d6e2cc; box-shadow:inset 0 -2px #6d8a72; }
+.fossil-tabs button[data-documented]::after { content:'✓'; color:#286047; }
+.fossil-tabs img { width:clamp(19px,5.5vw,50px); height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:3px; }
+.fossil-layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:12px; align-items:start; }
+.fossil-figure { min-width:0; margin:0; }
+.fossil-photo {
+  position:relative;
+  aspect-ratio:4/3;
+  overflow:hidden;
+  border:5px solid #754d36;
+  border-radius:6px;
+  box-shadow:0 2px #a99b77;
+  background:#d6b58e;
+}
+.fossil-photo > img { display:block; width:100%; height:100%; object-fit:fill; }
+.fossil-figure figcaption { margin-top:6px; font-size:.72rem; color:#4b5745; line-height:1.35; }
+.fossil-figure figcaption summary { cursor:pointer; }
+.fossil-figure figcaption p { margin:2px 0; }
+.fossil-dust {
+  position:absolute;
+  inset:0;
+  display:grid;
+  grid-template:repeat(3,1fr)/repeat(4,1fr);
+  touch-action:none;
+  cursor:crosshair;
+}
+.fossil-dust[hidden],.fossil-marker[hidden] { display:none; }
+.fossil-dust i {
+  pointer-events:none;
+  border:1px solid #6b49352f;
+  background:
+    repeating-conic-gradient(from 10deg,#aa77453a 0% 25%,#b885550d 0% 50%) 0 0 / 7px 7px,
+    linear-gradient(145deg,#c69e73ed,#a87552dc);
+  transition:opacity .22s;
+}
+.fossil-dust i:nth-child(2n) { filter:brightness(1.08); }
+.fossil-dust i[data-cleared] { opacity:0; }
+.fossil-marker {
+  position:absolute;
+  top:var(--y);
+  left:var(--x);
+  translate:-50% -50%;
+  width:44px;
+  height:44px;
+  border:2px solid #fff5d1;
+  border-radius:50%;
+  color:#fff5d1;
+  background:#28564adf;
+  box-shadow:0 0 0 2px #253b35;
+  font:700 1.35rem/1 var(--mono,monospace);
+  cursor:pointer;
+}
+.fossil-marker[data-inspected] { background:#234838; }
+.fossil-instructions { padding:10px; border:1px solid #b5aa89; border-radius:6px; background:#eee4c9; }
+.fossil-instructions h3 { margin:7px 0 3px; font-size:1.03rem; }
+.fossil-docent img { image-rendering:pixelated; border:1px solid #8e9f92; border-radius:4px; }
+.fossil-feedback { min-height:3.8em; margin:3px 0 8px; }
+.fossil-action {
+  width:100%;
+  min-height:44px;
+  padding:7px;
+  border:1px solid #2b443a;
+  border-radius:4px;
+  background:#315849;
+  color:#fff2d2;
+  font:700 .91rem/1.16 var(--sans,system-ui,sans-serif);
+  cursor:pointer;
+}
+.fossil-action:disabled { background:#cad8bc; color:#2d483a; cursor:default; }
+.fossil-simulation { margin:6px 0; color:#465949; font-size:.75rem; }
+.fossil-instructions summary,.fossil-journal summary { color:#31584d; font-weight:700; cursor:pointer; }
+.fossil-instructions details p { margin:5px 0 0; font-size:.84rem; }
+.fossil-journal { padding:7px 9px; border-top:1px solid #cbbd9b; }
+.fossil-journal ul { margin:6px 0 0; padding-left:18px; font-size:.84rem; }
+.fossil-journal li { margin-bottom:5px; }
+@media (max-width:540px) {
+  .fossil-layout { grid-template-columns:1fr; gap:8px; }
+  .fossil-photo { max-width:min(100%,272px); margin-inline:auto; border-width:4px; }
+  .fossil-feedback { min-height:0; }
+  .fossil-figure figcaption { font-size:.7rem; }
 }

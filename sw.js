@@ -4,7 +4,7 @@
 //
 // Ao adicionar arquivos novos ao site, inclua-os em FILES e aumente VERSION.
 
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = `ciencia-que-circula-${VERSION}`;
 const NETWORK_TIMEOUT = 3500;
 
@@ -56,9 +56,16 @@ const FILES = [
   './assets/trail-delton.png',
   './assets/trail-delton-portrait.png',
   './assets/trail-explorer-portrait.png',
-  './assets/trail-fossil.png',
+  './assets/trail-fossil-icon.png',
+  './assets/fossil-dactylioceras.webp',
+  './assets/fossil-ammonite-section.webp',
+  './assets/fossil-elrathia.webp',
   './assets/trail-sky.png',
-  './assets/trail-observation-deck.png',
+  './assets/trail-terrace.png',
+  './assets/trail-city-night.png',
+  './assets/scope-moon.png',
+  './assets/scope-belt.png',
+  './assets/scope-telescope.png',
   './assets/trail-assembly.png',
   './assets/trail-gallery.png',
   './assets/game-explorer.png',

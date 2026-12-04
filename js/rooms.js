@@ -11,7 +11,33 @@
     unicamp: 'https://econtents.sbu.unicamp.br/eventos/index.php/pibic/article/view/1960',
     puc: 'https://tede2.pucsp.br/handle/handle/43974',
     noma: 'https://noma.org/artist-talk-with-binh-danh/',
+    salaska: 'https://doi.org/10.3390/jzbg6030041',
+    ammonites: 'https://www.bgs.ac.uk/discovering-geology/fossils-and-geological-time/ammonites/',
+    trilobites: 'https://www.si.edu/object/trilobite%3Anmnheducation_10023285'
   };
+  const fossilTrays = [
+    {
+      id:'shell', label:'Concha', specimen:'Dactylioceras commune', image:'assets/fossil-dactylioceras.webp',
+      alt:'Fóssil de amonite em espiral com nervuras na concha',
+      author:'Fred Cherrygarden', file:'https://commons.wikimedia.org/wiki/File:Dactylioceras_commune.jpg', license:'4.0',
+      target:[20,27], hint:'Encontre as nervuras na volta externa da concha.',
+      evidence:'Nervuras da concha', detail:'Essas linhas em relevo fazem parte da superfície da concha. Amonites eram moluscos marinhos.'
+    },
+    {
+      id:'section', label:'Corte', specimen:'Amonite seccionado', image:'assets/fossil-ammonite-section.webp',
+      alt:'Corte polido de outro amonite, com câmaras na concha',
+      author:'Nikkimaria', file:'https://commons.wikimedia.org/wiki/File:Ammonite_cross-section.jpg', license:'3.0',
+      target:[54,65], hint:'Encontre uma parede entre duas câmaras da concha.',
+      evidence:'Septos e câmaras', detail:'As paredes são septos. Elas separam as câmaras que o animal formava durante o crescimento. Este corte vem de outro exemplar.'
+    },
+    {
+      id:'trilobite', label:'Trilobita', specimen:'Elrathia kingii', image:'assets/fossil-elrathia.webp',
+      alt:'Trilobita escuro sobre rocha, com segmentos entre a cabeça e a cauda',
+      author:'James St. John', file:'https://commons.wikimedia.org/wiki/File:Elrathia_kingii_(fossil_trilobites).jpg', license:'2.0',
+      target:[37,55], hint:'Encontre os segmentos repetidos no meio do corpo.',
+      evidence:'Segmentos do tórax', detail:'As peças repetidas fazem parte do exoesqueleto do tórax. Os trilobitas eram artrópodes marinhos.'
+    }
+  ];
   const plantFeatures = {
     monstera: {x:82, y:37, ratio:843/944, detail:'Abertura no limbo', note:'A abertura atravessa a folha. A imagem só pode se formar onde há tecido.'},
     guava: {x:64, y:53, ratio:412/734, detail:'Nervuras laterais quase paralelas', note:'As nervuras saem da linha central e seguem em direção à borda da folha.'},
@@ -27,6 +53,42 @@
     {id:'image', label:'Imagem', icon:'image'},
     {id:'art', label:'Arte e ciência', icon:'museum'}
   ];
+
+  const explanations = {
+    concept:{
+      look:'Vamos acompanhar o contorno da mariposa. Avance da montagem à revelação e olhe para a parte da folha que a máscara cobriu.',
+      why:'A máscara impede que parte da luz chegue à folha. Durante a exposição, o tecido descoberto pode perder mais cor. Essa diferença forma a imagem na própria folha.'
+    },
+    plants:{
+      look:'Na lupa, compare duas folhas. Siga uma nervura desde o centro até a borda e anote um detalhe que se repete ou muda.',
+      why:'As nervuras e aberturas já fazem parte do tecido. Na fitotipia, elas continuam visíveis junto com a imagem. A forma da folha também limita o espaço disponível para a máscara.'
+    },
+    history:{
+      look:'Abra os dois momentos da vitrine. Observe como o contato serve tanto para criar um contorno quanto para guardar a memória de um lugar.',
+      why:'Binh Danh usa impressões em folhas para trabalhar com imagens e memória. Aqui, a escolha do suporte vegetal participa da obra, porque a folha muda com o tempo.'
+    },
+    fossils:{
+      look:'Na concha e no trilobita, procure padrões que se repetem. No corte de outro amonite, veja o que você consegue descobrir sobre o interior.',
+      why:'As nervuras estão na superfície da concha. Os septos são paredes internas. No trilobita, as marcas repetidas pertencem ao tórax. Compare o que cada fotografia permite observar.'
+    },
+    sky:{
+      look:'Localize a Lua ou as Três Marias. Aponte o telescópio e ajuste o foco antes de registrar.',
+      why:'Um registro do céu precisa de contexto. No campo, escreva onde e em que horário observou. Aqui a posição é esquemática, para praticar a sequência de apontar, focar e registrar.'
+    },
+    light:{
+      look:'Mova a luz relativa. Compare a área protegida com a descoberta e repare em qual delas a luz incide diretamente.',
+      why:'As duas áreas recebem exposições diferentes por causa da máscara. Para investigar a intensidade da luz, vale manter a folha, a máscara e o tempo iguais entre os ensaios.'
+    },
+    image:{
+      look:'Arraste a divisão devagar. Quando aparecer a mariposa, acompanhe uma nervura que atravessa o desenho.',
+      why:'A divisão compara a fotografia original e a simulação feita sobre ela. A mariposa é visível pela diferença de cor no tecido, e a nervura pertence à folha em ambas as vistas.'
+    },
+    art:{
+      look:'Escolha uma das três ideias da vitrine. Antes de ir ao laboratório, pense no que você espera que aconteça se mudar só essa condição.',
+      why:'Uma previsão vira teste quando você pode comparar com um ensaio anterior. Por exemplo, use a mesma folha e a mesma máscara e varie apenas a intensidade da luz.'
+    },
+  };
+  rooms.deltonExplanation=id=>Object.hasOwn(explanations,id) ? explanations[id] : null;
 
   function heading(section, title, text) {
     return `<header class="room-intro"><p class="eyebrow">${section}</p><h1>${title}</h1><p class="room-lede">${text}</p></header>`;
@@ -46,7 +108,7 @@
     return `<img src="${source}" alt="${e(plant.alt || plant.name)}" draggable="false" width="520" height="420">`;
   }
 
-  rooms.museumArchive = (root, api, stationId) => {
+  rooms.museumArchive = (root, api, stationId, observeSky) => {
     const e = api.escape;
     const plants = window.Botany || [];
     const printPlant = plants.find((item) => item.id === 'pothos');
@@ -144,7 +206,7 @@
     }
 
     function setProgress() {
-      root.querySelector('.research-progress').textContent = `${observed.size} de 6 estações exploradas`;
+      root.querySelector('.research-progress').textContent = `${observed.size} de ${stations.length} estações exploradas`;
     }
 
     function showConcept() {
@@ -179,19 +241,24 @@
 
     function showHistory() {
       const moments = [
-        {name:'Fotografia por contato', head:'A imagem nasce da diferença de luz', text:'Processos fotográficos por contato colocam uma máscara próxima ou sobre a superfície. Na fitotipia, essa superfície é a própria folha.', icon:'image'},
-        {name:'Arte contemporânea', head:'Folhas como suporte artístico', text:'O artista Binh Danh é uma referência contemporânea de impressões em clorofila. Ele trabalha com imagens, memória e as mudanças de cor da folha.', icon:'leaf'}
+        {name:'Fotografia por contato', head:'A imagem nasce da diferença de luz', text:'Processos fotográficos por contato colocam uma máscara próxima ou sobre a superfície. Na fitotipia, essa superfície é a própria folha.', image:printResult, alt:'Mariposa visível na folha de jiboia em uma simulação', credit:'Simulação de impressão por contato · '+photoCredit(printPlant,e)},
+        {name:'Arte contemporânea', head:'Folhas como suporte artístico', text:'Binh Danh usa impressões em clorofila para trabalhar com imagens e memória. A fotografia ao lado mostra outro exemplo da técnica, documentado no Equador.', image:'assets/real-fitotipia.webp', alt:'Retrato de músico Salasaka impresso em uma folha de maracujá', credit:external(credits.salaska,'Larrea Solórzano et al., 2025 · Fig. 1 · CC BY 4.0')}
       ];
       panel.innerHTML = `<div class="research-split">
         <div class="research-copy"><p class="research-label">HISTÓRIA DA TÉCNICA</p><h2 id="station-title">Do contato à impressão na folha</h2><p>Explore dois pontos de referência para entender a técnica.</p>
           <div class="research-chips" aria-label="Referências históricas">${moments.map((moment,i) => `<button type="button" data-moment="${i}" aria-pressed="${!i}">${moment.name}</button>`).join('')}</div>
           <p class="research-source">${external(credits.noma,'Binh Danh no New Orleans Museum of Art')} · ${external(credits.puc,'Pesquisa da PUC-SP')}</p></div>
-        <div class="research-note history-note" aria-live="polite"></div>
+        <figure class="research-figure museum-photo-study"><img alt=""><figcaption></figcaption></figure>
       </div>`;
+      const image = panel.querySelector('.museum-photo-study img');
+      panel.querySelector('.research-copy').insertAdjacentHTML('beforeend','<div class="research-note history-note" aria-live="polite"></div>');
       const momentsPanel = panel.querySelector('.history-note');
       function display(index) {
         const moment = moments[index];
-        momentsPanel.innerHTML = `<span class="research-figure-icon">${api.icon(moment.icon)}</span><h3>${moment.head}</h3><p>${moment.text}</p>`;
+        momentsPanel.innerHTML = `<h3>${moment.head}</h3><p>${moment.text}</p>`;
+        image.src=moment.image;
+        image.alt=moment.alt;
+        image.nextElementSibling.innerHTML=moment.credit;
         panel.querySelectorAll('[data-moment]').forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.moment) === index)));
       }
       panel.querySelectorAll('[data-moment]').forEach((button) => button.addEventListener('click', () => display(Number(button.dataset.moment))));
@@ -300,7 +367,10 @@
         <div class="research-copy"><p class="research-label">ESCOLHAS E EXPERIMENTO</p><h2 id="station-title">Uma escolha artística vira uma pergunta</h2><p>Escolha uma variável. Teste como ela modifica a imagem e registre a comparação.</p>
           <div class="research-chips" aria-label="Variável a investigar">${plans.map((plan,i) => `<button type="button" data-plan="${i}" aria-pressed="${!i}">${plan.label}</button>`).join('')}</div>
           <p class="research-response" aria-live="polite">${plans[0].text}</p></div>
-        <div class="research-note research-method"><h3>Caderno de investigação</h3><ol><li>Observe um detalhe.</li><li>Faça duas tentativas comparáveis.</li><li>Registre o que mudou e o que ainda quer descobrir.</li></ol></div>
+        <figure class="research-figure museum-photo-study">
+          <img src="assets/real-fitotipia.webp" alt="Retrato de um músico Salasaka em uma folha de maracujá">
+          <figcaption>${external(credits.salaska,'Exemplo real · Larrea Solórzano et al., 2025 · CC BY 4.0')}</figcaption>
+        </figure>
       </div>`;
       panel.querySelectorAll('[data-plan]').forEach((button) => button.addEventListener('click', () => {
         panel.querySelectorAll('[data-plan]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
@@ -309,115 +379,239 @@
     }
 
     function showFossils() {
-      const views=[
-        'As nervuras são marcas da parte externa da concha. Observe como elas cruzam as voltas da espiral.',
-        'O corte esquemático expõe as câmaras separadas por paredes chamadas septos.'
-      ];
-      panel.innerHTML = `<div class="research-split">
-        <div class="research-copy"><h2 id="station-title">Observe um amonite</h2>
-          <p>Amonites eram moluscos marinhos. A concha podia deixar marcas na rocha ou ser preservada como fóssil.</p>
-          <div class="research-chips" aria-label="Vista do fóssil">
-            <button type="button" data-fossil-view="0" aria-pressed="true">Concha</button>
-            <button type="button" data-fossil-view="1" aria-pressed="false">Corte</button>
-          </div>
-          <p class="research-response" data-fossil-caption aria-live="polite">${views[0]}</p>
+      const storageKey='museum-fossil-observations';
+      const saved=api.store.get(storageKey,[]);
+      const recorded=new Set(fossilTrays.map(tray=>tray.id).filter(id=>Array.isArray(saved) && saved.includes(id)));
+      const clean=new Set(recorded);
+      const inspected=new Set(recorded);
+      const trayDust=fossilTrays.map(()=>new Set());
+      const width=4, height=3;
+      let tray=fossilTrays[0], cleared=trayDust[0];
+      panel.innerHTML = `<section class="fossil-desk" data-room-input aria-labelledby="station-title">
+        <header class="fossil-heading"><h2 id="station-title">Bancada de fósseis</h2><output data-fossil-count></output></header>
+        <div class="fossil-tabs" role="group" aria-label="Bandejas de fósseis">
+          ${fossilTrays.map((item, index)=>`<button type="button" data-fossil-view="${index}"><img src="${item.image}" alt="" width="68" height="51"><span>${item.label}</span></button>`).join('')}
         </div>
-        <figure class="research-figure"><div class="museum-fossil-stage" role="img" aria-label="Diagrama da concha espiral de um amonite"></div><figcaption>Ilustração esquemática em pixels.</figcaption></figure>
-      </div>`;
-      for (const button of panel.querySelectorAll('[data-fossil-view]')) {
-        button.addEventListener('click',()=>{
-          const crossSection=button.dataset.fossilView==='1';
-          const figure=panel.querySelector('.museum-fossil-stage');
-          figure.toggleAttribute('data-section',crossSection);
-          figure.setAttribute('aria-label',crossSection?'Corte esquemático com câmaras e septos':'Diagrama da concha espiral de um amonite');
-          panel.querySelector('[data-fossil-caption]').textContent=views[Number(crossSection)];
-          for (const option of panel.querySelectorAll('[data-fossil-view]')) option.setAttribute('aria-pressed',String(option===button));
-        });
+        <div class="fossil-layout">
+          <figure class="fossil-figure">
+            <div class="fossil-photo">
+              <img data-fossil-photo width="640" height="480" draggable="false" alt="">
+              <div class="fossil-dust" aria-hidden="true">${Array.from({length:width*height},()=>'<i></i>').join('')}</div>
+              <button class="fossil-marker" type="button" aria-label="Examinar detalhe na fotografia" hidden>+</button>
+            </div>
+            <figcaption><details><summary>Foto e fontes</summary><p data-fossil-credit></p></details></figcaption>
+          </figure>
+          <div class="fossil-instructions">
+            <div class="fossil-docent"><img src="assets/trail-delton-portrait.png" alt="" width="32" height="32"><strong>Professor Delton</strong></div>
+            <h3 data-fossil-name></h3>
+            <button type="button" class="fossil-action"></button>
+            <p class="fossil-feedback" data-fossil-caption role="status"></p>
+            <p class="fossil-simulation">Limpeza simulada sobre fotografia de fóssil.</p>
+            <details><summary>Entenda o detalhe</summary><p>${explanations.fossils.why}</p></details>
+          </div>
+        </div>
+        <details class="fossil-journal"><summary>Caderno de fósseis</summary><ul></ul></details>
+      </section>`;
+      const photo=panel.querySelector('[data-fossil-photo]');
+      const dust=panel.querySelector('.fossil-dust');
+      const marker=panel.querySelector('.fossil-marker');
+      const action=panel.querySelector('.fossil-action');
+      const tiles=[...dust.children];
+      const tabs=[...panel.querySelectorAll('[data-fossil-view]')];
+
+      function update() {
+        const revealed=clean.has(tray.id);
+        const found=inspected.has(tray.id);
+        const savedHere=recorded.has(tray.id);
+        dust.hidden=revealed;
+        marker.hidden=!revealed;
+        marker.toggleAttribute('data-inspected',found);
+        action.disabled=savedHere;
+        action.textContent=savedHere?'No caderno':found?'Guardar evidência':revealed?'Examinar detalhe':'Passar o pincel';
+        panel.querySelector('[data-fossil-caption]').textContent=found?tray.detail:revealed?tray.hint:
+          'Passe o pincel sobre a amostra ou use o botão. Depois examine o detalhe que aparecer.';
+        panel.querySelector('[data-fossil-count]').textContent=`${recorded.size} de ${fossilTrays.length} no caderno`;
+        for (const [i, tile] of tiles.entries()) tile.toggleAttribute('data-cleared',cleared.has(i));
+        for (const [i, tab] of tabs.entries()) {
+          tab.setAttribute('aria-pressed',String(fossilTrays[i]===tray));
+          tab.toggleAttribute('data-documented',recorded.has(fossilTrays[i].id));
+        }
+        const entries=fossilTrays.filter(item=>recorded.has(item.id));
+        panel.querySelector('.fossil-journal ul').innerHTML=entries.length?
+          entries.map(item=>`<li><strong>${item.evidence}</strong> · ${item.detail}</li>`).join(''):
+          '<li>As evidências que você guardar aparecem aqui.</li>';
       }
+
+      function select(index) {
+        tray=fossilTrays[index];
+        cleared=trayDust[index];
+        photo.src=tray.image;
+        photo.alt=tray.alt;
+        marker.style.setProperty('--x',tray.target[0]+'%');
+        marker.style.setProperty('--y',tray.target[1]+'%');
+        panel.querySelector('[data-fossil-name]').textContent=tray.specimen;
+        const licenseType=tray.id==='trilobite'?'by':'by-sa';
+        panel.querySelector('[data-fossil-credit]').innerHTML=
+          external(tray.file,`Foto de ${tray.author}`)+' · '+external(`https://creativecommons.org/licenses/${licenseType}/${tray.license}/`,`CC ${licenseType.toUpperCase()} ${tray.license}`) +
+          ' · foto recortada · '+external(tray.id==='trilobite'?credits.trilobites:credits.ammonites,'Sobre o fóssil');
+        update();
+      }
+
+      let activePointer;
+      function brush(index) {
+        if (clean.has(tray.id) || index<0 || cleared.has(index)) return;
+        cleared.add(index);
+        if (cleared.size>=4) {
+          clean.add(tray.id);
+          if (activePointer != null && dust.hasPointerCapture(activePointer)) dust.releasePointerCapture(activePointer);
+        }
+        update();
+      }
+
+      function brushAt(event) {
+        const box=dust.getBoundingClientRect();
+        const x=Math.floor((event.clientX-box.left)*width/box.width);
+        const y=Math.floor((event.clientY-box.top)*height/box.height);
+        if (x>=0 && x<width && y>=0 && y<height) brush(y*width+x);
+      }
+      dust.addEventListener('pointerdown',event=>{
+        if (event.button!==0) return;
+        activePointer=event.pointerId;
+        dust.setPointerCapture(event.pointerId);
+        brushAt(event);
+      });
+      dust.addEventListener('pointermove',event=>{
+        if (event.pointerId===activePointer && dust.hasPointerCapture(event.pointerId)) brushAt(event);
+      });
+      function examine() {
+        inspected.add(tray.id);
+        update();
+        if (!action.disabled) action.focus({preventScroll:true});
+      }
+      marker.addEventListener('click',examine);
+      action.addEventListener('click',()=>{
+        if (!clean.has(tray.id)) brush(tiles.findIndex((_,i)=>!cleared.has(i)));
+        else if (!inspected.has(tray.id)) examine();
+        else {
+          recorded.add(tray.id);
+          api.store.set(storageKey,[...recorded]);
+          update();
+          const next=tabs.find((_,i)=>!recorded.has(fossilTrays[i].id));
+          (next || panel.querySelector('.fossil-journal summary')).focus({preventScroll:true});
+        }
+      });
+      tabs.forEach((tab,i)=>tab.addEventListener('click',()=>select(i)));
+      select(0);
     }
 
     function showSky() {
-      const targets = {
-        moon: {label:'Lua', x:71, y:29, caption:'A Lua reflete a luz do Sol.'},
-        belt: {label:'Três Marias', x:29, y:35, caption:'Alnitak, Alnilam e Mintaka formam o Cinturão de Órion.'}
+      const saved=api.store.get('museum-sky-observed',[]);
+      const targets={
+        moon:{label:'Lua', aim:'Aponte para a Lua.', fact:'A Lua reflete a luz do Sol.'},
+        belt:{label:'Três Marias', aim:'Aponte para as três estrelas alinhadas.', fact:'Alnitak, Alnilam e Mintaka formam o Cinturão de Órion.'}
       };
-      panel.innerHTML = `<div class="museum-observing">
-        <header class="scope-header"><h2 id="station-title">Terraço de observação</h2><div class="research-chips" aria-label="Alvo de observação">
-          ${Object.entries(targets).map(([id,target],i)=>`<button type="button" data-scope-target="${id}" aria-pressed="${i===0}">${target.label}</button>`).join('')}
-        </div></header>
-        <div class="scope-field" data-aim-scope tabindex="0" role="group" aria-label="Mira do telescópio. Use setas ou aponte no céu.">
-          <i class="scope-target scope-moon" aria-hidden="true"></i><i class="scope-target scope-belt" aria-hidden="true"></i>
+      panel.innerHTML = `<section class="museum-observing" aria-labelledby="station-title" data-room-input>
+        <header class="scope-header"><h2 id="station-title">Terraço do Museu</h2><output data-scope-count></output></header>
+        <div class="scope-targets" role="group" aria-label="Escolha o que observar">
+          <button type="button" data-scope-target="moon">Lua</button>
+          <button type="button" data-scope-target="belt">Três Marias</button>
+        </div>
+        <div class="scope-field" data-aim-scope tabindex="0" role="group" aria-label="Telescópio no terraço. Aponte com as setas ou toque no céu.">
+          <i class="scope-target scope-moon" aria-hidden="true"></i>
+          <i class="scope-target scope-belt" aria-hidden="true"></i>
+          <i class="scope-instrument" aria-hidden="true"></i>
           <i class="scope-reticle" aria-hidden="true"></i>
+          <div class="scope-eyepiece" aria-hidden="true" hidden><i></i></div>
         </div>
-        <div class="scope-tools">
-          <label>Foco <input type="range" min="0" max="100" value="34" data-scope-focus></label>
-          <button type="button" class="scope-record" data-record-sky disabled>Registrar</button>
+        <div class="scope-console">
+          <p data-scope-feedback role="status"></p>
+          <div class="scope-tools">
+            <label for="scope-focus">Foco</label>
+            <input id="scope-focus" type="range" min="0" max="100" data-scope-focus>
+            <button type="button" class="scope-record" data-record-sky disabled>Registrar</button>
+          </div>
         </div>
-        <p data-scope-feedback role="status">Aponte para a Lua.</p>
-        <p class="scope-credit">Céu esquemático. A posição dos astros varia com o local, a data e a hora.</p>
-      </div>`;
-      const scope=panel.querySelector('[data-aim-scope]');
+        <p class="scope-credit">Céu didático. Tamanhos e posições ilustrativos.</p>
+      </section>`;
+      const field=panel.querySelector('[data-aim-scope]');
       const dial=panel.querySelector('[data-scope-focus]');
       const record=panel.querySelector('[data-record-sky]');
+      const counter=panel.querySelector('[data-scope-count]');
       const feedback=panel.querySelector('[data-scope-feedback]');
-      const known=api.store.get('museum-sky-observed',[]);
-      const observations=new Set(Array.isArray(known)?known:[]);
-      let selection='moon', x=50, y=52;
-      const bound=(value, min, max)=>Math.max(min,Math.min(max,value));
+      const lens=panel.querySelector('.scope-eyepiece');
+      const moon=panel.querySelector('.scope-moon');
+      const belt=panel.querySelector('.scope-belt');
+      const choices=[...panel.querySelectorAll('[data-scope-target]')];
 
-      function update() {
-        const target=targets[selection];
-        const centered=Math.hypot(x-target.x,(y-target.y)*.72)<=7;
-        const sharp=Math.abs(Number(dial.value)-74)<=10;
-        scope.style.setProperty('--aim-x',x+'%');
-        scope.style.setProperty('--aim-y',y+'%');
-        scope.style.setProperty('--scope-blur',(Math.abs(Number(dial.value)-74)/24).toFixed(2)+'px');
-        scope.toggleAttribute('data-centered',centered);
-        scope.toggleAttribute('data-locked',centered && sharp);
-        record.disabled=!centered || !sharp;
-        record.textContent=observations.has(selection)?'Registrado':'Registrar';
-        feedback.textContent=!centered?`Aponte para ${selection==='moon'?'a Lua':'as Três Marias'}.`:
-          !sharp?'Alvo no centro. Ajuste o foco.':observations.has(selection)?'No diário. '+target.caption:'Imagem nítida. Registre a observação.';
+      function command(action,...args) {
+        const [target,x,y,focus,frame,defocus,centered,sharp,hasMoon,hasBelt,mx,my,bx,by]=
+          observeSky(action,...args.map(String)).split('\x1e');
+        const active=targets[target];
+        const aligned=centered==='1';
+        const ready=aligned && sharp==='1';
+        const entries=[hasMoon==='1'?'moon':'',hasBelt==='1'?'belt':''].filter(Boolean);
+        const recorded=entries.includes(target);
+        field.style.setProperty('--aim-x',x+'%');
+        field.style.setProperty('--aim-y',y+'%');
+        field.style.setProperty('--frame',Number(frame)*10+'%');
+        field.style.setProperty('--lens-blur',Math.min(4,Number(defocus)/8)+'px');
+        moon.style.setProperty('--target-x',mx+'%');
+        moon.style.setProperty('--target-y',my+'%');
+        belt.style.setProperty('--target-x',bx+'%');
+        belt.style.setProperty('--target-y',by+'%');
+        field.toggleAttribute('data-centered',aligned);
+        field.toggleAttribute('data-locked',ready);
+        lens.hidden=!aligned;
+        lens.dataset.target=target;
+        dial.value=focus;
+        dial.setAttribute('aria-valuetext',sharp==='1'?'Imagem nítida':`Foco ${focus} de 100`);
+        record.disabled=!ready || recorded;
+        record.textContent=recorded?'Registrado':'Registrar';
+        const count=`${entries.length}/2 registros`;
+        if(counter.textContent!==count) counter.textContent=count;
+        const message=recorded?`${active.label} · ${active.fact}`:
+          ready?'Imagem nítida. Registre a observação.':aligned?'Alvo na lente. Ajuste o foco.':active.aim;
+        if(feedback.textContent!==message) feedback.textContent=message;
+        choices.forEach(button=>{
+          const id=button.dataset.scopeTarget;
+          button.setAttribute('aria-pressed',String(id===target));
+          button.toggleAttribute('data-recorded',entries.includes(id));
+        });
+        if(action==='record' && ready) api.store.set('museum-sky-observed',entries);
       }
 
       function aimAt(event) {
-        const box=scope.getBoundingClientRect();
-        x=bound(Math.round((event.clientX-box.left)*100/box.width),3,97);
-        y=bound(Math.round((event.clientY-box.top)*100/box.height),4,74);
-        update();
+        const box=field.getBoundingClientRect();
+        command('aim',(event.clientX-box.left)*100/box.width,(event.clientY-box.top)*100/box.height);
       }
-      scope.addEventListener('pointerdown',event=>{
-        scope.setPointerCapture?.(event.pointerId);
-        scope.focus({preventScroll:true});
+      field.addEventListener('pointerdown',event=>{
+        if(event.button!==0)return;
+        field.setPointerCapture(event.pointerId);
+        field.focus({preventScroll:true});
         aimAt(event);
       });
-      scope.addEventListener('pointermove',event=>{
-        if(scope.hasPointerCapture?.(event.pointerId)) aimAt(event);
+      field.addEventListener('pointermove',event=>{
+        if(field.hasPointerCapture(event.pointerId)) aimAt(event);
       });
-      const movement={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]};
-      scope.addEventListener('keydown',event=>{
+      const movement={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]};
+      field.addEventListener('keydown',event=>{
         const delta=movement[event.key];
-        if(!delta) return;
-        event.preventDefault();
-        x=bound(x+delta[0],3,97);
-        y=bound(y+delta[1],4,74);
-        update();
+        if(delta){
+          event.preventDefault();
+          command('move',...delta);
+        }else if(event.key.toLowerCase()==='e'){
+          event.preventDefault();
+          if(!record.disabled) record.click();
+          else if(field.hasAttribute('data-centered')) dial.focus();
+        }
       });
-      dial.addEventListener('input',update);
-      for(const button of panel.querySelectorAll('[data-scope-target]')) {
-        button.addEventListener('click',()=>{
-          selection=button.dataset.scopeTarget;
-          for(const option of panel.querySelectorAll('[data-scope-target]')) option.setAttribute('aria-pressed',String(option===button));
-          update();
-          scope.focus({preventScroll:true});
-        });
-      }
-      record.addEventListener('click',()=>{
-        observations.add(selection);
-        api.store.set('museum-sky-observed',[...observations]);
-        update();
-      });
-      update();
+      dial.addEventListener('input',()=>command('focus',dial.value));
+      choices.forEach(button=>button.addEventListener('click',()=>{
+        command('target',button.dataset.scopeTarget);
+        field.focus({preventScroll:true});
+      }));
+      record.addEventListener('click',()=>command('record'));
+      command('open',Array.isArray(saved)?saved.join(','):'');
     }
 
     const modules = {concept:showConcept,history:showHistory,plants:showPlants,fossils:showFossils,sky:showSky,light:showLight,image:showImage,art:showArt};
@@ -677,9 +871,9 @@
     const point=exhibit[index];
     root.innerHTML=`<div class="gallery-frame-story">
       <div class="gallery-frame-images" data-count="${point.pictures.length}">
-        ${point.pictures.map(picture=>`<figure><img src="assets/${picture.file}" alt="${picture.alt}" width="160" height="104"><figcaption>${picture.label}${picture.author?`<small>${picture.author}</small>`:''}</figcaption></figure>`).join('')}
+        ${point.pictures.map(picture=>`<figure><button type="button" class="gallery-frame-zoom" data-room-input aria-label="Ampliar ${picture.label}" aria-pressed="false"><img src="${'assets/' + picture.file}" alt="${picture.alt}" width="160" height="104"><span aria-hidden="true">+</span></button><figcaption>${picture.label}${picture.author?`<small>${picture.author}</small>`:''}</figcaption></figure>`).join('')}
       </div>
-      <div class="gallery-frame-copy"><h2>${point.title}</h2><p>${point.text}</p>
+      <div class="gallery-frame-copy"><h2 tabindex="-1">${point.title}</h2><p>${point.text}</p>
         <details><summary>Fontes e créditos</summary>
           <p>${external(credits.unicamp,'Pesquisa da Unicamp')} · ${external(credits.puc,'Pesquisa da PUC-SP')} · ${external(credits.noma,'Binh Danh no NOMA')}</p>
           <p>${photoCredit(window.Botany?.find(plant=>plant.id===(index===0?'monstera':'pothos')),api.escape)}
@@ -687,6 +881,13 @@
         </details>
       </div>
     </div>`;
+    for (const button of root.querySelectorAll('.gallery-frame-zoom')) {
+      button.addEventListener('click',()=>{
+        const zoom=button.getAttribute('aria-pressed')==='false';
+        button.setAttribute('aria-pressed',String(zoom));
+        button.querySelector('span').textContent=zoom?'−':'+';
+      });
+    }
   };
 
   function validImage(value) {
@@ -700,9 +901,13 @@
   const curatorialWorks = {
     city:{title:'Parque Ibirapuera', type:'Fotografia de campo', image:'assets/rooms-ibirapuera.webp', credit:'Wilfredor · CC0', source:park.source},
     print:{title:'Músico Salasaka', type:'Fitotipia real', image:'assets/real-fitotipia.webp', credit:'Larrea Solórzano et al. · CC BY 4.0', source:'https://doi.org/10.3390/jzbg6030041'},
-    sky:{title:'Terraço de observação', type:'Ilustração didática', image:'assets/trail-observation-deck.png', credit:'Arte em pixels do projeto'}
+    sky:{title:'Terraço de observação', type:'Ilustração didática', image:'assets/trail-terrace.png', credit:'Arte em pixels do projeto'}
   };
   const exhibitionKey='gallery-mini-exhibit';
+  rooms.hungPieces=store=>{
+    const ordering=store.get(exhibitionKey,[]);
+    return Array.isArray(ordering)?ordering.slice(0,3).map(id=>Object.hasOwn(curatorialWorks,id)?curatorialWorks[id]:null):[];
+  };
 
   function mountCurator(container, wall, api) {
     const saved=api.store.get(exhibitionKey,[]);
@@ -787,7 +992,7 @@
         </section>
         <section class="research-paper circulation-workbench" aria-labelledby="reflection-title"${station==='legenda'?'':' hidden'}>
           ${station==='legenda'?'<section class="curator-board" data-curator-board data-room-input aria-labelledby="curator-title"></section>':''}
-          <p class="research-label">PARTICIPE</p><h2 id="reflection-title">O que você descobriu?</h2>
+          <details class="curator-note"><summary id="reflection-title">Escrever uma ficha para o mural</summary>
           <p>Dê um título à descoberta e descreva o que você observou. O registro vira uma ficha para apresentar ou imprimir.</p>
           <form class="circulation-form">
             ${canUseDraft ? `<label class="circulation-draft"><img src="${draft.image}" alt="Impressão simulada que veio do laboratório"><span><input name="includeDraft" type="checkbox" checked> Anexar minha simulação</span></label>` : `<a class="button button-secondary circulation-lab" href="#laboratorio">${api.icon('lab')} Criar uma impressão</a>`}
@@ -798,6 +1003,7 @@
             <p class="research-minor">O mural fica salvo neste navegador.</p>
             <p class="circulation-status" role="status"></p>
           </form>
+          </details>
         </section>
       </div>
       <details class="research-paper caipora-card"${station==='mural'?'':' hidden'}><summary>Projeto Caipora</summary>

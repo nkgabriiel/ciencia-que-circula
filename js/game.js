@@ -14,7 +14,7 @@
   const exhibitPhotos = {
     concept:'assets/fitotipia-example.webp', plants:'assets/leaf-monstera-cut.webp',
     history:'assets/specimen-dried.webp', image:'assets/fitotipia-example.webp', art:'assets/real-fitotipia.webp',
-    fossils:'assets/trail-fossil.png', sky:'assets/trail-sky.png',
+    fossils:'assets/trail-fossil-icon.png', sky:'assets/trail-sky.png',
     gfolha:'assets/leaf-monstera-cut.webp',gluz:'assets/fitotipia-example.webp',gimagem:'assets/real-fitotipia.webp'
   };
   // Duração de um passo, igual para teclado, toque e clique. Na diagonal o caminho é maior, e o passo também.
@@ -23,6 +23,11 @@
   const compass = ['right','down-right','down','down-left','left','up-left','up','up-right'];
   const galleryFrames=['gfolha','gluz','gimagem'];
   const museumCases=['concept','plants','history','fossils','sky','light','image','art'];
+  const tourChoices = [
+    ['tour','Visita guiada','Passe pelo acervo com o professor. Você decide quando seguir.'],
+    ['sky','Ir ao telescópio','Vá com Delton direto ao terraço e pratique uma observação.'],
+    ['free','Explorar por conta própria','Escolha suas vitrines. O professor continua disponível no Guia.']
+  ];
   const guideDialog = detail => detail==='iris' || detail==='delton';
   const portraits = {
     iris: 'assets/trail-iris.png',
@@ -38,7 +43,7 @@
 
   function previousRun(store) {
     const saved=store.get(saveKey,null);
-    if (Array.isArray(saved)) return saved.slice(0,9);
+    if (Array.isArray(saved)) return saved.slice(0,10);
     const legacy=store.get('expedition-v2',null);
     const sample=Array.isArray(legacy?.leaves) ? legacy.leaves.at(-1) : '';
     if (!sample || !legacy.stage) return [];
@@ -48,10 +53,10 @@
   }
 
   function readState(packet) {
-    const [x,y,face,stage,sample,layers,held,shade,inside,moving,goal,notice,detail,effect,route,objects,nearby,door,seen,film,playing,guidance,pose,guided,guideMoving,tourReady,light] = packet.split('\x1e');
+    const [x,y,face,stage,sample,layers,held,shade,inside,moving,goal,notice,detail,effect,route,objects,nearby,door,seen,film,playing,guidance,pose,guided,guideMoving,tourReady,light,sun] = packet.split('\x1e');
     return {x:+x,y:+y,face,stage:+stage,sample,layers:+layers,held,shade:shade==='1',inside:inside==='1',moving:moving==='1',
       goal,notice,detail,effect,route,objects,nearby,door:door==='1',seen,film:+film,playing:playing==='1',guidance:guidance==='1',
-      pose:+pose,guided:guided==='1',escort:guideMoving==='escort',guideMoving:['walk','escort'].includes(guideMoving),tourReady:tourReady==='1',light};
+      pose:+pose,guided:guided==='1',escort:guideMoving==='escort',guideMoving:['walk','escort'].includes(guideMoving),tourReady:tourReady==='1',light,sun:sun==='1'};
   }
 
   function position(x,y,room=false) {
@@ -105,7 +110,7 @@
             <div class="trail-dialogue">
               <img src="${portraits.explorer}" class="trail-portrait" alt="" width="32" height="32">
               <div class="trail-dialogue-text"><strong data-trail-heading>${title}</strong>
-                <p data-trail-notice role="status" aria-live="polite">Carregando o mapa…</p><p class="trail-local-target" data-local-target hidden></p>
+                <p data-trail-notice role="status" aria-live="polite">Carregando o mapa…</p>
               </div>
               <div class="trail-context">
                 <button type="button" class="trail-use" data-trail-action="use" title="Pressione E no teclado" hidden><b>E</b><span data-use-label></span></button>
@@ -142,7 +147,6 @@
     const stamps = [...game.querySelectorAll('.trail-records li')];
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const touch = window.matchMedia('(pointer: coarse)').matches; // sem teclado: os textos não falam da tecla E
-    const localTarget=game.querySelector('[data-local-target]');
     const useLabel = game.querySelector('[data-use-label]');
     const interact = useLabel.parentElement;
     let dispatch, state, ticker, filmTimer, placementTimer, galleryCleanup, moveTimer, heldPointer, still, disposed = false;
@@ -152,7 +156,8 @@
     let padBox; // posição do direcional quando o dedo encostou
     const dpad = game.querySelector('.trail-dpad');
     let phase = 0;
-    let answer = 0;
+    let answer = -1;
+    let tourSelection = 0;
     const heldKeys = new Map();
 
     function caption(plant) {
@@ -166,26 +171,72 @@
       });
     }
 
+    function selectVisit(index,focus=false) {
+      const options=[...notes.querySelectorAll('[data-museum-choice]')];
+      tourSelection=(index+options.length)%options.length;
+      options.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===tourSelection)));
+      if (focus) options[tourSelection]?.focus({preventScroll:true});
+    }
+
     function drawNotes(s) {
       galleryCleanup?.();
       galleryCleanup=null;
       notes.dataset.content=s.detail;
-      notes.hidden = !s.detail || guideDialog(s.detail);
+      notes.hidden = !s.detail || s.detail==='iris';
+      game.toggleAttribute('data-panel',!notes.hidden);
+      map.inert=!notes.hidden;
+      if (!notes.hidden) stopHold();
+      if (museum && (s.detail==='delton' || museumCases.includes(s.detail)) || gallery && (galleryFrames.includes(s.detail) || ['legenda','mural'].includes(s.detail))) {
+        game.dataset.activity=s.detail;
+      } else delete game.dataset.activity;
       if (notes.hidden) { notes.replaceChildren(); return; }
       notes.dataset.side=s.x<columns/2?'right':'left';
-      const dismiss = '<button type="button" class="trail-dismiss" data-trail-action="close" aria-label="Fechar painel">×</button>';
+      const dismiss = game.dataset.activity ? '<button type="button" class="trail-back" data-trail-action="close">← Voltar à sala</button>':
+        '<button type="button" class="trail-dismiss" data-trail-action="close" aria-label="Fechar painel">×</button>';
       const selected = [...objects.children].find(button=>button.dataset.trailObject===s.detail);
+      if (museum && s.detail==='delton') {
+        const options=s.stage===museumCases.length?tourChoices.slice(1):tourChoices;
+        notes.innerHTML=`<div class="trail-card-label">Recepção do Museu ${dismiss}</div>
+          <div class="delton-meet">
+            <div class="delton-intro">
+              <img class="delton-portrait" src="${portraits.delton}" alt="" width="32" height="32">
+              <div><h2>Professor Delton</h2><p>${escape(s.notice)}</p>
+              <p>Vamos olhar de perto como uma imagem se forma numa folha, o que um fóssil guarda e como fazemos um registro do céu.</p></div>
+            </div>
+            <div class="delton-choices" role="group" aria-label="Escolha como visitar o Museu">
+              ${options.map(([id,label,description])=>`<button type="button" data-museum-choice="${id}"><strong>${label}</strong><span>${description}</span></button>`).join('')}
+            </div>
+            ${touch?'':'<p class="delton-keys"><kbd>↑</kbd> <kbd>↓</kbd> Escolher · <kbd>E</kbd> Confirmar</p>'}
+          </div>`;
+        selectVisit(0,!touch);
+        return;
+      }
       if (museum && selected?.dataset.kind==='case') {
-        notes.innerHTML = `<div class="trail-card-label">${escape(selected.getAttribute('aria-label'))}${dismiss}</div><div data-exhibit></div>`;
-        rooms.museumArchive(notes.querySelector('[data-exhibit]'),api,s.detail);
-        notes.querySelector('[data-aim-scope]')?.focus({preventScroll:true});
+        const explanation=rooms.deltonExplanation?.(s.detail);
+        const docent=explanation && s.detail!=='fossils'?`<aside class="delton-note" aria-label="Explicação do professor Delton">
+          <img src="${portraits.delton}" alt="" width="32" height="32">
+          <div><strong>Professor Delton</strong><p>${escape(explanation.look)}</p>
+          <details><summary>Entenda o detalhe</summary><p>${escape(explanation.why)}</p></details></div>
+        </aside>`:'';
+        const onward=s.guided && s.stage<museumCases.length ?
+          '<div class="delton-footer"><button type="button" class="button button-secondary" data-trail-action="museum-next">Próxima vitrine →</button></div>':'';
+        notes.innerHTML = `<div class="trail-card-label">${escape(selected.getAttribute('aria-label'))}${dismiss}</div>
+          ${s.detail==='sky'?'':docent}<div data-exhibit></div>${s.detail==='sky'?docent:''}${onward}`;
+        rooms.museumArchive(notes.querySelector('[data-exhibit]'),api,s.detail,(action,...args)=>dispatch('sky',action,...args));
+        const focusTarget=notes.querySelector('[data-aim-scope]') || notes.querySelector('[data-exhibit] h2');
+        if (focusTarget) {
+          if (focusTarget.tagName==='H2') focusTarget.tabIndex=-1;
+          focusTarget.focus({preventScroll:true});
+        }
         return;
       }
       if (gallery && selected) {
         notes.innerHTML=`<div class="trail-card-label">${escape(selected.getAttribute('aria-label'))}${dismiss}</div><div data-exhibit></div>`;
         const exhibit=notes.querySelector('[data-exhibit]');
-        if (selected.dataset.kind==='case') rooms.galleryFrame(exhibit,api,galleryFrames.indexOf(s.detail));
-        else galleryCleanup=rooms.galleryArchive(exhibit,api,s.detail);
+        if (selected.dataset.kind==='case') {
+          rooms.galleryFrame(exhibit,api,galleryFrames.indexOf(s.detail));
+          exhibit.querySelector('h2')?.focus({preventScroll:true});
+        } else galleryCleanup=rooms.galleryArchive(exhibit,api,s.detail);
         return;
       }
       if (s.detail==='story') {
@@ -218,7 +269,7 @@
       notes.innerHTML = `<div class="trail-card-label">FITOTIPIA · SIMULAÇÃO DIDÁTICA ${dismiss}</div>
         <div class="trail-prints">${samples.map(id=>`<figure><img data-trail-print="${id}" src="${escape(chosen.cut)}" width="720" height="464" alt="Folha de ${escape(chosen.name)} após exposição ${id==='sun'?'no sol':'à sombra'}"><figcaption>${id==='sun'?'Sol':'Sombra'}${comparing?` <button type="button" data-trail-answer="${id}">Escolher</button>`:''}</figcaption></figure>`).join('')}</div>
         <div class="trail-print-footer">${comparing?'<span class="trail-keys trail-answer-keys"><kbd>← →</kbd> Escolher <kbd>E</kbd> Confirmar</span>':''}${caption(chosen)}${s.stage===4?'<button type="button" data-trail-action="film-replay">Rever etapas</button><button type="button" data-trail-action="restart">Recomeçar</button>':'<button type="button" data-trail-action="close">Continuar</button>'}</div>`;
-      if (comparing) selectAnswer(0);
+      if (comparing) selectAnswer(-1);
       for (const img of notes.querySelectorAll('[data-trail-print]')) {
         const direct = img.dataset.trailPrint==='sun';
         window.Fitotipia.print({leaf:chosen.id,mask:'mariposa',light:direct?91:15,duration:78,x:50,y:50})
@@ -257,10 +308,30 @@
           button.toggleAttribute('data-leading',s.guided);
         }
         button.toggleAttribute('data-object-active',s.goal===id);
+        button.toggleAttribute('data-optional',!indoors && !s.inside && !s.goal &&
+          (s.stage===0 && kind==='leaf' || s.stage===2 && (id==='shade' || id==='sun')));
         button.toggleAttribute('data-taken',status==='taken');
         button.toggleAttribute('data-seen',status==='seen');
         button.toggleAttribute('data-near',id===s.nearby);
         button.setAttribute('aria-label',label);
+        if (id==='mural' && gallery) {
+          const pieces=rooms.hungPieces?.(store) ?? [];
+          const display=button.querySelector('.trail-mural-previews') || document.createElement('span');
+          display.className='trail-mural-previews';
+          display.setAttribute('aria-hidden','true');
+          display.hidden=!pieces.some(Boolean);
+          if (!display.hidden) display.replaceChildren(...pieces.map(piece=>{
+            const cell=document.createElement('i');
+            if (piece) {
+              const photo=document.createElement('img');
+              photo.src=piece.image;
+              photo.alt='';
+              cell.append(photo);
+            }
+            return cell;
+          }));
+          if (!display.parentNode) button.append(display);
+        }
         if (id==='press') button.dataset.layers=String(s.layers);
       }
       for (const button of existing.values()) button.remove();
@@ -337,7 +408,7 @@
       player.dataset.gridY=String(s.y);
       player.style.cssText=position(s.x,s.y,s.inside)+`;--stance:${phase*100/6}%;--move:${stepTime}ms`;
       if (s.stage!==prev?.stage) updateRecords(s);
-      if (s.objects!==prev?.objects || s.goal!==prev?.goal || s.layers!==prev?.layers || s.nearby!==prev?.nearby || s.guided!==prev?.guided || s.inside!==prev?.inside) drawObjects(s);
+      if (s.objects!==prev?.objects || s.goal!==prev?.goal || s.layers!==prev?.layers || s.nearby!==prev?.nearby || s.guided!==prev?.guided || s.inside!==prev?.inside || gallery && s.detail!==prev?.detail) drawObjects(s);
       if (s.route!==prev?.route || s.inside!==prev?.inside) route.innerHTML=s.route && !s.inside ? s.route.split(';').map(point=>`<i style="${position(...point.split(','))}"></i>`).join('') : '';
       if (s.detail!==prev?.detail || s.sample!==prev?.sample) drawNotes(s);
       if (!prev || s.notice!==prev.notice) notice.textContent=s.notice;
@@ -346,9 +417,9 @@
       }
       const closeObject=[...objects.children].find(button=>button.dataset.trailObject===s.nearby);
       const closeName=closeObject?.getAttribute('aria-label');
-      interact.hidden=s.escort || !(closeName || s.detail || s.tourReady);
+      interact.hidden=s.escort || touch && s.detail==='compare' || !(closeName || s.detail || s.tourReady);
       const talking=guideDialog(s.detail);
-      const actionLabel=s.nearby==='iris'?'Falar com Íris':s.nearby==='delton'?'Falar com Delton':
+      const actionLabel=s.nearby==='iris'?'Falar com Íris':s.nearby==='delton'?'Falar com o professor':
         s.nearby==='door'?(s.inside?'Sair':'Entrar'):s.nearby==='press'?closeName:
         ['guava','monstera'].includes(s.nearby)?(s.stage===0?'Coletar folha':'Ver folha'):
         ['shade','sun'].includes(s.nearby)?'Expor':s.nearby==='viewer'?'Ver ensaios':
@@ -358,7 +429,8 @@
         s.tourReady?'Próxima vitrine':actionLabel;
       const destination=[...objects.children].find(button=>button.dataset.trailObject===s.goal)?.getAttribute('aria-label');
       const title=indoors ? (s.stage===card.length ? (gallery?'EXPOSIÇÃO PERCORRIDA':'ACERVO COMPLETO') : (gallery?'EXPLORE A GALERIA':'EXPLORE O ACERVO')) :
-        s.inside && s.stage===1 ? `BANCADA · ${s.layers}/3 CAMADAS` : titles[s.stage].toUpperCase();
+        s.inside && s.stage===1 ? `BANCADA · ${s.layers}/3 CAMADAS` :
+          s.stage===2 ? `EXPOSIÇÕES · ${Number(s.shade)+Number(s.sun)}/2` : titles[s.stage].toUpperCase();
       const guiding=s.guided && !s.detail && !s.inside;
       const speaker=talking || guiding || museum && s.guided ? (museum?'delton':'iris') : 'explorer';
       if (speaker!==portrait.dataset.speaker) {
@@ -367,10 +439,9 @@
       }
       const guideName=museum?'Professor Delton':'Íris';
       const guideOrder=s.escort ? (museum?'A caminho com Delton':'Seguindo Íris') : guideName;
-      heading.textContent=talking || museum && s.guided && (s.detail || s.tourReady)?guideName:guiding && destination?`${guideOrder} · ${destination}`:
-        destination && s.nearby!==s.goal && !s.detail && !s.inside ? `${title} · ${destination}` : title;
-      localTarget.hidden=!closeName || Boolean(s.detail) || s.escort || closeName===actionLabel || closeName===guideName && guiding;
-      localTarget.textContent=closeName || '';
+      heading.textContent=talking || museum && (s.nearby==='delton' || s.guided && (s.detail || s.tourReady))?guideName:
+        s.escort && destination?`${guideOrder} · ${destination}`:
+        !s.detail && !s.inside && closeName && closeName!==actionLabel ? closeName : title;
       location.textContent=indoors?hall:s.inside?'CABANA DE CAMPO':'TRILHA DO RIACHO';
       goal.hidden=!s.goal || !interact.hidden || s.escort || museum || gallery;
       goal.setAttribute('aria-pressed',String(s.guidance));
@@ -381,8 +452,8 @@
         void effect.offsetWidth;
         effect.dataset.effect=s.effect;
       }
-      const save=indoors ? [s.x,s.y,s.face,s.seen] : [s.x,s.y,s.face,s.stage,s.sample,s.layers,s.held,s.shade ? '1':'0',s.light];
-      if (!prev || s.x!==prev.x || s.y!==prev.y || s.face!==prev.face || s.stage!==prev.stage || s.held!==prev.held || s.layers!==prev.layers || s.shade!==prev.shade) {
+      const save=indoors ? [s.x,s.y,s.face,s.seen] : [s.x,s.y,s.face,s.stage,s.sample,s.layers,s.held,s.shade ? '1':'0',s.light,s.sun ? '1':'0'];
+      if (!prev || s.x!==prev.x || s.y!==prev.y || s.face!==prev.face || s.stage!==prev.stage || s.held!==prev.held || s.layers!==prev.layers || s.shade!==prev.shade || s.sun!==prev.sun || s.seen!==prev.seen) {
         store.set(trackKey,save);
       }
     }
@@ -424,10 +495,20 @@
     function steer(dir) { send('step',dir); }
 
     function act() {
+      if (museum && state?.detail==='delton') {
+        const choice=notes.querySelectorAll('[data-museum-choice]')[tourSelection];
+        if (choice) return chooseVisit(choice.dataset.museumChoice);
+      }
       if (state?.tourReady && !state?.detail) return send('tour-next');
       if (state?.detail!=='compare') return send('use');
       const option=notes.querySelectorAll('[data-trail-answer]')[answer];
       if (option) send('contrast',option.dataset.trailAnswer);
+      else notes.querySelector('[data-trail-answer]')?.focus();
+    }
+
+    function chooseVisit(choice) {
+      send('museum-choice',choice);
+      map.focus({preventScroll:true});
     }
 
     function click(event) {
@@ -437,6 +518,7 @@
         if (button.hasAttribute('data-play')) { send('film-play'); return; }
         if (button.hasAttribute('data-demo-step')) { send('film-go',Number(button.dataset.demoStep)+1); return; }
         if (button.dataset.trailAnswer) { send('contrast',button.dataset.trailAnswer); return; }
+        if (button.dataset.museumChoice) { chooseVisit(button.dataset.museumChoice); return; }
         if (button.dataset.trailDirection && event.detail===0) { tapped=button.dataset.trailDirection; requestMove(); }
         if (button.dataset.trailObject) send('inspect',button.dataset.trailObject);
         if (button.dataset.trailAction) {
@@ -446,12 +528,12 @@
           else if (action==='use') act();
           else {
             send(action);
-            if (action==='close') map.focus({preventScroll:true});
+            if (action==='close' || action==='museum-next') map.focus({preventScroll:true});
           }
         }
         return;
       }
-      if (!map.contains(event.target)) return;
+      if (!notes.hidden || !map.contains(event.target)) return;
       const rect=map.getBoundingClientRect();
       const x=(event.clientX-rect.left)/rect.width;
       const y=(event.clientY-rect.top)/rect.height;
@@ -505,12 +587,18 @@
       }
       if (event.target.closest?.('input,textarea,select,[contenteditable],[data-aim-scope],[data-room-input]')) return;
       const dir=directions[key];
+      if (museum && state?.detail==='delton' && dir) {
+        event.preventDefault();
+        if (!event.repeat) selectVisit(tourSelection+(dir==='up' || dir==='left'?-1:1),true);
+        return;
+      }
       if (state?.detail==='compare' && (dir || key==='1' || key==='2')) {
         event.preventDefault();
         if (!event.repeat) selectAnswer(dir ? (dir==='left' || dir==='up' ? 0 : 1) : Number(key)-1);
         return;
       }
       if (dir) {
+        if (!notes.hidden) return;
         event.preventDefault();
         startDirection(key,dir);
       } else if (key==='e' || (event.target===map && ['Enter',' '].includes(key)) ||
@@ -544,6 +632,7 @@
       requestMove();
     }
     function pointerDown(event) {
+      if (!notes.hidden) return;
       const direction=event.target.closest('[data-trail-direction]');
       const pad=event.target.closest('.trail-dpad') && getComputedStyle(dpad).display==='grid';
       const control=pad ? dpad : direction;

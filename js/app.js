@@ -497,6 +497,9 @@
     '<li>Fotografia de costela-de-adão prensada · <a href="https://commons.wikimedia.org/wiki/File:Dried_Monstera_Deliciosa_Leaf.jpg" target="_blank" rel="noopener">A Bored Botanist · CC0</a></li>',
     '<li>Fitotipia · <a href="https://econtents.sbu.unicamp.br/eventos/index.php/pibic/article/view/1960" target="_blank" rel="noopener">Unicamp</a> · <a href="https://tede2.pucsp.br/handle/handle/43974" target="_blank" rel="noopener">PUC-SP</a> · <a href="https://noma.org/artist-talk-with-binh-danh/" target="_blank" rel="noopener">Museu de Arte de Nova Orleans</a></li>',
     `<li>Retrato real em folha de maracujá · <a href="${realPrintSource}" target="_blank" rel="noopener">Larrea Solórzano et al. (2025), figura 1</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>`,
+    '<li>Fóssil <em>Dactylioceras commune</em> · <a href="https://commons.wikimedia.org/wiki/File:Dactylioceras_commune.jpg" target="_blank" rel="noopener">Fred Cherrygarden · CC BY-SA 4.0</a></li>',
+    '<li>Corte de amonite · <a href="https://commons.wikimedia.org/wiki/File:Ammonite_cross-section.jpg" target="_blank" rel="noopener">Nikkimaria · CC BY-SA 3.0</a></li>',
+    '<li>Trilobita <em>Elrathia kingii</em> · <a href="https://commons.wikimedia.org/wiki/File:Elrathia_kingii_(fossil_trilobites).jpg" target="_blank" rel="noopener">James St. John · CC BY 2.0</a></li>',
   ].join('');
   menu.addEventListener('click', () => {
     const open = menu.getAttribute('aria-expanded') === 'true';

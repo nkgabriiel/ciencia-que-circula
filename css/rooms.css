@@ -1559,7 +1559,7 @@
   position:relative; isolation:isolate;
   width:100%; height:clamp(125px,22vw,220px); overflow:hidden;
   border:2px solid #677a78; border-radius:5px;
-  background:#26375c url('../assets/trail-observation-deck.png') center / 100% 100% no-repeat;
+  background:#26375c url('../assets/trail-city-night.png') center / 100% 100% no-repeat;
   image-rendering:pixelated;
 }
 .field-night-scene::before {

@@ -3,7 +3,7 @@ local rows = {
   "TTTTTTTTTTTTTTTWWWTTTTTT",
   "TTTTTTTTTTTTTTTWWWTTTTTT",
   "TTggggggggggggTWWWTTggTT",
-  "TTgggcccccgggggWWWgggggT",
+  "TTgggcccccggppp===pppggT",
   "TTgggcccccgggggWWWggTggT",
   "TTgggcccccgggggWWWgggpgT",
   "TTgggcccccgggggWWWgpppgT",
@@ -116,21 +116,21 @@ local function select_world(name)
 end
 local layers = {"leaf","mask","glass"}
 local names = {leaf="a folha",mask="a máscara",glass="o vidro"}
-local goals = {"guava","door","sun","viewer"}
+local goals = {"","door","","viewer"}
 local hints = {
-  "Fale com Íris ou toque numa folha para coletar.",
+  "Escolha uma folha na trilha. Íris pode mostrar os dois pontos de coleta.",
   "Entre na cabana e monte a prensa.",
-  "Cruze a ponte até a clareira.",
+  "Faça um ensaio à sombra e outro ao sol. Você escolhe a ordem.",
   "Compare os ensaios na mesa de luz.",
   "Impressão registrada no caderno.",
 }
 local procedures = {
-  "Na bancada, coloque a folha sobre o vidro da base.",
-  "Folha no lugar. Agora coloque a máscara.",
-  "Máscara no lugar. Feche com o vidro de cima.",
-  "Vidro no lugar. Pegue a prensa.",
+  "O vidro de baixo é a base. Qual peça toca a base primeiro?",
+  "A folha está na base. O que vai bloquear a luz no desenho?",
+  "A máscara está na folha. Falta algo para manter as duas juntas.",
+  "A prensa está fechada. Pegue-a para testar a luz.",
 }
-local layer_actions = {"Colocar folha", "Colocar máscara", "Fechar com vidro", "Pegar prensa"}
+local pickup_actions = {leaf="Pegar folha",mask="Pegar máscara",glass="Pegar vidro"}
 
 local pushes = 0 -- empurrões seguidos contra o guia
 local state, path, trail, guidance, story, story_playing, arrival, story_pose, story_light
@@ -145,7 +145,7 @@ local museum_stops = {
   art="Qual única variável você mudaria no próximo ensaio?",
 }
 local indoor_tasks = {
-  museum="Explore as vitrines ou fale com o professor Delton.",
+  museum="Converse com o professor Delton na entrada ou escolha uma vitrine.",
   gallery="Visite os três quadros. No estúdio você pode criar uma ficha para o mural."
 }
 local exit_routes = {museum="museum",trail="game",lab="lab",gallery="gallery"}
@@ -175,31 +175,64 @@ local function standable(x,y)
 end
 local function next_goal()
   if world~="trail" then
+    if world=="museum" and state.tour_target then return state.tour_target end
     for _, object in ipairs(objects) do
       if object.kind=="case" and not state.seen[object.id] then return object.id end
     end
     return world=="gallery" and "legenda" or ""
   elseif state.stage==2 and inside(state.x,state.y) then return "door"
-  elseif state.stage==2 and not state.shade then return "shade"
+  elseif state.stage==2 and state.shade then return "sun"
+  elseif state.stage==2 and state.sun then return "shade"
   elseif state.stage~=1 or not inside(state.x,state.y) then
     return goals[state.stage+1] or ""
   end
-  return "press"
+  return (state.held~="" or state.layers==3) and "press" or ""
 end
 local function task()
   if world~="trail" then return indoor_tasks[world] end
   if inside(state.x,state.y) and state.stage==1 then return procedures[state.layers+1] end
   if inside(state.x,state.y) and state.stage==2 then return "Saia pela porta com a prensa."
-  elseif state.stage==2 and not state.shade then return "Teste a prensa sob a copa." end
+  elseif state.stage==2 and state.shade then return "Falta testar ao sol."
+  elseif state.stage==2 and state.sun then return "Falta testar à sombra." end
   return hints[state.stage+1]
 end
 local function toggle_guide()
   if not guide then return end
   guided, guide_goal, escort = not guided, nil, nil
   state.tour_ready=false
-  say(guided and (world=="museum" and "Vamos juntos. Em cada parada, você decide quando seguir." or "Me acompanhe.") or task())
+  local welcome
+  if state.stage==0 then welcome="Eu vou por perto. A goiabeira fica a oeste e a costela-de-adão ao sul."
+  else welcome="Eu vou por perto. "..task() end
+  say(guided and welcome or task())
 end
 local function reset_route() path, trail, arrival = {}, "", nil end
+local function meet_delton()
+  say("Olá! Sou o professor Delton. Hoje eu acompanho você pelo Museu.", "delton")
+end
+local function museum_choice(choice)
+  if world~="museum" or detail~="delton" then return end
+  if choice~="tour" and choice~="sky" and choice~="free" then return end
+  reset_route()
+  guided, guide_goal, escort=choice~="free",nil,nil
+  state.tour_ready=false
+  state.tour_target=choice=="sky" and "sky" or nil
+  if choice=="free" then
+    say("Explore no seu ritmo. Abra o Guia quando quiser conversar comigo.")
+  elseif choice=="sky" then
+    say("Vamos ao terraço. Lá eu mostro como encontrar e registrar um alvo no céu.")
+  else
+    say("Vamos começar. Em cada vitrine, eu indico um detalhe para você investigar.")
+  end
+end
+local function close_panel()
+  if world=="museum" and guided and state.tour_ready then
+    if next_goal()=="" then
+      return say("Você percorreu as oito vitrines. Na bancada, escolha algo que queira testar e mude uma condição de cada vez.")
+    end
+    return say("Quer examinar mais alguma coisa? Quando estiver pronto, seguimos para a próxima vitrine.")
+  end
+  say(task())
+end
 local function set_position(x,y,dir)
   local was_inside, was_door = inside(state.x,state.y), doorway(state.x,state.y)
   state.x, state.y, state.face = x,y,dir
@@ -219,13 +252,16 @@ local function use(object)
     local new = not state.seen[id]
     state.seen[id] = true
     if new then state.stage = state.stage + 1 end
-    if world=="museum" and guided then state.tour_ready=true; escort=nil end
+    if world=="museum" and guided then
+      state.tour_ready=true
+      if id==state.tour_target then state.tour_target=nil end
+      escort=nil
+    end
     local message = guided and museum_stops[id] or "Vitrine aberta."
     return say(message,id,new and "record" or "")
   elseif object.kind=="display" then return say(object.label,id)
   elseif id=="delton" then
-    if next_goal()=="" then return say("O tour terminou. A bancada fica à direita.", "guide") end
-    return say(guided and "Quer continuar por conta própria?" or "Sou Delton. Posso acompanhar você pelo acervo e mostrar meu projeto de observação astronômica.",id)
+    return meet_delton()
   elseif id=="iris" then
     if state.stage==4 then return say("Sua impressão está no caderno.", "guide") end
     return say(guided and "Continuar por conta própria?" or "Quer que eu guie a trilha?",id)
@@ -235,7 +271,7 @@ local function use(object)
     if state.stage==0 then
       state.sample, state.stage = id,1
       on_tile[tile(object.x,object.y)]=nil
-      return say("Você pegou uma folha. "..object.label.." está no inventário.",id,"collect")
+      return say("Folha guardada. Leve a amostra à cabana.",id,"collect")
     end
     return say("Observe as diferenças entre as folhas e suas nervuras.", id)
   elseif object.kind=="tool" then
@@ -248,8 +284,9 @@ local function use(object)
         return say("Prensa montada! Saia pela porta e leve-a à luz.",nil,"pack")
       end
       local item = state.held
+      if item=="" then return say("Pegue uma peça na prateleira. "..procedures[state.layers+1]) end
       state.held = ""
-      if item~="" and item~=layers[state.layers+1] then
+      if item~=layers[state.layers+1] then
         return say(procedures[state.layers+1].." A peça voltou à prateleira.",nil,"retry")
       end
       state.layers=state.layers+1
@@ -258,24 +295,23 @@ local function use(object)
     for index=1,state.layers do
       if layers[index]==id then return say("Essa camada já está sobre a prensa.") end
     end
-    if state.held~="" then return say("Leve a peça que você está segurando até a prensa.") end
-    state.held=id
-    return say("Você pegou "..names[id]..". Agora vá à prensa.",nil,"pick")
-  elseif id=="shade" then
-    if state.stage<2 then return say("Volte com a prensa para comparar sombra e sol.") end
-    local first = not state.shade
-    state.shade=true
-    return say("A copa filtra a luz. Agora exponha a mesma folha do outro lado da ponte.", "shade", first and "expose" or "")
-  elseif id=="sun" then
-    if state.stage<2 then return say("Monte a prensa na cabana antes de testar o sol.") end
-    if state.stage==2 and not state.shade then return say("Compare sob a copa primeiro. A mesa de sombra fica antes da ponte.") end
-    if state.stage==2 then
-      state.stage=3
-      return say("Prensa exposta! A luz clareia mais a parte descoberta. Procure a mesa de luz.",nil,"expose")
+    if state.held==id then
+      state.held=""
+      return say("Peça devolvida. "..procedures[state.layers+1])
     end
-    return say("A área coberta pela máscara conserva mais da cor da folha.", "sun")
+    local swapped=state.held~=""
+    state.held=id
+    if swapped then return say("Você trocou de peça. Leve "..names[id].." à prensa.","","pick") end
+    return say("Você pegou "..names[id]..". Agora vá à prensa.",nil,"pick")
+  elseif id=="shade" or id=="sun" then
+    if state.stage<2 then return say("Volte com a prensa para comparar sombra e sol.") end
+    local first = not state[id]
+    state[id]=true
+    if state.stage==2 and state.shade and state.sun then state.stage=3 end
+    local observation=id=="shade" and "A copa filtra parte da luz." or "A folha recebe mais luz direta na clareira."
+    return say(observation.." "..task(),id,first and "expose" or "")
   elseif id=="viewer" then
-    if state.stage<3 then return say("Exponha a prensa na clareira primeiro.") end
+    if state.stage<3 then return say("Traga os dois ensaios. "..task()) end
     if state.stage==3 then
       return say("Compare os dois ensaios. Qual mostrou o contorno com mais nitidez?", "compare")
     end
@@ -393,21 +429,26 @@ local function walk_escort()
   end
 end
 local function plan_guide()
-  if not guided or detail~="" then return end
+  if world~="museum" or not guided or detail~="" then return end
   local target=by_id[next_goal()]
   if not target then
     guided, guide_goal=false,nil
     return
   end
-  if world=="trail" and (inside(state.x,state.y) or doorway(state.x,state.y) or #path>0) then return end
-  if world=="museum" and (state.tour_ready or #path>0) then return end
+  if state.tour_ready or #path>0 then return end
   if guide_goal==target.id then return end
   plan_escort(target)
 end
 local function companion_step()
-  if world~="museum" or not guided or escort or detail~="" then return nil end
-  if math.abs(guide.x-state.x)+math.abs(guide.y-state.y)<3 then return nil end
-  local steps=find_path({x=state.x,y=state.y},nil,nil,guide)
+  if not guided or escort or detail~="" or not guide then return nil end
+  if world=="trail" and (inside(state.x,state.y) or doorway(state.x,state.y)) then return nil end
+  local distance=math.abs(guide.x-state.x)+math.abs(guide.y-state.y)
+  local target
+  if distance>=(world=="museum" and 3 or 6) then target={x=state.x,y=state.y}
+  elseif world=="trail" and distance<4 then target=by_id[next_goal()]
+  end
+  if not target then return nil end
+  local steps=find_path(target,nil,nil,guide)
   return steps and steps[1] or nil
 end
 local function continue_tour()
@@ -524,19 +565,19 @@ local function act()
   end
   if object then return walk_to(object) end
   if world=="trail" and guided and not inside(state.x,state.y) and next_goal()~="" then
-    guide_goal=nil
-    return say("Me acompanhe.")
+    guidance=not guidance
+    return say(task())
   end
   say("Aproxime-se de um ponto do mapa para interagir.")
 end
-local function init(x,y,face,stage,sample,count,held,shade,chosen_light)
+local function init(x,y,face,stage,sample,count,held,shade,chosen_light,sun)
   select_world("trail")
   guidance, story, story_playing, story_pose, story_light = false,0,false,0,chosen_light=="shade" and "shade" or "sun"
   local chosen=sample=="guava" or sample=="monstera"
   local progress=chosen and math.max(0,math.min(4,math.floor(tonumber(stage) or 0))) or 0
   state={x=4,y=10,face=by_dir[face] and face or "right",stage=progress,
     sample=chosen and sample or "",layers=progress>=2 and 3 or progress==1 and math.max(0,math.min(3,math.floor(tonumber(count) or 0))) or 0,
-    held="",shade=shade=="1" or progress>=3}
+    held="",shade=shade=="1" or progress>=3,sun=sun=="1" or progress>=3}
   if state.sample~="" then
     local selected=by_id[state.sample]
     on_tile[tile(selected.x,selected.y)]=nil
@@ -575,11 +616,15 @@ local function visible_objects(companion)
     if (o.kind~="tool" or indoors and state.stage<=1) and not (o.kind=="leaf" and o.id==state.sample) then
       local label, status = o.label,""
       if o.id=="door" and indoors then label="Sair"
-      elseif o.id=="press" then label=layer_actions[state.layers+1]
+      elseif o.id=="press" then label=state.layers==3 and "Pegar prensa" or state.held~="" and "Usar peça" or "Examinar prensa"
+      elseif o.kind=="tool" then label=state.held==o.id and "Devolver peça" or pickup_actions[o.id]
       elseif world~="trail" and state.seen[o.id] then status="seen"
-      elseif o.kind=="tool" then
+      end
+      if o.kind=="tool" and o.id~="press" then
         for i=1,state.layers do if layers[i]==o.id then status="taken" end end
         if state.held==o.id then status="taken" end
+      elseif (o.id=="shade" or o.id=="sun") and state[o.id] then
+        status="seen"
       end
       local moving=o==guide and detail=="" and (escort or companion)
       result[#result+1]=table.concat({o.id,o.x,o.y,label,o.kind,status,o.face or "",moving and 1 or 0},string.char(31))
@@ -609,7 +654,7 @@ local function view()
     local_target and local_target.id or "", doorway(state.x,state.y) and 1 or 0, table.concat(seen,","),story,story_playing and 1 or 0,
     guidance and 1 or 0, story_pose, guided and 1 or 0,
     detail=="" and (escort and "escort" or companion and "walk") or "",
-    state.tour_ready and guided and 1 or 0, story_light or "sun"
+    state.tour_ready and guided and 1 or 0, story_light or "sun", state.sun and 1 or 0
   },string.char(30))
 end
 local function advance_story(tick)
@@ -617,17 +662,70 @@ local function advance_story(tick)
   elseif story<5 then story,story_pose=story+1,story_playing and 0 or 2
   else story_playing=false; say("O desenho aparece pelo contraste no tecido da folha.", "print") end
 end
+
+local sky_targets={
+  moon={x=79,y=23,focus=74},
+  belt={x=43,y=27,focus=52},
+}
+local observation
+
+local function sky_value(value, fallback, minimum, maximum)
+  return math.max(minimum,math.min(maximum,math.floor((tonumber(value) or fallback)+.5)))
+end
+
+local function sky_state()
+  local target=sky_targets[observation.target]
+  local dx,dy=observation.x-target.x, (observation.y-target.y)*236/448
+  local centered=dx*dx+dy*dy<=5.5*5.5
+  local defocus=math.abs(observation.focus-target.focus)
+  -- No cenário de 448 × 236 px, o eixo do telescópio fica em (266, 155).
+  local angle=math.deg(math.atan((observation.y*236/100-155), observation.x*448/100-266))
+  local frame=sky_value((angle+150)/12,5,0,10)
+  return centered,defocus<=7,defocus,frame
+end
+
+local function observe_sky(action, a,b)
+  if action=="open" then
+    observation={target="moon",x=58,y=40,focus=30,records={}}
+    for id in (a or ""):gmatch("%a+") do
+      if sky_targets[id] then observation.records[id]=true end
+    end
+  end
+  if not observation then return "" end
+  if action=="target" and sky_targets[a] then observation.target=a end
+  if action=="aim" or action=="move" then
+    local x,y=tonumber(a),tonumber(b)
+    if action=="move" then x,y=observation.x+(x or 0),observation.y+(y or 0) end
+    observation.x=sky_value(x,observation.x,4,96)
+    observation.y=sky_value(y,observation.y,5,52)
+  end
+  if action=="focus" then observation.focus=sky_value(a,observation.focus,0,100) end
+
+  local centered,sharp,defocus,frame=sky_state()
+  local target=observation.target
+  if action=="record" and centered and sharp then observation.records[target]=true end
+  return table.concat({
+    target,observation.x,observation.y,observation.focus,frame,defocus,
+    centered and 1 or 0,sharp and 1 or 0,observation.records.moon and 1 or 0,observation.records.belt and 1 or 0,
+    sky_targets.moon.x,sky_targets.moon.y,sky_targets.belt.x,sky_targets.belt.y
+  },string.char(30))
+end
 -- Fengari passa o contexto JavaScript como primeiro argumento.
-return function(_, event, a,b,c,d,e,f,g,h,i)
+return function(_, event, a,b,c,d,e,f,g,h,i,j)
+  if event=="sky" then
+    if world=="museum" and detail=="sky" then return observe_sky(a,b,c) end
+    return ""
+  end
   effect=""
-  if event=="init" then init(a,b,c,d,e,f,g,h,i)
+  if event=="init" then init(a,b,c,d,e,f,g,h,i,j)
   elseif event=="museum" or event=="gallery" then start_indoor(event,a,b,c,d)
   elseif event=="tick" then tick()
   elseif event=="step" then step(a)
   elseif event=="use" then
     if detail=="story" then advance_story(false)
-    elseif guide and detail==guide.id then toggle_guide()
-    elseif detail~="" then say(task())
+    elseif detail=="delton" then museum_choice(state.stage<8 and "tour" or "sky")
+    elseif detail=="iris" then toggle_guide()
+    elseif detail~="" then close_panel()
     else act() end
   elseif event=="inspect" then
     local object=by_id[a]
@@ -651,9 +749,15 @@ return function(_, event, a,b,c,d,e,f,g,h,i)
     else say("Você pode caminhar. Aperte E num trecho livre para retomar com Íris.") end
   elseif event=="tour-next" then
     continue_tour()
+  elseif event=="museum-choice" then
+    museum_choice(a)
+  elseif event=="museum-next" and world=="museum" and guided and state.tour_ready and by_id[detail] and by_id[detail].kind=="case" then
+    close_panel()
+    continue_tour()
   elseif event=="book" then
     reset_route()
-    if world~="trail" then say(indoor_tasks[world],"guide")
+    if world=="museum" then meet_delton()
+    elseif world~="trail" then say(indoor_tasks[world],"guide")
     elseif state.stage==1 and inside(state.x,state.y) then say(procedures[state.layers+1])
     elseif state.stage==4 then say("Compare sob menos e mais luz. Mantivemos a folha e a máscara.", "print")
     elseif state.sample~="" then say(task(),state.sample)
@@ -676,7 +780,7 @@ return function(_, event, a,b,c,d,e,f,g,h,i)
   elseif event=="film-replay" and world=="trail" and state.stage==4 then
     story, story_playing, story_pose = 1,true,0
     say("Acompanhe a preparação e a revelação.", "story")
-  elseif event=="close" then say(task())
+  elseif event=="close" then close_panel()
   end
   return view()
 end

@@ -49,6 +49,8 @@
         stations: whole(game?.[0], 0, 4),
         sample: ['guava', 'monstera'].includes(game?.[1]) ? game[1] : '',
         trailLight: game?.[2] === 'shade' ? 'shade' : 'sun',
+        trailShade: game?.[3] === 1,
+        trailSun: game?.[4] === 1,
         best: Array.from({ length: 5 }, (_, index) => whole(list(best)[index], 0, 3)),
         field: text(field?.[0], 320) ? { text: text(field[0], 320), point: text(field[1], 60) } : null,
         gallery: list(gallery).slice(0, 12).map(item => ({
@@ -77,11 +79,12 @@
         const plant = plants().find(item => item.scientific === observation?.scientific);
         const field = store.get('fieldNote', null);
         const entries = list(store.get('galleryEntries', [])).filter(item => text(item?.note, 320));
+        const expedition=list(store.get('expedition-lua', []));
         const link = (count, limit) => base + '#' + PREFIX + encode([
           FORMAT,
           plant ? [plant.id, text(observation.detail, 120)] : 0,
           list(store.get('lab-history-photo', [])).map(cleanRun).filter(Boolean).slice(0, 3).map(packRun),
-          [whole(list(store.get('gameDiscoveries', [])).length, 0, 4), text(list(store.get('expedition-lua', []))[4], 12), text(list(store.get('expedition-lua', []))[8], 8)],
+          [whole(list(store.get('gameDiscoveries', [])).length, 0, 4), text(expedition[4], 12), text(expedition[8], 8), Number(expedition[7]==='1'), Number(expedition[9]==='1')],
           list(store.get('challenge', null)?.best).map(value => whole(value, 0, 3)),
           text(field?.text, limit) ? [text(field.text, limit), text(field.point, 60)] : 0,
           entries.slice(0, count).map(item => [text(item.title, 60), text(item.note, limit), text(item.fieldPoint, 60), cleanRun(item.run) ? packRun(cleanRun(item.run)) : 0])
@@ -134,7 +137,7 @@
       }
 
       async function save() {
-        const { observation, runs, stations, sample, trailLight, best, field, gallery } = received;
+        const { observation, runs, stations, sample, trailLight, trailShade, trailSun, best, field, gallery } = received;
         let saved = true;
         const keep = (key, value) => { saved = store.set(key, value, { durable: true }) && saved; };
         if (observation) keep('museum-observed', observation);
@@ -144,7 +147,7 @@
           keep('gameDiscoveries', STATIONS.slice(0, stations));
           keep('gameCompleted', stations === STATIONS.length);
           // Posição salva da trilha: sem ela, abrir a Expedição zeraria os registros recebidos.
-          if (sample) keep('expedition-lua', [4, 10, 'right', stations, sample, stations >= 2 ? 3 : 0, '', stations >= 3 ? '1' : '0', trailLight]);
+          if (sample) keep('expedition-lua', [4, 10, 'right', stations, sample, stations >= 2 ? 3 : 0, '', stations >= 3 || trailShade ? '1' : '0', trailLight, stations >= 3 || trailSun ? '1' : '0']);
         }
         if (best.some(Boolean)) {
           const mine = list(store.get('challenge', null)?.best);

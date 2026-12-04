@@ -35,7 +35,7 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 - [ ] UI/UX, itens médios: Laboratório longo, ícones de sol repetidos, contraste das estrelas vazias e cadeados em emoji no Desafio.
 - [x] Animações para dar mais vida ao site: primeiro conjunto em 2026-12-02.
 - [ ] Ver as animações num tablet e num celular reais (fluidez e gosto).
-- [ ] Expedição mais desafiadora, itens baratos se houver tempo: sorteio de perguntas a partir de um banco maior (precisa de revisão da equipe) e prensa com ordem correta das camadas.
+- [ ] Expedição mais desafiadora, itens baratos se houver tempo: sorteio de perguntas a partir de um banco maior (precisa de revisão da equipe) e prensa com ordem correta das camadas (a prensa por camadas veio com a líder em 2026-12-03).
 - [ ] Revisão dos textos das fases do Desafio por alguém da equipe (`PHASES` em `js/challenge.js`).
 - [ ] Revisão científica dos textos novos dos jogos (fósseis, astronomia e atividade do Observatório) por alguém da equipe.
 - [ ] Testar os três jogos num celular e num tablet reais: direcional, diagonal e fluidez.
@@ -46,6 +46,42 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 ---
 
 ## Log
+
+### 2026-12-03 · Junção · Correções da líder: Museu com Delton, bancada de fósseis, telescópio e Expedição nova (branch `lider-correcoes`)
+**Arquivos:** `js/game.js`, `js/rooms.js`, `js/takeaway.js`, `js/app.js`, `css/game.css`, `css/rooms.css`, `rules/expedition.lua`, `sw.js` e imagens em `assets/`
+
+**Origem:** a líder enviou à `master` (commit `d020f1e`, "Create correções basicas") um arquivo sem extensão na raiz com o site inteiro num HTML só, com imagens embutidas. Esse arquivo não mudava os arquivos do site. A branch saiu de `daf6794` e recebeu `origin/master` por merge. As mudanças dela foram levadas aos nossos arquivos, linha a linha, sem extrair nada por cima.
+
+**O que entrou (trabalho da líder):**
+- **Museu:** Delton oferece "Visita guiada", "Ir ao telescópio" ou "Explorar por conta própria", escolhidos com ↑ ↓ e E. Os painéis das vitrines ganharam "← Voltar à sala". Os arcos da sala agora têm quadros (`trail-museum.png`).
+- **Bancada de fósseis:** três amostras com foto real (concha de *Dactylioceras commune*, corte de amonite e trilobita *Elrathia kingii*). A pessoa passa o pincel, examina o detalhe e anota no caderno de fósseis. O ícone da vitrine passou a ser `trail-fossil-icon.png`.
+- **Telescópio:** "Terraço do Museu", onde a pessoa aponta para a Lua ou para as Três Marias, ajusta o foco e registra. Imagens: `trail-terrace.png`, `scope-moon.png`, `scope-belt.png` e `scope-telescope.png` (11 quadros do telescópio girando).
+- **Expedição** (`rules/expedition.lua`): segunda ponte no alto do mapa (`trail-map.png`). Montagem da prensa por camadas, em que a ordem conta. Sol e sombra em qualquer ordem. Dicas novas.
+- **Caderno (QR):** `js/takeaway.js` leva também se a pessoa testou a sombra e o sol (`trailShade`, `trailSun`).
+- **Observatório:** a cena "A cidade que perdeu estrelas" usa a ilustração da cidade à noite (`trail-city-night.png`) no lugar do terraço antigo.
+
+**O que ficou como estava, de propósito** (eram adaptações do HTML único dela, não correções):
+- A regra Lua continua em `rules/expedition.lua`, lida por `fetch`. Na cópia dela, ela vinha embutida no `game.js`.
+- O prefixo do armazenamento continua `ciencia-circula:`. O dela era `ciencia-circula-previa:`.
+- O service worker continua registrado, e o site não força `#museu` ao abrir sem endereço.
+- As imagens que ela só recomprimiu ou reduziu continuam as nossas, nos caminhos de sempre. Só entraram as imagens realmente novas ou redesenhadas.
+
+**Outros ajustes:**
+- `assets/trail-fossil.png` e `assets/trail-observation-deck.png` saíram, porque nenhum código usa mais.
+- `sw.js` foi para a v13, com as 9 imagens novas. São 73 arquivos guardados para o modo offline.
+- Créditos das três fotos de fósseis no rodapé ("Referências e créditos"). Autor e licença foram conferidos nas páginas do Wikimedia Commons: Fred Cherrygarden (CC BY-SA 4.0), Nikkimaria (CC BY-SA 3.0) e James St. John (CC BY 2.0). Os mesmos créditos já aparecem em "Foto e fontes", na bancada.
+
+**Verificação (local, navegador do app):**
+- Todas as imagens citadas no código existem. Nenhum pedido com erro e nenhum erro no console.
+- Museu: escolha com Delton e visita guiada. Bancada de fósseis com pincel e créditos. Telescópio apontando para a Lua, inclusive a 375 px.
+- Expedição completa, nesta ordem: folha, prensa por camadas (0/3 a 3/3), sol, sombra e comparação. Termina com 4/4 registros.
+- Ida e volta do QR do caderno: o celular recebe "4 de 4 registros da Expedição" e grava as marcas de sol e sombra.
+- Galeria, Laboratório, Desafio, Observatório, Portal e desenho na folha abrem sem erro.
+- Service worker v13 instalado com os 73 arquivos.
+
+**Não testado:** aparelhos reais. "Explorar por conta própria" e as Três Marias foram só abertos, não jogados até o fim.
+
+**Atenção ao testar no PC:** o navegador pode guardar a versão antiga dos arquivos. Na primeira vez, recarregue com Ctrl+Shift+R.
 
 ### 2026-12-02 · Publicação · Tela de chamada, desenho na folha e QR code do desenho
 **O que foi feito:** com o ok do responsável pelo site, a `chamada-e-desenho` entrou na `master` (avanço direto, a partir de `f708bb0`) e foi publicada. As entradas abaixo marcadas com essa branch estão no ar. `sw.js` na v12.
