@@ -47,6 +47,19 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-03 · Publicação · Correções da líder
+**O que foi feito:** com o ok do responsável pelo site, a `lider-correcoes` entrou na `master` (avanço direto, a partir de `d020f1e`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v13.
+
+**Para voltar à versão anterior:** restaurar os arquivos de `daf6794` num commit novo (`git rm -rq .`, `git checkout daf6794 -- .`, commit e push) e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Verificação (no endereço publicado):**
+- `sw.js` na v13. Os arquivos alterados e as imagens novas são idênticos aos do repositório (os textos diferem só no fim de linha, CRLF no Windows).
+- Bancada de fósseis aberta, com as três fotos carregadas. Telescópio aberto no Terraço do Museu.
+- Expedição carrega `rules/expedition.lua` e mostra os objetos da trilha.
+- Os 73 arquivos foram guardados para o modo offline. Nenhum pedido com erro e nenhum erro no console.
+
+**Não testado:** aparelhos reais. O arquivo `correções basicas`, da líder, continua na raiz.
+
 ### 2026-12-03 · Junção · Correções da líder: Museu com Delton, bancada de fósseis, telescópio e Expedição nova (branch `lider-correcoes`)
 **Arquivos:** `js/game.js`, `js/rooms.js`, `js/takeaway.js`, `js/app.js`, `css/game.css`, `css/rooms.css`, `rules/expedition.lua`, `sw.js` e imagens em `assets/`
 
