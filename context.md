@@ -47,6 +47,23 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-03 · Correção · Retrato de quem fala e resposta de sol e sombra (branch `retrato-e-nitidez`)
+**Arquivos:** `js/game.js`, `rules/expedition.lua`, `sw.js`
+
+**Origem:** dois pontos da análise feita pela IA da líder (PDF "Análise integral do chat"), conferidos no código antes de mudar.
+
+**Problema 1:** perto do guia, sem conversar, o título da caixa de diálogo mostrava "Professor Delton" (Museu) ou "Íris" (Expedição), mas o retrato era o da exploradora. Parecia que o guia falava com o rosto errado.
+**Correção 1:** o nome do guia só vai para o título enquanto ele fala ou conduz a visita. Perto dele, o título mostra a etapa ("EXPLORE O ACERVO", "OBSERVE UMA FOLHA"), com o retrato da exploradora e o botão "Falar com…".
+
+**Problema 2:** a pergunta "Qual mostrou o contorno com mais nitidez?" aceitava "Sombra" e encerrava a Expedição do mesmo jeito.
+**Correção 2:** "Sombra" não encerra nem pune. A caixa pede para olhar de novo ("compare a borboleta com o resto da folha… Em qual a diferença ficou maior?") e a comparação continua aberta. "Sol" encerra, como antes, com "Isso." antes da explicação.
+
+`sw.js` foi para a v14, para os aparelhos trocarem a cópia offline.
+
+**Verificação (local):** perto de Delton, título "EXPLORE O ACERVO" com o retrato da exploradora; na conversa, "Professor Delton" com o retrato dele e as três opções. Na trilha, o mesmo com Íris. Expedição jogada até a comparação: "Sombra" mantém 3/4 e mostra o pedido de nova olhada; "Sol" leva a 4/4. Nenhum erro no console.
+
+**Não testado:** aparelhos reais.
+
 ### 2026-12-03 · Publicação · Correções da líder
 **O que foi feito:** com o ok do responsável pelo site, a `lider-correcoes` entrou na `master` (avanço direto, a partir de `d020f1e`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v13.
 

@@ -763,12 +763,14 @@ return function(_, event, a,b,c,d,e,f,g,h,i,j)
     elseif state.sample~="" then say(task(),state.sample)
     else say(task(),"guide") end
   elseif event=="contrast" and world=="trail" and detail=="compare" then
-    if a=="sun" or a=="shade" then
+    if a=="shade" then
+      -- Errar não encerra: a pessoa olha de novo e escolhe outra vez.
+      say("Olhe de novo: compare a borboleta com o resto da folha nos dois ensaios. Em qual a diferença ficou maior?","compare")
+    elseif a=="sun" then
       state.stage=4
       story_light=a
       story,story_playing,story_pose=1,true,0
-      local summary=a=="sun" and "No modelo, o sol deixou o contorno mais nítido." or "Sob a copa, o modelo mostra um contorno mais suave."
-      say(summary.." Veja como o ensaio foi feito.","story","finish")
+      say("Isso. No modelo, o sol deixou o contorno mais nítido. Veja como o ensaio foi feito.","story","finish")
     end
   elseif event=="film-go" and detail=="story" then
     local step=tonumber(a)
