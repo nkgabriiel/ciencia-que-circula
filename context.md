@@ -47,6 +47,13 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Publicação · Espaçamento da "A cidade que perdeu estrelas"
+**O que foi feito:** com o ok do responsável pelo site, a `cidade-padding` entrou na `master` (avanço direto, a partir de `f6e89d9`) e foi publicada. `sw.js` na v17.
+
+**Para voltar à versão anterior:** restaurar os arquivos de `f6e89d9` num commit novo e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Verificação (no endereço publicado):** `sw.js`, `css/rooms.css` e `context.md` idênticos aos do repositório. A seção da cidade tem o mesmo espaçamento da seção de baixo. Nenhum erro no console.
+
 ### 2026-12-04 · Correção · Espaçamento da "A cidade que perdeu estrelas" (branch `cidade-padding`)
 **Arquivos:** `css/rooms.css`, `sw.js`
 
