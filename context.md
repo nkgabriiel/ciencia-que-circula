@@ -47,6 +47,15 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-03 · Publicação · Quatro sugestões do PDF da líder
+**O que foi feito:** com o ok do responsável pelo site, a `melhorias-pdf` entrou na `master` (avanço direto, a partir de `503fcd2`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v16.
+
+**Para voltar à versão anterior:** restaurar os arquivos de `503fcd2` num commit novo e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Verificação (no endereço publicado):** `sw.js`, `js/game.js`, `js/challenge.js`, `rules/expedition.lua`, `css/game.css`, `css/challenge.css` e `context.md` idênticos aos do repositório. Na Expedição, a prensa pronta abre a previsão e "Sol" fica anotado. Nenhum erro no console.
+
+**Não testado:** aparelhos reais (principalmente a câmera do mapa com o dedo).
+
 ### 2026-12-03 · Melhoria · Quatro sugestões do PDF da líder (branch `melhorias-pdf`)
 **Arquivos:** `rules/expedition.lua`, `js/game.js`, `css/game.css`, `js/challenge.js`, `css/challenge.css`, `sw.js`
 
