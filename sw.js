@@ -4,7 +4,7 @@
 //
 // Ao adicionar arquivos novos ao site, inclua-os em FILES e aumente VERSION.
 
-const VERSION = 'v18';
+const VERSION = 'v19';
 const CACHE = `ciencia-que-circula-${VERSION}`;
 const NETWORK_TIMEOUT = 3500;
 
@@ -19,6 +19,7 @@ const FILES = [
   './css/challenge.css',
   './css/motion.css',
   './css/mark.css',
+  './css/quick.css',
   './js/botany.js',
   './js/lab.js',
   './js/game.js',
@@ -27,6 +28,7 @@ const FILES = [
   './js/qr.js',
   './js/takeaway.js',
   './js/mark.js',
+  './js/quick.js',
   './js/app.js',
   './rules/expedition.lua',
   './vendor/fengari-web.js',

@@ -205,6 +205,14 @@
           <h1>Desafio da fitotipia</h1>
           <p class="room-lede">Reproduza cada impressão-alvo montando o ensaio na bancada. Quanto mais parecida, mais estrelas.</p>
         </header>
+        ${api.openQuick ? `<aside class="quick-strip" aria-label="Rodada relâmpago">
+          <p><strong>Só tem 30 segundos?</strong> Jogue uma rodada relâmpago.</p>
+          <div class="quick-strip-games">
+            <button type="button" data-quick-open="folha">${icon('leaf')} Que folha é essa?</button>
+            <button type="button" data-quick-open="prensa">${icon('layers')} Monte a prensa</button>
+            <button type="button" data-quick-open="sol">${icon('sun')} Onde bate sol?</button>
+          </div>
+        </aside>` : ''}
         <div class="challenge-levels" role="group" aria-label="Nível do desafio">
           ${Object.entries(LEVELS).map(([id, item]) => `<button type="button" data-level="${id}"><strong>${item.name}</strong><span>${item.note}</span></button>`).join('')}
         </div>
@@ -215,6 +223,10 @@
 
     const phaseList = root.querySelector('.challenge-phases');
     const stage = root.querySelector('.challenge-stage');
+    root.querySelector('.quick-strip')?.addEventListener('click', event => {
+      const game = event.target.closest('[data-quick-open]');
+      if (game) api.openQuick(game.dataset.quickOpen);
+    });
 
     function drawLevels() {
       for (const button of root.querySelectorAll('[data-level]')) button.setAttribute('aria-pressed', String(button.dataset.level === levelId));

@@ -1,0 +1,142 @@
+/* Rodada relâmpago: três jogos de 30 segundos (js/quick.js). */
+
+.quick {
+  width: min(680px, calc(100vw - 16px));
+  max-width: none;
+  max-height: calc(100dvh - 12px);
+  padding: 14px clamp(12px, 2.6vw, 22px) 16px;
+  border: 1px solid #9faf83;
+  border-radius: 12px;
+  background: #fffbec;
+  color: #173b29;
+  box-shadow: 0 18px 60px #14301f66;
+  overscroll-behavior: contain;
+}
+.quick::backdrop { background: #182c22d9; }
+.quick [hidden] { display: none !important; }
+.quick-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.quick-heading .eyebrow { display: flex; align-items: center; gap: 6px; margin: 0; }
+.quick-heading .eyebrow svg { width: 1rem; height: 1rem; }
+.quick-heading h2 { margin: 2px 0 0; font: 700 clamp(1.45rem, 4.6vw, 2rem)/1.05 var(--display); letter-spacing: -.045em; }
+.quick-heading h2:focus { outline: none; }
+.quick-lede { margin: 6px 0 12px; color: #42594a; line-height: 1.45; }
+.quick-live { min-height: 1.4em; margin: 8px 0 0; color: #2f5140; font-size: .92rem; font-weight: 600; line-height: 1.35; text-align: center; }
+.quick-live:empty { visibility: hidden; }
+
+/* Menu e telas de início e fim */
+.quick-menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.quick-menu button {
+  display: grid; justify-items: center; align-content: start; gap: 6px; min-height: 9rem; padding: 14px 8px;
+  border: 1px solid #c6d0b4; border-radius: 10px; background: #f6f5e4; color: #1f4231;
+  font: 700 1rem/1.15 var(--display); text-align: center; cursor: pointer;
+}
+.quick-menu button:hover, .quick-menu button:focus-visible { border-color: var(--accent); background: #e7f0de; }
+.quick-menu small { color: #5d6b5f; font: 500 .76rem/1.3 var(--sans); }
+.quick-menu-icon, .quick-intro-icon { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: #f3c95f; color: #3b2a0c; }
+.quick-menu-icon svg, .quick-intro-icon svg { width: 1.8rem; height: 1.8rem; }
+.quick-intro, .quick-end { display: grid; justify-items: center; gap: 8px; padding: 10px 0 4px; text-align: center; }
+.quick-intro p { max-width: 44ch; margin: 0; font-size: 1.04rem; line-height: 1.45; }
+.quick-intro .quick-rule { color: #6b5a2c; font-size: .88rem; font-weight: 600; }
+.quick-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.quick-actions .button { min-height: 48px; }
+.quick-end-label { margin: 0; color: #527257; font: 600 .78rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.quick-end-score { margin: 0; font: 700 1.2rem/1 var(--display); }
+.quick-end-score strong { display: block; color: #c07d12; font-size: clamp(3.4rem, 14vw, 5rem); letter-spacing: -.05em; }
+.quick-end-best { margin: 0; font-weight: 650; }
+.quick-learn { max-width: 46ch; margin: 4px 0 0; padding: 10px 14px; border-radius: 9px; background: #eef3e4; color: #2f4a3b; font-size: .94rem; line-height: 1.45; }
+
+/* Relógio e pontos */
+.quick-hud { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; margin: 8px 0 6px; }
+.quick-clock { height: 12px; overflow: hidden; border-radius: 999px; background: #e3e7d6; }
+.quick-clock i { display: block; height: 100%; border-radius: inherit; background: #4f9a63; transition: width .1s linear; }
+.quick-clock.is-ending i { background: #d9632b; }
+.quick-time { min-width: 3.2ch; font: 700 1.1rem/1 var(--mono); text-align: right; }
+.quick-score { font-weight: 650; }
+.quick-score strong { color: #c07d12; font: 700 1.25rem/1 var(--display); }
+.quick-game { position: relative; }
+.quick-prompt { margin: 0 0 8px; font-size: 1.02rem; font-weight: 650; line-height: 1.3; text-align: center; }
+.quick-bump { position: absolute; z-index: 3; top: 30%; left: 50%; translate: -50% 0; padding: 4px 12px; border-radius: 999px; background: #173b29; color: #fff7d6; font: 700 1.3rem/1.2 var(--display); pointer-events: none; opacity: 0; }
+
+/* Que folha é essa? */
+.quick-leaf-view { position: relative; width: min(100%, 300px, 38dvh); aspect-ratio: 1; margin: 0 auto 10px; overflow: hidden; border: 1px solid #c6d0b4; border-radius: 12px; background: #f4f1df; }
+.quick-leaf-view img {
+  position: absolute; top: 50%; left: 50%; width: 100%; aspect-ratio: 1004 / 643; object-fit: fill;
+  transform: translate(-50%, -50%) rotate(var(--turn)) scale(calc(var(--zoom) * var(--flip)), var(--zoom)) translate(calc(50% - var(--x)), calc(50% - var(--y)));
+  user-select: none; -webkit-user-select: none;
+}
+.quick-leaf-view .quick-leaf-shadow { filter: brightness(0); opacity: .84; }
+.quick-leaf-view .quick-leaf-texture { filter: grayscale(1) contrast(1.25); }
+.quick-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.quick-options button, .quick-shelf button {
+  display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 64px; padding: 6px 4px;
+  border: 1px solid #c6d0b4; border-radius: 9px; background: #f6f5e4; color: #1f4231;
+  font: 650 .86rem/1.15 var(--sans); text-align: center; cursor: pointer; touch-action: manipulation;
+}
+.quick-options button:hover, .quick-shelf button:hover { border-color: var(--accent); background: #e7f0de; }
+.quick-options img { width: 52px; height: 34px; object-fit: contain; }
+.quick-options .is-right, .quick-spot.is-right { border-color: #2f8a4c; background: #d7efd5; box-shadow: 0 0 0 3px #2f8a4c55; }
+.quick-options .is-wrong-choice, .quick-spot.is-wrong-choice { border-color: #c4532b; background: #f8ddd2; }
+
+/* Monte a prensa */
+.quick-press { position: relative; display: grid; place-items: center; width: min(100%, 260px); aspect-ratio: 1004 / 643; margin: 0 auto 6px; border: 2px dashed #b9c3a6; border-radius: 10px; background: #f4f1df; }
+.quick-press-empty { color: #7d8a74; font-size: .85rem; }
+.quick-layer { position: absolute; }
+.quick-layer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.quick-layer-glass, .quick-layer-top { inset: 6px; border: 2px solid #8fb4c4; border-radius: 6px; background: linear-gradient(135deg, #e3f3f8cc, #c3e1ebaa 55%, #e8f6f9cc); }
+.quick-layer-top { background: linear-gradient(135deg, #ffffff66, #bfe0ea44 40%, #ffffff00 41%, #ffffff55); box-shadow: inset 0 0 0 1px #ffffffaa; }
+.quick-layer-leaf { inset: 10%; }
+.quick-layer-mask { inset: 30%; }
+.quick-press.is-done { border-style: solid; border-color: #e0a92a; box-shadow: 0 0 0 4px #f3c95f66, 0 0 26px #ffd34f99; }
+.quick-step { min-height: 1.3em; margin: 0 0 8px; color: #48614f; font-size: .9rem; text-align: center; }
+.quick-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.quick-shelf button { min-height: 62px; font-size: .76rem; }
+.quick-shelf img { width: 44px; height: 30px; object-fit: contain; }
+.quick-glass-icon { display: block; width: 40px; height: 28px; border: 2px solid #8fb4c4; border-radius: 4px; background: linear-gradient(135deg, #e3f3f8, #c3e1eb 55%, #e8f6f9); }
+
+/* Onde bate sol? */
+.quick-field { position: relative; width: min(100%, calc((100dvh - 260px) * 720 / 520)); min-width: min(100%, 280px); margin: 0 auto; }
+.quick-field svg { display: block; width: 100%; height: auto; }
+.quick-shade { opacity: 0; transition: opacity .25s ease-out; }
+.quick-field.is-revealed .quick-shade { opacity: 1; }
+.quick-spot {
+  position: absolute; display: grid; place-items: center; width: 13%; aspect-ratio: 1; translate: -50% -50%; padding: 0;
+  border: 2px solid #ffffffcc; border-radius: 50%; background: #fffbecdd; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 2px 6px #1c33264d;
+}
+.quick-spot img { width: 74%; height: 74%; object-fit: contain; }
+.quick-spot b { position: absolute; right: -8%; bottom: -8%; display: grid; place-items: center; width: 46%; aspect-ratio: 1; border-radius: 50%; background: #173b29; color: #fff7d6; font: 700 clamp(.66rem, 2.4vw, .9rem)/1 var(--display); }
+.quick-spot:hover { border-color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .quick-bump { animation: quick-bump .9s ease-out both; }
+  .quick-game.is-wrong { animation: quick-shake .35s ease-in-out; }
+  .quick-press.is-done { animation: quick-sun .65s ease-out; }
+  .quick-sun { transform-box: fill-box; transform-origin: center; animation: quick-spin 12s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-bump { opacity: 1; }
+}
+@keyframes quick-bump { 0% { opacity: 0; translate: -50% 10px; } 20% { opacity: 1; } 100% { opacity: 0; translate: -50% -34px; } }
+@keyframes quick-shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+@keyframes quick-sun { from { background: #fff4c4; } }
+@keyframes quick-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 520px) {
+  .quick-menu { grid-template-columns: 1fr; }
+  .quick-menu button { grid-template-columns: auto 1fr; grid-template-rows: auto auto; justify-items: start; align-items: center; column-gap: 12px; min-height: 0; text-align: left; }
+  .quick-menu-icon { grid-row: span 2; width: 2.8rem; height: 2.8rem; }
+  .quick-options button span { font-size: .78rem; }
+  .quick-shelf button { min-height: 58px; padding-inline: 2px; font-size: .68rem; }
+  .quick-shelf img { width: 38px; height: 26px; }
+  .quick-actions .button { flex: 1 1 100%; }
+}
+
+/* Faixa de entrada no Desafio */
+.quick-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; margin: 0 0 .9rem; padding: .65rem .8rem; border: 1px solid #ecd28a; border-radius: .7rem; background: #fff5d6; }
+.quick-strip p { flex: 1 1 14rem; margin: 0; color: #4d3f17; font-size: .92rem; line-height: 1.35; }
+.quick-strip strong { color: #3b2a0c; }
+.quick-strip-games { display: flex; flex-wrap: wrap; gap: .4rem; }
+.quick-strip button { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: .35rem .75rem; border: 1px solid #d9b65b; border-radius: 999px; background: #fffbec; color: #3b2a0c; font: 650 .86rem/1.1 var(--sans); cursor: pointer; }
+.quick-strip button:hover { background: #ffeeb8; }
+.quick-strip button svg { width: 1.05rem; height: 1.05rem; }
+@media (max-width: 540px) { .quick-strip-games { width: 100%; } .quick-strip button { flex: 1 1 auto; justify-content: center; padding-inline: .5rem; font-size: .8rem; } }

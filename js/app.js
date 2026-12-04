@@ -386,6 +386,12 @@
       history.replaceState(null, '', '#' + (current?.hash || 'portal'));
       openMark?.(mark[1]);
     }
+    // #relampago abre os jogos de 30 segundos (#relampago-folha, -prensa ou -sol vai direto a um deles).
+    const quick = /^#relampago(?:-(folha|prensa|sol))?$/.exec(location.hash);
+    if (quick) {
+      history.replaceState(null, '', '#' + (current?.hash || 'portal'));
+      api.openQuick?.(quick[1]);
+    }
     const requested = location.hash.slice(1);
     const room = rooms.find(item => item.hash === requested) || rooms[0];
     if (room === current) return;
@@ -517,6 +523,7 @@
     stage.focus();
   });
   const openMark = window.Marca?.setup({...api, notify});
+  api.openQuick = window.Quick?.setup(api) || null;
   window.addEventListener('hashchange', render);
   render();
 
@@ -550,6 +557,7 @@
       const choice = event.target.closest('[data-attract]')?.dataset.attract || 'marca';
       attract.close();
       if (choice === 'marca') openMark?.();
+      else if (choice === 'relampago') api.openQuick?.();
       else if (choice !== 'portal') location.hash = choice;
     });
     attract.addEventListener('close', () => { lastUse = Date.now(); });

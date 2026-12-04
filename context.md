@@ -47,6 +47,23 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Melhoria · Rodada relâmpago: três jogos de 30 segundos (branch `minijogos`)
+**Arquivos:** `js/quick.js` (novo), `css/quick.css` (novo), `js/app.js`, `js/challenge.js`, `index.html`, `sw.js`, `README.md` (tabela de arquivos)
+
+**Origem:** ideia 2 da lista para o público mais jovem, aprovada pelo responsável pelo site.
+
+**O que foi feito:**
+- Janela por cima da página, no mesmo esquema de "Desenhar na folha". Abre pela faixa "Só tem 30 segundos?" no topo do Desafio, pelo botão "Jogo de 30 segundos" da tela de chamada do modo estande e pelo endereço `#relampago` (`#relampago-folha`, `#relampago-prensa` ou `#relampago-sol` abre direto num jogo, útil para um QR no estande).
+- **Que folha é essa?** Mostra a silhueta girada e espelhada de uma das três folhas. Depois de 3 acertos, aparece só um pedaço perto da borda; depois de 6, também a textura em cinza ampliada. Errar tira 2 s e mostra como reconhecer a folha certa.
+- **Monte a prensa:** um pedido sorteia folha e máscara. As peças embaralham a cada rodada, e a prensa precisa sair na ordem vidro de baixo, folha, máscara e vidro de cima (a mesma da Expedição). Errar tira 1 s e explica o passo.
+- **Onde bate sol?** Grade vista de cima com árvores e a cabana, e o sol num dos oito lados. A sombra só aparece depois da resposta. A folha ao sol fica perto de um obstáculo, do lado do sol, para a escolha não ser óbvia. A partir de 4 acertos há três folhas e só uma ao sol. Errar tira 2 s.
+- O relógio para com a aba escondida. O recorde de cada jogo fica na chave `quick` e sai com o "Novo visitante". O fim de cada partida traz a explicação científica.
+- `sw.js` na v19, com os dois arquivos novos em `FILES`.
+
+**Verificação (servidor local, computador e celular 375×812):** os três jogos do início ao fim, com acertos, erros, desconto de tempo, troca de fase da folha, montagem da prensa, sombra revelada e recorde salvo. A faixa do Desafio, o endereço `#relampago-sol` e o botão da tela de chamada abrem a janela. Nenhum erro no console. Correções feitas durante o teste: a folha da goiabeira saía da prensa, o pedaço da silhueta às vezes era só uma mancha preta (agora cai perto da borda) e a janela reaberta logo depois de fechada ficava vazia.
+
+**Não testado:** aparelhos reais e leitor de tela.
+
 ### 2026-12-04 · Publicação · Folha queimada e níveis do Desafio
 **O que foi feito:** com o ok do responsável pelo site, a `folha-e-desafio` entrou na `master` (avanço direto, a partir de `bdf7058`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v18.
 
