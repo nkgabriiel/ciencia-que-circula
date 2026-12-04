@@ -47,6 +47,13 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Publicação · Capa nova da Expedição
+**O que foi feito:** com o ok do responsável pelo site, a `capa-expedicao` entrou na `master` (avanço direto, a partir de `70d4ebf`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v21.
+
+**Para voltar à versão anterior:** restaurar os arquivos de `70d4ebf` num commit novo (inclusive `assets/game-cover.webp`) e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Verificação (no endereço publicado):** `sw.js`, `js/app.js`, `context.md` e `assets/game-cover.png` idênticos aos do repositório; a capa antiga (`game-cover.webp`) responde 404, como esperado. O card da Expedição no Portal mostra a capa nova. Nenhum erro no console.
+
 ### 2026-12-04 · Melhoria · Capa nova da Expedição no Portal (branch `capa-expedicao`)
 **Arquivos:** `assets/game-cover.png` (novo, substitui `assets/game-cover.webp`), `art/game-cover.ps1` (novo), `js/app.js`, `sw.js`
 
