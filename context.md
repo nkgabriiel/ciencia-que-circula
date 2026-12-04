@@ -47,6 +47,11 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Publicação · Guia de passagem
+**O que foi feito:** com o ok do responsável pelo site, a `guia-passagem` (commit `aab90b3`) entrou na `master` por fast-forward e foi enviada ao GitHub.
+
+**Verificação:** o `GUIA.md` respondeu no endereço publicado na terceira tentativa, cerca de 30 segundos depois do push. `GUIA.md`, `README.md`, `context.md`, `context-arquivo.md`, `.gitattributes`, `sw.js` e `index.html` publicados são iguais aos do commit, sem contar o fim de linha. O `sw.js` segue na v22, porque só a documentação mudou.
+
 ### 2026-12-04 · Estrutura · Guia de passagem, `.gitattributes` e arquivo do log (branch `guia-passagem`)
 **Arquivos:** `GUIA.md` (novo), `.gitattributes` (novo), `context-arquivo.md` (novo), `README.md`, `context.md`
 
