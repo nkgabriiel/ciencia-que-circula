@@ -47,6 +47,15 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Publicação · Vitrine com interação, folha da trilha e som opcional
+**O que foi feito:** com o ok do responsável pelo site, a `ajustes-finais` entrou na `master` (avanço direto, a partir de `b55b3e2`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v22.
+
+**Para voltar à versão anterior:** restaurar os arquivos de `b55b3e2` num commit novo (e apagar `js/sound.js`) e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Verificação (no endereço publicado):** os 15 arquivos alterados idênticos aos do repositório. No Museu, a vitrine Luz abriu com o aviso para experimentar e passou a 1/8 depois de mexer na barra. O botão de som aparece desligado no cabeçalho. Nenhum erro no console.
+
+**Não testado:** o som em aparelho real.
+
 ### 2026-12-04 · Melhoria · Vitrine conta só com interação, folha da trilha nas outras salas e som opcional (branch `ajustes-finais`)
 **Arquivos:** `rules/expedition.lua`, `js/game.js`, `js/lab.js`, `js/challenge.js`, `js/rooms.js`, `js/quick.js`, `js/app.js`, `js/sound.js` (novo), `css/game.css`, `css/challenge.css`, `css/style.css`, `index.html`, `sw.js`, `README.md` (tabela de arquivos)
 
