@@ -47,7 +47,15 @@ figure { margin: 0; }
 .route-link:hover { background: #eeecdb; color: var(--text); }
 .route-link[aria-current] { background: #e5eccf; color: #234633; }
 .route-link[aria-current] svg { color: #356646; }
-.header-journey { display: flex; flex: 0 0 auto; }
+.header-journey { display: flex; flex: 0 0 auto; gap: 6px; }
+.sound-toggle[hidden] { display: none !important; }
+.sound-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: inherit; }
+.header-journey .sound-toggle { min-width: 44px; min-height: 44px; padding: 5px; border: 1px solid #9faf98; border-radius: 6px; background: #edf0d9; color: #214a38; }
+.header-journey .sound-toggle:hover { background: #e2eac4; border-color: #628259; }
+.header-journey .sound-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sound-toggle svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.sound-toggle[aria-pressed="true"] { color: #8a5a00; }
+.route-nav .sound-toggle { display: none; border: 0; background: none; }
 .journal-open { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 5px 9px; border: 1px solid #9faf98; border-radius: 6px; background: #edf0d9; color: #214a38; font-size: .86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .journal-open:hover { background: #e2eac4; border-color: #628259; }
 .journal-open svg { width: 17px; height: 17px; flex: 0 0 auto; }
@@ -309,6 +317,8 @@ figure { margin: 0; }
 @media (max-width: 1050px) {
   .header-inner { gap: 12px; padding-inline: 23px; }
   .route-link svg { display: none; }
+  /* O botão de som divide a linha com o menu: os links ficam mais justos nesta faixa. */
+  .route-link { padding-inline: 5px; }
   .hero-content h1 { font-size: clamp(3.9rem, 8.15vw, 6rem); }
 }
 @media (max-width: 890px) {
@@ -318,6 +328,8 @@ figure { margin: 0; }
   .menu-toggle svg { width: 17px; height: 17px; }
   .route-nav { position: absolute; z-index: 11; left: 0; right: 0; top: 100%; display: none; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #fbf8ec; padding: 9px var(--gutter) 12px; border-block: 1px solid var(--line); box-shadow: 0 12px 19px #243f2c22; }
   .route-nav.is-open { display: grid; }
+  .route-nav .sound-toggle:not([hidden]) { display: flex; }
+  .header-journey .sound-toggle { display: none; }
   .route-link { font-size: .88rem; }
   .route-link svg { display: block; }
   .portal-hero { min-height: auto; gap: clamp(17px, 3vw, 27px); }

@@ -75,6 +75,7 @@ ciencia-que-circula/
 | `js/mark.js` e `css/mark.css` | "Sua marca na folha": o visitante desenha ou escreve, e o desenho vira a máscara. Abre em qualquer ambiente pelo endereço `#marca`. "Levar no celular" põe o desenho num QR code (`#marca=…`), e o celular refaz a impressão. O CSS também tem a tela de chamada |
 | `js/quick.js` e `css/quick.css` | Rodada relâmpago: três jogos de 30 segundos ("Que folha é essa?", "Monte a prensa" e "Onde bate sol?"). Abre pela faixa no topo do Desafio, pela tela de chamada e pelo endereço `#relampago` (ou `#relampago-folha`, `-prensa`, `-sol`). Recordes na chave `quick` |
 | `js/album.js` | Álbum de achados no caderno: 16 figurinhas tiradas do que os ambientes já guardam (lista `KEYS`). As ganhas ficam na chave `album`; o aviso de figurinha nova sai de `checkAlbum`, em `js/app.js` |
+| `js/sound.js` | Sons curtos gerados pelo navegador, desligados por padrão. O botão (cabeçalho no computador, menu no celular) grava a escolha em `ciencia-circula:sound` |
 | `js/challenge.js` e `css/challenge.css` | Desafio da fitotipia: fases, comparação das imagens, estrelas e dicas |
 | `js/game.js` e `css/game.css` | Interface da expedição, sprites, controles e caderno |
 | `rules/expedition.lua` | Terreno, colisões, caminho, missões e diálogos |

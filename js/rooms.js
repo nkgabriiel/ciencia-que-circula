@@ -164,6 +164,7 @@
       if (!plant) return;
       saveObservation(status);
       api.store.set('museumLeaf',plant.id);
+      api.store.set('leafOrigin','museum');
       api.go('lab');
     }
 

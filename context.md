@@ -47,6 +47,22 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Melhoria · Vitrine conta só com interação, folha da trilha nas outras salas e som opcional (branch `ajustes-finais`)
+**Arquivos:** `rules/expedition.lua`, `js/game.js`, `js/lab.js`, `js/challenge.js`, `js/rooms.js`, `js/quick.js`, `js/app.js`, `js/sound.js` (novo), `css/game.css`, `css/challenge.css`, `css/style.css`, `index.html`, `sw.js`, `README.md` (tabela de arquivos)
+
+**Origem:** itens que restavam da análise geral, aprovados pelo responsável pelo site.
+
+**O que foi feito:**
+- **Museu:** abrir uma vitrine não conta mais como visita. Ela entra no caderno quando a pessoa mexe em algo dentro dela (botão, barra, detalhe, pincel dos fósseis ou telescópio), pelo evento novo `case-done` da regra Lua. Na visita guiada, "Próxima vitrine →" também registra, para o Delton não voltar à mesma vitrine. O painel mostra se a vitrine já está no caderno. A Galeria continua contando o quadro ao abrir.
+- **Folha da trilha:** a folha coletada na Expedição vai para a bancada do Laboratório (mesma passagem `museumLeaf` usada pelo Museu, com a origem em `leafOrigin`), que avisa "Folha coletada na trilha da Expedição.". O fim da Expedição ganhou o link "Usar a folha no Laboratório". No Desafio (Júnior e Normal), quando o alvo usa a folha coletada, a fase avisa; no Mestre não, porque lá não há dicas.
+- **Som:** o site não tinha som. Agora há efeitos curtos gerados pelo navegador (acerto, erro, estrelas, figurinha nova, fim da Expedição), sem arquivos de áudio, **desligados por padrão**. O botão fica ao lado do caderno no computador e no menu no celular. A escolha fica em `ciencia-circula:sound`, sai com o "Novo visitante" e não conta como uso no modo estande.
+- Entre 891 e 1050 px, os links do menu ficaram mais justos para o botão de som caber no cabeçalho.
+- `sw.js` na v22, com `js/sound.js` em `FILES`.
+
+**Verificação (servidor local):** Museu: abrir a vitrine Luz deixou 0/8; mexer na barra passou a 1/8, com o aviso no painel e sem perder o valor da barra; na visita guiada, "Próxima vitrine" registrou a vitrine e seguiu para a próxima. Trilha: coletar a costela-de-adão levou a folha ao Laboratório, com o aviso; o Desafio mostrou o aviso na fase 3. Som: o botão liga e desliga; desligado não cria nenhum oscilador, ligado cria os do efeito. Cabeçalho sem rolagem lateral a 375, 900 e 1060 px. Nenhum erro no console.
+
+**Não testado:** o som de verdade em aparelho real (aqui só contei os osciladores).
+
 ### 2026-12-04 · Publicação · Capa nova da Expedição
 **O que foi feito:** com o ok do responsável pelo site, a `capa-expedicao` entrou na `master` (avanço direto, a partir de `70d4ebf`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v21.
 

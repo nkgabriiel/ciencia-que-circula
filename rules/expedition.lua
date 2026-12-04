@@ -260,15 +260,17 @@ local function use(object)
   if exit_routes[id] then
     return say("Seguindo para "..object.label..".",nil,"go:"..exit_routes[id])
   elseif object.kind=="case" then
-    local new = not state.seen[id]
-    state.seen[id] = true
-    if new then state.stage = state.stage + 1 end
+    -- No Museu, abrir a vitrine não basta: ela conta quando a pessoa mexe em algo dentro dela
+    -- (evento case-done, enviado por js/game.js) ou segue a visita guiada para a próxima.
+    local new = world~="museum" and not state.seen[id]
+    if new then state.seen[id] = true; state.stage = state.stage + 1 end
     if world=="museum" and guided then
       state.tour_ready=true
       if id==state.tour_target then state.tour_target=nil end
       escort=nil
     end
-    local message = guided and museum_stops[id] or "Vitrine aberta."
+    local message = guided and museum_stops[id] or
+      (world=="museum" and not state.seen[id] and "Vitrine aberta. Experimente algo dentro dela para registrar no caderno." or "Vitrine aberta.")
     return say(message,id,new and "record" or "")
   elseif object.kind=="display" then return say(object.label,id)
   elseif id=="delton" then
@@ -764,7 +766,12 @@ return function(_, event, a,b,c,d,e,f,g,h,i,j,k)
     continue_tour()
   elseif event=="museum-choice" then
     museum_choice(a)
+  elseif event=="case-done" and world=="museum" and by_id[detail] and by_id[detail].kind=="case" and not state.seen[detail] then
+    state.seen[detail]=true
+    state.stage=state.stage+1
+    say("Vitrine registrada no caderno.",detail,"record")
   elseif event=="museum-next" and world=="museum" and guided and state.tour_ready and by_id[detail] and by_id[detail].kind=="case" then
+    if not state.seen[detail] then state.seen[detail]=true; state.stage=state.stage+1 end
     close_panel()
     continue_tour()
   elseif event=="book" then

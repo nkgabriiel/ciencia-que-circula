@@ -224,6 +224,7 @@
       }
 
       function hit(message, wait = 450) {
+        window.Sound?.play('hit');
         score++;
         draw();
         bump('+1');
@@ -233,6 +234,7 @@
       }
 
       function miss(message, then = null, wait = 900) {
+        window.Sound?.play('miss');
         left -= GAMES[game].penalty * 1000;
         bump(`−${GAMES[game].penalty} s`);
         hud.area.classList.remove('is-wrong');
@@ -251,6 +253,7 @@
         const best = readBest();
         const record = score > best[game];
         if (record) store.set('quick', { ...best, [game]: score });
+        if (record && score) window.Sound?.play('win');
         const id = game;
         const item = GAMES[id];
         show(item.name, `

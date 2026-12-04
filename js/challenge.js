@@ -265,6 +265,15 @@
       return parts.join('');
     }
 
+    // Folha coletada na Expedição (posição 4 do registro da trilha). Quando ela é a folha do alvo,
+    // a fase lembra disso. No Mestre não, porque lá não há dicas.
+    function trailNote(phase) {
+      const saved = store.get('expedition-lua', []);
+      const leaf = Array.isArray(saved) ? saved[4] : '';
+      if (!level.hints || !leaf || phase.target.leaf !== leaf) return '';
+      return `<p class="challenge-trail">${icon('leaf')} ${phase.edit.includes('leaf') ? 'Dica: você já coletou esta folha na trilha da Expedição.' : 'Esta é a folha que você coletou na trilha da Expedição.'}</p>`;
+    }
+
     function drawPhase(focusTitle = false) {
       const phase = current;
       const movable = phase.edit.includes('position');
@@ -274,6 +283,7 @@
             <p class="challenge-kicker">${level.name} · Fase ${phaseIndex + 1} de ${PHASES.length} · ${phase.name}</p>
             <h2 id="challenge-phase-title" tabindex="-1">${phase.goal}</h2>
             <p>${level.random ? 'Alvo sorteado: compare as cores e o desenho e descubra como ele foi feito. Aqui não há números nem dicas.' : level.edit[phase.id] ? 'No nível Júnior, o tempo e a posição já estão certos. Escolha a folha, a transparência e a luz.' : phase.text}</p>
+            ${trailNote(phase)}
             <figure class="challenge-figure">
               <figcaption><span class="challenge-tag">Alvo</span></figcaption>
               <div class="lab-plate lab-photo-plate"><img class="lab-developed" data-target-image width="${engine.size.width}" height="${engine.size.height}" alt="Impressão-alvo da fase ${phaseIndex + 1}" hidden><p class="lab-plate-status" role="status">Preparando o alvo…</p></div>
@@ -423,6 +433,7 @@
         const opened = best[phaseIndex] === 0 && earned > 0 && phaseIndex < PHASES.length - 1;
         best[phaseIndex] = Math.max(best[phaseIndex], earned);
         persist();
+        window.Sound?.play(earned === 3 ? 'win' : earned ? 'hit' : 'miss');
         showResult({ phase, run, score, earned, improved, opened, runSrc, targetSrc, beforeSrc });
       } catch {
         if (active) {

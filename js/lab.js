@@ -323,6 +323,7 @@
     const lowLight = { ...example, id: 'luz-baixa', light: 14 };
     const transfer = store.get('observatoryLight', null);
     const transferredLeaf = store.get('museumLeaf', null);
+    const fromTrail = store.get('leafOrigin', null) === 'trail';
     const museumPlant = plantList().find(plant => plant.id === transferredLeaf);
     const receivedLight = typeof transfer === 'number' && Number.isFinite(transfer);
     if (receivedLight) {
@@ -336,6 +337,7 @@
         config.y = 50;
       }
       store.set('museumLeaf', null);
+      store.set('leafOrigin', null);
     }
     const previous = store.get('lab-history-photo', []);
     let history = Array.isArray(previous) ? previous.filter(run => Number.isInteger(run?.id)).slice(0, 3).map(run => ({ ...settings(run), id: run.id })) : [];
@@ -367,7 +369,7 @@
                 ${plantList().map(plant => `<label class="lab-option"><input type="radio" name="leaf" value="${escape(plant.id)}" ${config.leaf === plant.id ? 'checked' : ''}><img src="${escape(plant.cut || plant.photo)}" alt="" draggable="false"><span>${escape(plant.name)}</span></label>`).join('')}
               </div>
               <p class="lab-scientific" data-scientific></p>
-              <p class="lab-museum-transfer" data-museum-transfer ${museumPlant ? '' : 'hidden'}>${icon('leaf')} Folha escolhida no museu.</p>
+              <p class="lab-museum-transfer" data-museum-transfer ${museumPlant ? '' : 'hidden'}>${icon('leaf')} ${fromTrail ? 'Folha coletada na trilha da Expedição.' : 'Folha escolhida no museu.'}</p>
             </fieldset>
             <fieldset class="lab-fieldset">
               <legend>2. Escolha a imagem</legend>

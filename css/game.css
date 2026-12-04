@@ -425,6 +425,17 @@ button.trail-portal { font:inherit; font-weight:700; cursor:pointer; }
   color:#293e33;
   box-shadow:0 4px 0 #384d3761,0 12px 30px #2d483859;
 }
+.trail-case-status {
+  margin:6px 0 0;
+  padding:5px 9px;
+  border-radius:6px;
+  background:#fff1c2;
+  color:#5a4410;
+  font-size:.82rem;
+  font-weight:600;
+  line-height:1.3;
+}
+.trail-case-status[data-done] { background:#dcefd6; color:#1f5a35; }
 .trail-card-label {
   position:sticky;
   top:0;

@@ -25,6 +25,8 @@
     chevron: '<path d="m10 6 6 6-6 6"/>',
     map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/>',
     layers: '<path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/>',
+    sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/>',
+    mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5m0-5-5 5"/>',
   };
 
   const rooms = [
@@ -437,7 +439,25 @@
     }
   }
 
-  nav.innerHTML = rooms.map(room => `<a class="route-link" href="#${room.hash}" data-room="${room.id}">${icon(room.id)}<span>${room.nav}</span></a>`).join('');
+  nav.innerHTML = rooms.map(room => `<a class="route-link" href="#${room.hash}" data-room="${room.id}">${icon(room.id)}<span>${room.nav}</span></a>`).join('')
+    + '<button type="button" class="route-link sound-toggle" data-sound-toggle aria-pressed="false"></button>';
+  // Som (js/sound.js): começa desligado. No computador o botão fica ao lado do caderno; no celular, no menu.
+  function drawSound() {
+    const on = Boolean(window.Sound?.enabled());
+    document.querySelectorAll('[data-sound-toggle]').forEach(button => {
+      button.hidden = !window.Sound;
+      button.setAttribute('aria-pressed', String(on));
+      button.innerHTML = `${icon(on ? 'sound' : 'mute')}<span>${on ? 'Som ligado' : 'Som desligado'}</span>`;
+      button.title = on ? 'Desligar o som' : 'Ligar o som';
+    });
+  }
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-sound-toggle]') || !window.Sound) return;
+    window.Sound.set(!window.Sound.enabled());
+    drawSound();
+    window.Sound.play('hit');
+  });
+  drawSound();
   function openJournal() {
     setMenu(false);
     showResetConfirm(false);
@@ -471,6 +491,7 @@
     const fresh = now.filter(id => !before.includes(id));
     if (!fresh.length) return;
     store.set('album', now);
+    if (!quiet) window.Sound?.play('sticker');
     if (!quiet) notify(fresh.length === 1 ? `Figurinha nova: ${window.Album.name(fresh[0])}! Veja o álbum no caderno.` : `${fresh.length} figurinhas novas! Veja o álbum no caderno.`);
   }
 
@@ -499,6 +520,7 @@
     }
     for (const key of Object.keys(memory)) delete memory[key];
     showResetConfirm(false);
+    drawSound();
     document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
     if (location.hash.slice(1) === 'portal') render();
     else location.hash = 'portal';
@@ -608,7 +630,8 @@
     const inUse = () => {
       let recorded = Object.keys(memory).some(key => key !== 'visited');
       try {
-        recorded ||= Object.keys(localStorage).some(key => key.startsWith(storagePrefix) && key !== storagePrefix + 'visited');
+        // O som ligado não é registro de ninguém: não segura o aparelho fora da tela de chamada.
+        recorded ||= Object.keys(localStorage).some(key => key.startsWith(storagePrefix) && key !== storagePrefix + 'visited' && key !== storagePrefix + 'sound');
       } catch {
         // Sem acesso ao localStorage: a cópia em memória decide.
       }

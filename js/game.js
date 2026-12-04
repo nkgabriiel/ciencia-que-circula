@@ -182,6 +182,15 @@
       if (focus) options[tourSelection]?.focus({preventScroll:true});
     }
 
+    // Situação da vitrine aberta no Museu: ainda falta mexer nela, ou já está no caderno.
+    function markCase(s) {
+      const status=notes.querySelector('[data-case-status]');
+      if (!status) return;
+      const done=s.seen.split(',').includes(s.detail);
+      status.toggleAttribute('data-done',done);
+      status.textContent=done?'✓ Vitrine registrada no caderno':s.guided?'Experimente algo nesta vitrine ou siga para a próxima para registrá-la.':'Experimente algo nesta vitrine para registrá-la no caderno.';
+    }
+
     function drawNotes(s) {
       galleryCleanup?.();
       galleryCleanup=null;
@@ -225,8 +234,26 @@
         const onward=s.guided && s.stage<museumCases.length ?
           '<div class="delton-footer"><button type="button" class="button button-secondary" data-trail-action="museum-next">Próxima vitrine →</button></div>':'';
         notes.innerHTML = `<div class="trail-card-label">${escape(selected.getAttribute('aria-label'))}${dismiss}</div>
+          <p class="trail-case-status" data-case-status role="status"></p>
           ${s.detail==='sky'?'':docent}<div data-exhibit></div>${s.detail==='sky'?docent:''}${onward}`;
         rooms.museumArchive(notes.querySelector('[data-exhibit]'),api,s.detail,(action,...args)=>dispatch('sky',action,...args));
+        markCase(s);
+        // A vitrine entra no caderno quando a pessoa mexe em algo dela (botão, barra, detalhe,
+        // pincel ou telescópio). Abrir e fechar sem tocar em nada não conta.
+        if (!s.seen.split(',').includes(s.detail)) {
+          const watch=new AbortController();
+          const register=event=>{
+            const target=event.target;
+            if (!(target instanceof Element) || target.closest('[data-trail-action]')) return;
+            const control=event.type==='keydown' ? target.closest('[data-aim-scope]') :
+              target.closest('button,input,select,textarea,summary,label,a,[data-aim-scope],.fossil-photo');
+            if (!control || state?.detail!==s.detail || state.seen.split(',').includes(s.detail)) return;
+            watch.abort();
+            send('case-done');
+          };
+          for (const type of ['click','input','pointerdown','keydown']) notes.addEventListener(type,register,{capture:true,signal:watch.signal});
+          galleryCleanup=()=>watch.abort(); // mesma limpeza dos quadros da Galeria
+        }
         const focusTarget=notes.querySelector('[data-aim-scope]') || notes.querySelector('[data-exhibit] h2');
         if (focusTarget) {
           if (focusTarget.tagName==='H2') focusTarget.tabIndex=-1;
@@ -290,7 +317,7 @@
           <p class="trail-finale-kicker">Expedição concluída · 4 de 4 registros</p>
           <ol class="trail-finale-stamps">${['Folha','Prensa','Luz','Impressão'].map(label=>`<li>✓ ${label}</li>`).join('')}</ol>
           <p class="trail-finale-text">${checked}</p>
-          <div class="trail-finale-actions"><button type="button" data-open-journal>${icon('book')} Abrir o caderno</button><a href="#galeria">${icon('gallery')} Levar à Galeria</a></div>
+          <div class="trail-finale-actions"><button type="button" data-open-journal>${icon('book')} Abrir o caderno</button><a href="#laboratorio" data-trail-lab>${icon('lab')} Usar a folha no Laboratório</a><a href="#galeria">${icon('gallery')} Levar à Galeria</a></div>
         </section>` : '';
       notes.innerHTML = `<div class="trail-card-label">${finished?'RESULTADO DA EXPEDIÇÃO':'FITOTIPIA · SIMULAÇÃO DIDÁTICA'} ${dismiss}</div>
         ${finale}<div class="trail-prints">${samples.map(id=>`<figure><img data-trail-print="${id}" src="${escape(chosen.cut)}" width="720" height="464" alt="Folha de ${escape(chosen.name)} após exposição ${id==='sun'?'no sol':'à sombra'}"><figcaption>${id==='sun'?'Sol':'Sombra'}${comparing?` <button type="button" data-trail-answer="${id}">Escolher</button>`:''}</figcaption></figure>`).join('')}</div>
@@ -437,7 +464,13 @@
       if (s.stage!==prev?.stage) updateRecords(s);
       if (s.objects!==prev?.objects || s.goal!==prev?.goal || s.layers!==prev?.layers || s.nearby!==prev?.nearby || s.guided!==prev?.guided || s.inside!==prev?.inside || gallery && s.detail!==prev?.detail) drawObjects(s);
       if (s.route!==prev?.route || s.inside!==prev?.inside) route.innerHTML=s.route && !s.inside ? s.route.split(';').map(point=>`<i style="${position(...point.split(','))}"></i>`).join('') : '';
+      // A folha coletada na trilha vai para a bancada do Laboratório (a mesma passagem usada pelo Museu).
+      if (!indoors && prev && s.sample && s.sample!==prev.sample && window.Botany?.some(item=>item.id===s.sample)) {
+        store.set('museumLeaf',s.sample);
+        store.set('leafOrigin','trail');
+      }
       if (s.detail!==prev?.detail || s.sample!==prev?.sample) drawNotes(s);
+      else if (museum && s.seen!==prev?.seen) markCase(s);
       if (!prev || s.notice!==prev.notice) notice.textContent=s.notice;
       if (s.detail==='story' && (s.film!==prev?.film || s.playing!==prev?.playing || s.detail!==prev?.detail)) {
         activity.paint(notes.querySelector('.lab-demo'),s.film-1,s.playing);
@@ -480,6 +513,8 @@
         effect.removeAttribute('data-effect');
         void effect.offsetWidth;
         effect.dataset.effect=s.effect;
+        const tune={celebrate:'win',finish:'hit',record:'hit',collect:'hit',layer:'hit',pack:'hit',retry:'miss'}[s.effect];
+        if (tune && prev) window.Sound?.play(tune);
       }
       const save=indoors ? [s.x,s.y,s.face,s.seen] : [s.x,s.y,s.face,s.stage,s.sample,s.layers,s.held,s.shade ? '1':'0',s.light,s.sun ? '1':'0',s.guess];
       if (!prev || s.x!==prev.x || s.y!==prev.y || s.face!==prev.face || s.stage!==prev.stage || s.held!==prev.held || s.layers!==prev.layers || s.shade!==prev.shade || s.sun!==prev.sun || s.guess!==prev.guess || s.seen!==prev.seen) {
@@ -515,7 +550,7 @@
         if (museum && destination==='lab') {
           const observation=store.get('museum-observed',null);
           const plant=window.Botany?.find(item=>item.scientific===observation?.scientific);
-          if (plant) store.set('museumLeaf',plant.id);
+          if (plant) { store.set('museumLeaf',plant.id); store.set('leafOrigin','museum'); }
         }
         api.go(destination);
       }
@@ -553,6 +588,11 @@
     }
 
     function click(event) {
+      // "Usar a folha no Laboratório": passa a folha da trilha de novo, caso a bancada já a tenha usado.
+      if (event.target.closest('[data-trail-lab]') && state?.sample) {
+        store.set('museumLeaf',state.sample);
+        store.set('leafOrigin','trail');
+      }
       const button=event.target.closest('button');
       if (button) {
         if (button.hasAttribute('data-open-journal')) { stopHold(); api.openJournal(); return; }
