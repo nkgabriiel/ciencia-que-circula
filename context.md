@@ -47,6 +47,15 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-04 · Publicação · Rodada relâmpago
+**O que foi feito:** com o ok do responsável pelo site, a `minijogos` entrou na `master` (avanço direto, a partir de `e107abf`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v19.
+
+**Para voltar à versão anterior:** restaurar os arquivos de `e107abf` num commit novo (e apagar `js/quick.js` e `css/quick.css`) e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Verificação (no endereço publicado):** `sw.js`, `index.html`, `js/quick.js`, `css/quick.css`, `js/app.js`, `js/challenge.js`, `context.md` e `README.md` idênticos aos do repositório. O endereço `#relampago-prensa` abre o jogo da prensa e a partida começa; a faixa aparece no topo do Desafio. Nenhum erro no console.
+
+**Não testado:** aparelhos reais.
+
 ### 2026-12-04 · Melhoria · Rodada relâmpago: três jogos de 30 segundos (branch `minijogos`)
 **Arquivos:** `js/quick.js` (novo), `css/quick.css` (novo), `js/app.js`, `js/challenge.js`, `index.html`, `sw.js`, `README.md` (tabela de arquivos)
 
