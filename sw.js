@@ -4,7 +4,7 @@
 //
 // Ao adicionar arquivos novos ao site, inclua-os em FILES e aumente VERSION.
 
-const VERSION = 'v14';
+const VERSION = 'v15';
 const CACHE = `ciencia-que-circula-${VERSION}`;
 const NETWORK_TIMEOUT = 3500;
 

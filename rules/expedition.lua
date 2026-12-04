@@ -148,6 +148,17 @@ local indoor_tasks = {
   museum="Converse com o professor Delton na entrada ou escolha uma vitrine.",
   gallery="Visite os três quadros. No estúdio você pode criar uma ficha para o mural."
 }
+-- Depois de todas as vitrines, a mensagem deixa de pedir para escolher uma.
+local indoor_done = {
+  museum="Você visitou as oito vitrines. Converse com o professor Delton ou leve uma ideia para a bancada.",
+  gallery="Você visitou os três quadros. No estúdio, crie uma ficha para o mural."
+}
+local function indoor_task()
+  for _, object in ipairs(objects) do
+    if object.kind=="case" and not state.seen[object.id] then return indoor_tasks[world] end
+  end
+  return indoor_done[world] or indoor_tasks[world]
+end
 local exit_routes = {museum="museum",trail="game",lab="lab",gallery="gallery"}
 local notice, detail, effect
 local function say(text, panel, animation)
@@ -189,7 +200,7 @@ local function next_goal()
   return (state.held~="" or state.layers==3) and "press" or ""
 end
 local function task()
-  if world~="trail" then return indoor_tasks[world] end
+  if world~="trail" then return indoor_task() end
   if inside(state.x,state.y) and state.stage==1 then return procedures[state.layers+1] end
   if inside(state.x,state.y) and state.stage==2 then return "Saia pela porta com a prensa."
   elseif state.stage==2 and state.shade then return "Falta testar ao sol."
@@ -607,7 +618,7 @@ local function start_indoor(name,x,y,face,seen)
     end
   end
   reset_route()
-  say(indoor_tasks[world])
+  say(indoor_task())
 end
 local function visible_objects(companion)
   local result={}
@@ -757,7 +768,7 @@ return function(_, event, a,b,c,d,e,f,g,h,i,j)
   elseif event=="book" then
     reset_route()
     if world=="museum" then meet_delton()
-    elseif world~="trail" then say(indoor_tasks[world],"guide")
+    elseif world~="trail" then say(indoor_task(),"guide")
     elseif state.stage==1 and inside(state.x,state.y) then say(procedures[state.layers+1])
     elseif state.stage==4 then say("Compare sob menos e mais luz. Mantivemos a folha e a máscara.", "print")
     elseif state.sample~="" then say(task(),state.sample)

@@ -441,7 +441,7 @@
       const guideOrder=s.escort ? (museum?'A caminho com Delton':'Seguindo Íris') : guideName;
       // O nome do guia só aparece no título quando é ele quem fala, para combinar com o retrato.
       const nearGuide=['iris','delton'].includes(s.nearby);
-      heading.textContent=talking || museum && s.guided && (s.detail || s.tourReady)?guideName:
+      heading.textContent=talking || museum && s.guided && (s.detail || s.tourReady) || !museum && !gallery && guiding && !s.escort?guideName:
         s.escort && destination?`${guideOrder} · ${destination}`:
         !s.detail && !s.inside && !nearGuide && closeName && closeName!==actionLabel ? closeName : title;
       location.textContent=indoors?hall:s.inside?'CABANA DE CAMPO':'TRILHA DO RIACHO';

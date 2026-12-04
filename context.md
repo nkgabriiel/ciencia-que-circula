@@ -47,6 +47,25 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-03 · Correção · Pente-fino antes de novidades (branch `pente-fino`)
+**Arquivos:** `js/game.js`, `rules/expedition.lua`, `sw.js`
+
+**Origem:** o responsável pelo site pediu uma revisão geral de bugs antes de acrescentar qualquer coisa. Todas as salas foram jogadas até o fim no navegador do app, também a 375 px, e o código das partes que vieram com a líder foi relido (bancada de fósseis, telescópio, visita guiada do Museu, caderno com sol e sombra).
+
+**Problema 1:** no Museu e na Galeria, depois de ver todas as vitrines ou todos os quadros, a caixa e o Guia continuavam pedindo "escolha uma vitrine" ou "visite os três quadros".
+**Correção 1:** com tudo visto, a mensagem passa a ser "Você visitou as oito vitrines. Converse com o professor Delton ou leve uma ideia para a bancada." (Museu) e "Você visitou os três quadros. No estúdio, crie uma ficha para o mural." (Galeria). Vale ao entrar na sala, ao fechar um painel e no botão Guia.
+
+**Problema 2:** enquanto Íris guiava na trilha, a fala era dela ("Eu vou por perto…"), mas o título da caixa mostrava a etapa e o retrato da exploradora.
+**Correção 2:** enquanto Íris guia, o título mostra "Íris" com o retrato dela, como já acontece com Delton no Museu.
+
+`sw.js` foi para a v15, para os aparelhos trocarem a cópia offline.
+
+**Verificação (local):** Portal, Laboratório, Desafio (5 fases, 15/15), Observatório, Museu (8 vitrines, Delton, ida ao telescópio, fósseis 3/3, céu 2/2), Galeria (quadros, mural, estúdio), Expedição e Caderno. Museu com 8/8 e Galeria com 3/3 mostram as mensagens novas, também pelo Guia. Nenhuma imagem quebrada, nenhum id repetido, nenhuma rolagem lateral a 375 px e nenhum erro do site no console.
+
+**Notado e não mudado:** a imagem do cartão da Expedição no Portal (`game-cover.webp`) ainda mostra o mapa antigo, com uma ponte só.
+
+**Não testado:** aparelhos reais.
+
 ### 2026-12-03 · Publicação · Retrato de quem fala e resposta de sol e sombra
 **O que foi feito:** com o ok do responsável pelo site, a `retrato-e-nitidez` entrou na `master` (avanço direto, a partir de `786a9d9`) e foi publicada. `sw.js` na v14.
 
