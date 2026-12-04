@@ -47,6 +47,15 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-03 · Publicação · Pente-fino
+**O que foi feito:** com o ok do responsável pelo site, a `pente-fino` entrou na `master` (avanço direto, a partir de `1187a91`) e foi publicada. A entrada abaixo, marcada com essa branch, está no ar. `sw.js` na v15.
+
+**Para voltar à versão anterior:** restaurar os arquivos de `1187a91` num commit novo e, em `sw.js`, usar uma `VERSION` maior que a publicada.
+
+**Verificação (no endereço publicado):** `sw.js`, `js/game.js`, `rules/expedition.lua` e `context.md` idênticos aos do repositório. A Galeria com os três quadros vistos mostra "Você visitou os três quadros…". A Expedição abre normalmente. Nenhum erro no console e nenhum pedido com erro.
+
+**Não testado:** aparelhos reais.
+
 ### 2026-12-03 · Correção · Pente-fino antes de novidades (branch `pente-fino`)
 **Arquivos:** `js/game.js`, `rules/expedition.lua`, `sw.js`
 
