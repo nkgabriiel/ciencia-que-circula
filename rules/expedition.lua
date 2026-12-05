@@ -1,18 +1,19 @@
 -- Trilha da Luz. O navegador desenha o estado. O jogo roda nesta função Lua.
+-- T também marca árvores e arbustos desenhados no meio da trilha (assets/trail-map.png), para ninguém atravessá-los.
 local rows = {
   "TTTTTTTTTTTTTTTWWWTTTTTT",
   "TTTTTTTTTTTTTTTWWWTTTTTT",
-  "TTggggggggggggTWWWTTggTT",
-  "TTgggcccccggppp===pppggT",
-  "TTgggcccccgggggWWWggTggT",
+  "TTggggggggggggTWWWTTgTTT",
+  "TTgggcccccggTpp===pTpggT",
+  "TTggTcccccTggggWWWggTggT",
   "TTgggcccccgggggWWWgggpgT",
-  "TTgggcccccgggggWWWgpppgT",
+  "TTgggcccccgggTgWWWgpppgT",
   "TTgggggpppppgggWWWgpgpgT",
-  "Tgpggggpgggpppp===ppppgT",
-  "TgpppppppgppgggWWWgggpgT",
-  "TgpgpgpggpppgggWWWggppgT",
-  "TggpppppppgggggWWWgggpgT",
-  "TTgggggggTgggTTWWWggggTT",
+  "TTpggggpgggpppp===ppppgT",
+  "TgpppppppgppTTgWWWggTpgT",
+  "TTpgpgpggpppgggWWWTgppgT",
+  "TTgpTpppppgggggWWWggTpgT",
+  "TTTggggggTgggTTWWWggggTT",
   "TTTTTTTTTTTTTTTWWWTTTTTT",
 }
 local W, H = #rows[1], #rows
@@ -64,34 +65,35 @@ local gallery_objects = {
   {id="museum", x=12,y=12, label="Museu", kind="exit"},
   {id="lab", x=21,y=12, label="Bancada", kind="exit"},
 }
+-- # também marca as pernas das mesas das vitrines e os vasos de planta (assets/trail-museum.png).
 local museum_rows = {
   "########################",
   "########################",
   "########################",
   "#...###....###....###..#",
+  "#...#.#....#.#....#.#..#",
   "#......................#",
-  "#......................#",
-  "#......###.....###.....#",
-  "#......................#",
+  "#.#....###.....###....##",
+  "#......#.#.....#.#.....#",
   "#...###....###....###..#",
+  "#.#.#.#....#.#....#.#.##",
   "#......................#",
   "#......................#",
-  "#......................#",
-  "#......................#",
+  "#.#......#....#.......##",
   "########################",
 }
--- Segue o desenho de assets/trail-gallery.png: parede, bancos, plantas e mesas.
+-- Segue o desenho de assets/trail-gallery.png: parede, bancos, plantas e mesas. As pernas das mesas também bloqueiam.
 local gallery_rows = {
   "########################",
   "########################",
   "########################",
   "########################",
-  "#...###....###....###..#",
+  "#...###....###....######",
   "###..................###",
   "#......................#",
   "#......................#",
   "#...###...........###..#",
-  "#......................#",
+  "#...#.#...........#.#..#",
   "#......................#",
   "#......................#",
   "###..................###",
@@ -773,7 +775,8 @@ return function(_, event, a,b,c,d,e,f,g,h,i,j,k)
   elseif event=="museum-next" and world=="museum" and guided and state.tour_ready and by_id[detail] and by_id[detail].kind=="case" then
     if not state.seen[detail] then state.seen[detail]=true; state.stage=state.stage+1 end
     close_panel()
-    continue_tour()
+    -- Na última vitrine, fica a mensagem de visita concluída (não há próxima).
+    if next_goal()~="" then continue_tour() end
   elseif event=="book" then
     reset_route()
     if world=="museum" then meet_delton()

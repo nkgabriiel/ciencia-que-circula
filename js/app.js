@@ -48,7 +48,8 @@
   const desktop = window.matchMedia('(min-width: 891px)');
   const memory = Object.create(null);
   const storagePrefix = 'ciencia-circula:';
-  const journalKeys = new Set(['museum-observed', 'lab-history-photo', 'fieldNote', 'galleryEntries', 'draft', 'gameDiscoveries', 'gameCompleted', 'gameScore', 'challenge', 'mark', 'album']);
+  const journalKeys = new Set(['museum-observed', 'lab-history-photo', 'fieldNote', 'galleryEntries', 'draft', 'gameDiscoveries', 'gameCompleted', 'gameScore', 'challenge', 'challenge-junior', 'challenge-mestre', 'mark', 'album']);
+  const challengeKeys = [['challenge', 'Normal'], ['challenge-junior', 'Júnior'], ['challenge-mestre', 'Mestre']];
   const visitSteps = [
     {key:'museu', icon:'leaf', title:'Observe uma folha', cue:'Escolha um detalhe no herbário e anote o que viu.'},
     {key:'laboratorio', icon:'lab', title:'Teste a luz', cue:'Compare duas exposições mantendo a mesma folha e máscara.'},
@@ -116,9 +117,14 @@
     const trials = Array.isArray(runs) ? runs.filter(run => byId(run?.leaf) && Number.isFinite(run.light) && Number.isFinite(run.duration)) : [];
     const trial = trials[0] || null;
     const discoveries = store.get('gameDiscoveries', []);
-    const challenge = store.get('challenge', null);
-    const challengeStars = Array.isArray(challenge?.best) ? challenge.best.filter(Number.isInteger).reduce((sum, value) => sum + Math.max(0, Math.min(3, value)), 0) : 0;
-    const challengePhases = Array.isArray(challenge?.best) ? challenge.best.filter(value => value > 0).length : 0;
+    // Cada nível do Desafio guarda as estrelas numa chave própria (js/challenge.js, LEVELS).
+    const challengeLevels = challengeKeys.map(([key, name]) => {
+      const best = store.get(key, null)?.best;
+      const valid = Array.isArray(best) ? best.filter(Number.isInteger) : [];
+      return {key, name, stars: valid.reduce((sum, value) => sum + Math.max(0, Math.min(3, value)), 0), phases: valid.filter(value => value > 0).length};
+    }).filter(item => item.phases);
+    // O QR do caderno leva só o nível Normal (js/takeaway.js).
+    const challengePhases = challengeLevels.find(item => item.key === 'challenge')?.phases || 0;
     const field = store.get('fieldNote', null);
     const submitted = store.get('galleryEntries', []);
     const publications = Array.isArray(submitted) ? submitted.filter(item => typeof item?.note === 'string' && item.note.trim()) : [];
@@ -127,7 +133,7 @@
     const printImage = dataImage(publication?.image || draft?.image);
     const markImage = dataImage(store.get('mark', null)?.image);
     const done = [Boolean(plant), Boolean(trial), Boolean(publication)];
-    return {markImage, observation, plant, trial, trials, discoveries, challengeStars, challengePhases, field, publication, publications, printImage, done};
+    return {markImage, observation, plant, trial, trials, discoveries, challengeLevels, challengePhases, field, publication, publications, printImage, done};
   }
 
   // Na tela o caderno mostra o registro mais recente de cada tipo. Os anteriores entram só na impressão.
@@ -142,7 +148,7 @@
   }
 
   function drawJournal(data) {
-    const {markImage, observation, plant, trial, trials, discoveries, challengeStars, challengePhases, field, publication, publications, printImage, done} = data;
+    const {markImage, observation, plant, trial, trials, discoveries, challengeLevels, challengePhases, field, publication, publications, printImage, done} = data;
     const count = Array.isArray(discoveries) ? Math.min(4, discoveries.length) : 0;
     const note = typeof field?.text === 'string' && field.text.trim();
     const masks = {mariposa:'Mariposa', lua:'Lua', ramo:'Ramo'};
@@ -169,9 +175,9 @@
       ...publications.slice(1).map(item => printOnlyEntry('Descoberta no mural', discoveryText(item), plateThumb(dataImage(item.image), item.credit))),
       journalEntry('Expedição botânica', count ? `<p>${count} de 4 registros na trilha${count >= 4 ? '. Expedição concluída!' : '.'}</p>`
         : '<p>Siga a trilha e investigue a luz com Íris.</p>', count ? 'Ver registros na trilha' : 'Jogar expedição', 'expedicao', 'game', count),
-      journalEntry('Desafio da fitotipia', challengePhases
-        ? `<p>★ ${challengeStars} de 15 estrelas · ${challengePhases} de 5 fases vencidas${challengePhases === 5 ? '. Desafio concluído!' : '.'}</p>`
-        : '<p>Reproduza impressões-alvo em cinco fases e ganhe estrelas.</p>', challengePhases ? 'Voltar ao desafio' : 'Jogar o desafio', 'desafio', 'challenge', challengePhases),
+      journalEntry('Desafio da fitotipia', challengeLevels.length
+        ? challengeLevels.map(item => `<p>${challengeLevels.length > 1 || item.key !== 'challenge' ? `${item.name}: ` : ''}★ ${item.stars} de 15 estrelas · ${item.phases} de 5 fases vencidas${item.phases === 5 ? '. Desafio concluído!' : '.'}</p>`).join('')
+        : '<p>Reproduza impressões-alvo em cinco fases e ganhe estrelas.</p>', challengeLevels.length ? 'Voltar ao desafio' : 'Jogar o desafio', 'desafio', 'challenge', challengeLevels.length),
       journalEntry('Nota ambiental', note ? `<p>${escape(field.text)}</p>` : '<p>Veja onde a sombra muda numa paisagem urbana.</p>', note ? 'Voltar ao observatório' : 'Observar a paisagem', 'observatorio', 'observatory', note),
     ].join('');
     const album = document.querySelector('#journal-album');
@@ -180,7 +186,7 @@
     document.querySelector('#journal-progress').textContent = `${done.filter(Boolean).length} de ${visitSteps.length} ações do roteiro`;
     const portable = done.some(Boolean) || note || count || challengePhases;
     document.querySelector('#journal-takeaway').disabled = !portable; // o desenho tem um QR code só dele, em js/mark.js
-    document.querySelector('#journal-print').disabled = !portable && !markImage;
+    document.querySelector('#journal-print').disabled = !portable && !markImage && !challengeLevels.length;
   }
 
   // O botão do caderno dá um pulinho quando entra um registro novo (e não quando algo é apagado).
@@ -188,7 +194,7 @@
   function signalRecord() {
     const size = value => Array.isArray(value) ? value.length : 0;
     const runs = store.get('lab-history-photo', []);
-    const best = store.get('challenge', null)?.best;
+    const best = challengeKeys.flatMap(([key]) => Array.isArray(store.get(key, null)?.best) ? store.get(key, null).best : []);
     const records = {
       texts: [store.get('museum-observed', null)?.scientific || '', store.get('fieldNote', null)?.text || '', store.get('mark', null)?.id || ''],
       counts: [size(runs) ? Number(runs[0]?.id) || 0 : 0, size(store.get('gameDiscoveries', [])), size(store.get('galleryEntries', [])),

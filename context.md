@@ -47,6 +47,38 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-05 · Correção · Pente-fino final: colisões, fim da visita guiada e níveis do Desafio no caderno (branch `pente-fino-final`)
+**Arquivos:** `rules/expedition.lua`, `js/game.js`, `js/app.js`, `sw.js` (v23)
+
+**Problemas encontrados:**
+1. **Colisões que não batiam com o desenho.** Uma grade com as casas bloqueadas, sobreposta às imagens dos mapas, mostrou obstáculos desenhados que a personagem atravessava:
+   - **Trilha:** 16 casas, entre elas a moita sobre o ponto de sombra, os pinheiros ao lado da cabana, perto de Íris e da placa, os arbustos da borda e a placa do Museu.
+   - **Museu:** 24 casas, com as pernas das mesas das oito vitrines e os oito vasos de planta.
+   - **Galeria:** as pernas das duas mesas, mais duas casas soltas no canto de cima, à direita, que o terreno dava como livres mas eram isoladas por parede. Tocar nelas mostrava "Procure uma passagem livre".
+2. **Fim da visita guiada no Museu.** Na última vitrine, o botão "Próxima vitrine →" levava à mensagem "Vamos à próxima vitrine.", que sobrescrevia "Você percorreu as oito vitrines…". O evento `museum-next` chamava `continue_tour` mesmo sem próxima vitrine.
+3. **Níveis Júnior e Mestre fora do caderno.** O caderno só lia a chave `challenge` (Normal). O fim do Desafio promete "Suas estrelas aparecem no Caderno de campo", e quem jogava no Júnior não via nada.
+
+**O que foi feito:**
+1. As casas viraram `T` (trilha) ou `#` (Museu e Galeria) nas linhas de terreno, com um comentário explicando.
+2. `museum-next` só segue a visita se ainda houver vitrine. Na última que falta, o botão do painel passa a se chamar "Concluir a visita".
+3. O caderno lista cada nível jogado (por exemplo, "Júnior: ★ 5 de 15 estrelas · 2 de 5 fases vencidas"). Ele também reage às chaves `challenge-junior` e `challenge-mestre` e libera a impressão. O QR do caderno continua levando só o Normal, sem mudança de formato no dia da feira.
+
+**Verificação:**
+- Teste automático com a regra Lua carregada no navegador, nos três mapas. Cada casa livre foi alcançada a partir do ponto de partida (trilha 161, Museu 160, Galeria 166), e cada objeto foi alcançado.
+- A Expedição foi jogada inteira, com e sem Íris, incluindo uma peça fora de ordem, a previsão, sombra, sol e mesa de luz. A visita guiada percorreu as oito vitrines, e o caminho direto ao telescópio também foi testado. Andar contra a moita nova bloqueia.
+- Na tela, a última vitrine mostrou "Concluir a visita" e, depois, "8/8 vitrines" com a mensagem final.
+- O caderno mostrou só o Júnior e, depois, Normal e Júnior juntos.
+- Teste de uso sem erros no console:
+  - Laboratório (dois ensaios) e Desafio nos três níveis;
+  - os três jogos de 30 segundos e o desenho na folha;
+  - nota do Observatório, as oito vitrines registradas por interação e a Galeria;
+  - "Começar do zero".
+- Sem rolagem lateral em 375 px e 768 px nos sete ambientes.
+
+**Revisado sem achar problema:** `js/quick.js` (relógio, travas contra toque duplo, fechar e reabrir), `js/game.js` (teclado, direcional, toque no mapa e limpeza ao sair), `js/challenge.js` e `js/takeaway.js`. O `takeaway.js` confere cada campo do QR e escapa o texto. Também foram conferidos os ouvintes globais e os timers de `rooms.js`, `lab.js` e `mark.js`.
+
+**Observação:** `art/expedition.py` lê as linhas de terreno da trilha. Se alguém gerar o mapa de novo, as casas novas viram árvores no desenho, que é o que a imagem atual já mostra.
+
 ### 2026-12-04 · Publicação · Guia de passagem
 **O que foi feito:** com o ok do responsável pelo site, a `guia-passagem` (commit `aab90b3`) entrou na `master` por fast-forward e foi enviada ao GitHub.
 

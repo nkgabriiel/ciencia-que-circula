@@ -231,8 +231,11 @@
           <div><strong>Professor Delton</strong><p>${escape(explanation.look)}</p>
           <details><summary>Entenda o detalhe</summary><p>${escape(explanation.why)}</p></details></div>
         </aside>`:'';
+        // Na última vitrine que falta, o botão encerra a visita em vez de prometer uma próxima.
+        const seenCases=s.seen.split(',');
+        const remaining=museumCases.filter(id=>id!==s.detail && !seenCases.includes(id)).length;
         const onward=s.guided && s.stage<museumCases.length ?
-          '<div class="delton-footer"><button type="button" class="button button-secondary" data-trail-action="museum-next">Próxima vitrine →</button></div>':'';
+          `<div class="delton-footer"><button type="button" class="button button-secondary" data-trail-action="museum-next">${remaining?'Próxima vitrine →':'Concluir a visita'}</button></div>`:'';
         notes.innerHTML = `<div class="trail-card-label">${escape(selected.getAttribute('aria-label'))}${dismiss}</div>
           <p class="trail-case-status" data-case-status role="status"></p>
           ${s.detail==='sky'?'':docent}<div data-exhibit></div>${s.detail==='sky'?docent:''}${onward}`;
