@@ -47,6 +47,13 @@ Itens identificados na análise inicial (2026-12-01) e ainda não resolvidos:
 
 ## Log
 
+### 2026-12-05 · Publicação · Pente-fino final
+**O que foi feito:** com o ok do responsável pelo site, a `pente-fino-final` (commit `b7a78a4`) entrou na `master` por fast-forward e foi enviada ao GitHub.
+
+**Verificação:** o `sw.js` publicado chegou à v23 na terceira tentativa, cerca de 30 segundos depois do push. `sw.js`, `rules/expedition.lua`, `js/app.js`, `js/game.js`, `context.md` e `index.html` publicados são iguais aos do commit, sem contar o fim de linha. A Expedição abriu no site publicado com o mapa e os objetos, sem erros no console.
+
+**Lembrete para a feira:** abrir o site uma vez, com internet, em cada aparelho, para o modo offline passar à v23.
+
 ### 2026-12-05 · Correção · Pente-fino final: colisões, fim da visita guiada e níveis do Desafio no caderno (branch `pente-fino-final`)
 **Arquivos:** `rules/expedition.lua`, `js/game.js`, `js/app.js`, `sw.js` (v23)
 
